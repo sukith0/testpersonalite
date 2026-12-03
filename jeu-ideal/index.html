@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ton jeu idéal : le test</title>
+<style>
+:root{--bg:#0b0d17;--panel:#141829;--panel2:#1b2036;--line:#2c3354;--text:#e8ecff;--muted:#8f98c0;--A:#3ddc84;--B:#ff4f5e;--X:#4f8cff;--Y:#ffc93c;--sh:#04050a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:26px 26px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);z-index:100}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace}
+#app{max-width:980px;margin:0 auto;padding:26px 16px 80px}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:8px;box-shadow:6px 6px 0 var(--sh)}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:ui-monospace,Consolas,monospace;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:15px;padding:14px 24px;border:3px solid #000;border-radius:8px;background:var(--A);color:#06140c;box-shadow:5px 5px 0 #000;cursor:pointer;text-decoration:none;transition:transform .08s,box-shadow .08s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+.btn.b{background:var(--B);color:#1a0306}.btn.x{background:var(--X);color:#03102a}.btn.y{background:var(--Y);color:#2a1d00}
+.btn.ghost{background:var(--panel2);color:var(--text);border-color:var(--line)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:5px 5px 0 #000}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.fade{animation:fade .3s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.blink{animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Intro */
+.intro{text-align:center;padding:30px 0 10px}
+.logo{font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:clamp(40px,9vw,92px);line-height:.95;letter-spacing:-.02em;text-transform:uppercase;margin:6px 0 18px;
+  text-shadow:5px 5px 0 var(--B),-3px -3px 0 var(--X)}
+.logo span{color:var(--A)}
+.tagline{color:var(--muted);font-size:clamp(16px,2.2vw,19px);max-width:640px;margin:0 auto 26px}
+.press{font-family:ui-monospace,Consolas,monospace;font-weight:900;color:var(--Y);letter-spacing:.3em;margin:24px 0 16px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px auto 0;max-width:760px}
+.stat{padding:16px 8px;text-align:center}
+.stat b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:30px;font-weight:900;color:var(--A)}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.marquee{overflow:hidden;margin-top:30px;border-block:3px solid var(--line);padding:10px 0;white-space:nowrap}
+.marquee div{display:inline-block;animation:mq 120s linear infinite;font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--muted);font-size:14px;letter-spacing:.05em}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* HUD & question */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:14px;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:800;margin-bottom:10px}
+.xp{flex:1;height:16px;border:3px solid #000;background:#06070d;border-radius:4px;overflow:hidden;box-shadow:3px 3px 0 #000}
+.xp i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--A) 0 10px,#2fbf70 10px 12px);transition:width .35s}
+.qbox{padding:28px 24px;margin-top:18px}
+.qtag{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:var(--Y);color:#2a1d00;padding:4px 10px;border:2px solid #000;border-radius:4px}
+.qtext{font-size:clamp(21px,3.4vw,28px);font-weight:800;line-height:1.25;margin:14px 0 6px;letter-spacing:-.01em}
+.qsub{color:var(--muted);margin:0 0 20px}
+.opts{display:grid;gap:12px;margin-top:20px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;background:var(--panel2);border:3px solid var(--line);border-radius:10px;box-shadow:4px 4px 0 var(--sh);cursor:pointer;font-size:16.5px;transition:transform .08s,border-color .12s}
+.opt:hover{border-color:var(--A);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sh)}
+.opt.sel{border-color:var(--A);background:#1d2b2a}
+.face{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:ui-monospace,Consolas,monospace;font-weight:900;color:#0b0d17;border:3px solid #000;font-size:14px}
+.f0{background:var(--A)}.f1{background:var(--B)}.f2{background:var(--X)}.f3{background:var(--Y)}.f4,.f5{background:#c6cbe0;font-size:11px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:18px}
+.tile{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel2);border:3px solid var(--line);border-radius:10px;box-shadow:4px 4px 0 var(--sh);cursor:pointer;font-weight:700;font-size:15px;text-align:left;transition:transform .08s,border-color .12s}
+.tile:hover{transform:translate(-2px,-2px)}
+.tile .sw{flex:none;width:14px;height:28px;border-radius:3px;border:2px solid #000}
+.tile.on{border-color:var(--A);background:#1d2b2a}
+.tile.on::after{content:"✓";margin-left:auto;font-weight:900;color:var(--A)}
+.tile.bad.on{border-color:var(--B);background:#2b1c22}
+.tile.bad.on::after{content:"✕";color:var(--B)}
+.plat{justify-content:center;flex-direction:column;padding:18px 10px;font-size:16px}
+.plat svg{width:44px;height:44px}
+.styles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px}
+.stile{display:flex;flex-direction:column;gap:8px;padding:8px 8px 12px;background:var(--panel2);border:3px solid var(--line);border-radius:10px;box-shadow:4px 4px 0 var(--sh);cursor:pointer;font-weight:800;text-align:center;font-size:14px}
+.stile:hover{border-color:var(--A)}
+.stile.sel{border-color:var(--A)}
+.stile svg{width:100%;height:auto;border-radius:6px;display:block;border:2px solid #000}
+.dilemma{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin-top:20px}
+.side{min-height:150px;padding:22px;border:3px solid #000;border-radius:12px;box-shadow:5px 5px 0 #000;cursor:pointer;font-weight:900;font-size:clamp(17px,2.4vw,21px);display:grid;place-items:center;text-align:center;line-height:1.25;transition:transform .08s}
+.side:hover{transform:translate(-2px,-2px)}
+.side.l{background:var(--X);color:#03102a}.side.r{background:var(--B);color:#1a0306}
+.vs{align-self:center;font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:22px;color:var(--Y);text-shadow:3px 3px 0 #000}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--muted);cursor:pointer;font-weight:800;font-family:ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;font-size:13px;padding:6px 8px}
+.link:hover{color:var(--text)}
+.link:disabled{opacity:.3;cursor:default}
+.count{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--muted);font-size:13px}
+
+/* Jaquette générée */
+.cover{position:relative;aspect-ratio:3/4;border:3px solid #000;border-radius:8px;box-shadow:6px 6px 0 #000;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:.9em;color:#fff;font-size:22px;isolation:isolate}
+.cover svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55));z-index:-1}
+.cv-genre{position:absolute;top:.6em;left:.6em;font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:.5em;letter-spacing:.14em;text-transform:uppercase;background:#000;padding:.25em .5em;border-radius:3px}
+.cv-title{font-weight:900;line-height:1.02;letter-spacing:-.01em;text-transform:uppercase;text-shadow:2px 2px 0 rgba(0,0,0,.6);overflow-wrap:anywhere}
+.cv-year{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:.5em;opacity:.85;margin-top:.4em}
+.cover.sm{font-size:12px;box-shadow:4px 4px 0 #000}
+
+/* Résultat */
+.found{font-family:ui-monospace,Consolas,monospace;font-weight:900;text-align:center;color:var(--Y);letter-spacing:.3em;font-size:14px;margin:6px 0 16px}
+.hero{display:grid;grid-template-columns:300px 1fr;gap:28px;padding:26px;align-items:start}
+.hero .cover{font-size:30px}
+.gname{font-size:clamp(30px,5vw,46px);font-weight:900;line-height:1.02;letter-spacing:-.02em;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:4px;border:2px solid #000;color:#0b0d17}
+.chip.p{background:#2a3150;color:var(--text);border-color:#3a4370}
+.match{display:inline-flex;align-items:baseline;gap:8px;margin:10px 0 4px;font-family:ui-monospace,Consolas,monospace;font-weight:900}
+.match b{font-size:44px;color:var(--A);line-height:1}
+.match span{color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+.pitch{font-size:18px;margin:10px 0 16px;line-height:1.5}
+.why{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.why li{padding:10px 12px 10px 38px;background:var(--panel2);border:2px solid var(--line);border-radius:8px;position:relative;font-size:15px}
+.why li::before{content:"▶";position:absolute;left:13px;top:10px;color:var(--A);font-size:12px}
+.sec{padding:24px;margin-top:22px}
+.sec h2{font-family:ui-monospace,Consolas,monospace;font-size:20px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px}
+.sec .hint{color:var(--muted);margin:0 0 18px;font-size:14.5px}
+.arch{display:flex;align-items:center;gap:16px;margin-bottom:18px;padding:14px 16px;background:var(--panel2);border:3px solid #000;border-radius:10px;box-shadow:4px 4px 0 #000}
+.arch .ic{font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:28px;width:56px;height:56px;display:grid;place-items:center;background:var(--Y);color:#2a1d00;border:3px solid #000;border-radius:10px;flex:none}
+.arch b{display:block;font-size:20px}
+.arch span{color:var(--muted);font-size:14.5px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.bar{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;font-size:13px}
+.bar .nm{font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--muted)}
+.trk{position:relative;height:14px;border:2px solid #000;background:#06070d;border-radius:3px}
+.trk i{position:absolute;top:0;bottom:0;left:0;background:var(--c,var(--A));transition:width 1s}
+.trk em{position:absolute;right:4px;top:-1px;font-style:normal;font-size:10.5px;font-weight:900;font-family:ui-monospace,Consolas,monospace;color:#fff;mix-blend-mode:difference}
+.lohi{display:flex;justify-content:space-between;font-size:10.5px;color:#6b739a;margin-top:2px;grid-column:2;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.gcard{cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit}
+.gcard .meta{margin-top:10px;font-size:13px;font-weight:700;line-height:1.3}
+.gcard .meta small{display:block;color:var(--A);font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:12px}
+.gcard:hover .cover{transform:translate(-2px,-2px)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.spec{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:16px;background:var(--panel2);border:3px solid #000;border-radius:10px;box-shadow:4px 4px 0 #000;cursor:pointer;text-align:left}
+.spec .lbl{font-family:ui-monospace,Consolas,monospace;font-weight:900;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.spec .t{font-weight:900;font-size:19px;line-height:1.15;margin:4px 0}
+.spec p{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+.lib-ctrl{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.lib-ctrl input,.lib-ctrl select{width:100%;padding:11px 12px;background:#06070d;border:3px solid var(--line);border-radius:8px;color:var(--text)}
+.lib-ctrl input:focus,.lib-ctrl select:focus{outline:none;border-color:var(--A)}
+.lib{display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:8px 12px;background:var(--panel2);border:2px solid var(--line);border-radius:8px;cursor:pointer;text-align:left}
+.lrow:hover{border-color:var(--A)}
+.lrow .sq{width:44px;height:44px;border-radius:6px;border:2px solid #000}
+.lrow .n{font-weight:800}
+.lrow .s{font-size:12.5px;color:var(--muted)}
+.lrow .pc{font-family:ui-monospace,Consolas,monospace;font-weight:900;color:var(--A)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,6,12,.85);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 14px}
+.modal .box{width:min(860px,100%)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--Y);color:#2a1d00;border:3px solid #000;box-shadow:4px 4px 0 #000;font-weight:900;padding:12px 18px;border-radius:8px;opacity:0;transition:opacity .2s;z-index:70;pointer-events:none;font-family:ui-monospace,Consolas,monospace}
+.toast.show{opacity:1}
+footer{text-align:center;color:#5c648a;font-size:12.5px;padding:0 16px 30px}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}.hero .cover{max-width:260px;margin:0 auto}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .duo,.bars{grid-template-columns:1fr}
+  .lib-ctrl{grid-template-columns:1fr 1fr}
+  .styles{grid-template-columns:repeat(3,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .dilemma{grid-template-columns:1fr}.vs{justify-self:center}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .qbox{padding:22px 16px}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<footer>Test fait entre potes. Les jaquettes sont générées automatiquement, ce ne sont pas les visuels officiels des jeux.</footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* =====================================================================
+   BASE DE JEUX
+   Format : [nom, année, plateformes, prix, modes, genres, profil, pitch]
+   plateformes : P=PC S=PlayStation X=Xbox N=Switch M=Mobile
+   prix : 0=gratuit 1=petit prix (25 € max) 2=plein tarif
+   modes : S=solo C=coop V=versus/PvP O=massivement en ligne
+   profil (14 chiffres de 0 à 4) dans l'ordre :
+   action, difficulté, histoire, exploration, création, réflexion, compétition,
+   social, détente, horreur, longueur des sessions, rejouabilité, style (0 réaliste → 4 pixel), popularité
+   ===================================================================== */
+const GAMES=[
+/* ---------- Roguelikes / roguelites ---------- */
+["Dead Cells",2018,"PSXNM",1,"S","rogue plat action","43020100111443","Meurs, recommence, deviens une machine : le roguelite d'action le plus nerveux qui existe."],
+["The Binding of Isaac: Rebirth",2014,"PSXNM",1,"SC","rogue action","33110201132443","Des larmes comme arme, des centaines d'objets absurdes et une rejouabilité littéralement infinie."],
+["Hades",2020,"PSXNM",2,"S","rogue action","43310100111434","Échappe-toi des Enfers grecs à coups d'épée, avec une histoire qui avance à chaque mort."],
+["Hades II",2025,"PN",2,"S","rogue action","43310200111433","La suite : sorcellerie, nouveaux dieux et encore plus de runs dont tu ne pourras plus te passer."],
+["Slay the Spire",2019,"PSXNM",1,"S","rogue card strat","03011400311433","Le deckbuilder roguelike qui a lancé la mode : construis ton deck, grimpe la tour, recommence."],
+["Balatro",2024,"PSXNM",1,"S","rogue card puzzle","02001300301444","Du poker, des jokers absurdes et des scores qui explosent. Dangereusement addictif."],
+["Enter the Gungeon",2016,"PSXN",1,"SC","rogue tir action","43010102101442","Un donjon rempli de balles, de flingues délirants et de boss qui t'arrosent sans pitié."],
+["Risk of Rain 2",2020,"PSXN",1,"SC","rogue tir action","43020103112423","Plus tu traînes, plus c'est dur. Ramasse des objets jusqu'à devenir une arme de destruction massive."],
+["Spelunky 2",2020,"PSXN",1,"SCV","rogue plat","34020212001432","Chaque grotte est différente et tout veut ta mort. Tu vas mourir. Beaucoup. Et tu vas adorer."],
+["Vampire Survivors",2022,"PSXNM",1,"SC","rogue action","21010201311444","Tu bouges, ton perso tire tout seul, l'écran se remplit de monstres et d'explosions. Hypnotique."],
+["Inscryption",2021,"PSXN",1,"S","card narr hor puzzle","02420300132132","Un jeu de cartes inquiétant dans une cabane sombre… qui cache bien plus que ce qu'il montre."],
+["FTL: Faster Than Light",2012,"PM",1,"S","rogue strat","13121400101442","Commande un vaisseau spatial, gère l'équipage et survis à la galaxie. Chaque saut peut être le dernier."],
+["Into the Breach",2018,"PNM",1,"S","strat puzzle rogue","03100400201342","Des méchas contre des insectes géants, sur des petites grilles : chaque tour est un puzzle parfait."],
+["Darkest Dungeon",2016,"PSXNM",1,"S","rogue strat rpg hor","04211400033333","Envoie des héros dans des donjons maudits et regarde-les devenir fous. Brutal et magnifique."],
+["Darkest Dungeon II",2023,"PS",1,"S","rogue strat rpg hor","04211400032332","Un road-trip vers la fin du monde avec quatre héros qui se détestent de plus en plus."],
+["Rogue Legacy 2",2022,"PSXN",1,"S","rogue plat action","33121100201432","Chaque mort fait jouer ton héritier, avec ses défauts génétiques absurdes. Daltonien, géant ou flatulent."],
+["Cult of the Lamb",2022,"PSXN",1,"SC","rogue action gest","32223201222333","Fonde ta secte d'animaux mignons, puis pars massacrer les infidèles. Mignon et très dérangé."],
+["Returnal",2021,"PS",2,"SC","rogue tir action","44320101022412","Coincée sur une planète hostile, une astronaute revit sa mort en boucle. Exigeant et hypnotique."],
+["Loop Hero",2021,"PSXNM",1,"S","rogue strat card","02102300312341","Ton héros tourne en boucle tout seul, toi tu construis le monde autour de lui avec des cartes."],
+["Monster Train",2020,"PXN",1,"S","rogue card strat","03001410211431","Défends un train infernal avec un deck de monstres. Le deckbuilder le plus explosif du genre."],
+["Monster Train 2",2025,"PSXN",1,"S","rogue card strat","03001410211431","La suite, avec encore plus de combos absurdes à découvrir dans ton train céleste."],
+["Noita",2020,"P",1,"S","rogue action","34032200112441","Chaque pixel est simulé : le feu brûle, l'eau coule, et ta propre magie va te tuer."],
+["Gunfire Reborn",2021,"PSXNM",1,"SC","rogue tir","42010103201422","Un FPS roguelite avec des héros animaux, à faire en coop. Simple, nerveux, efficace."],
+["Brotato",2023,"PSXNM",1,"SC","rogue action","32000201200432","Une patate armée de six flingues contre des vagues d'aliens. Des parties de 20 minutes ultra addictives."],
+["Nuclear Throne",2015,"PS",1,"SC","rogue tir","44000101000441","Des mutants dans un désert post-apocalyptique, du chaos et zéro pitié. Pour les réflexes en acier."],
+["Wizard of Legend",2018,"PSXN",1,"SCV","rogue action","43010112101441","Enchaîne les sorts comme dans un jeu de combat, dans des donjons générés à chaque partie."],
+["Children of Morta",2019,"PSXN",1,"SC","rogue action narr","33310102112341","Toute une famille de héros contre la corruption, avec une histoire touchante entre chaque run."],
+["Moonlighter",2018,"PSXNM",1,"S","rogue action gest","22111200302341","Marchand le jour, aventurier la nuit : pille des donjons et revends le butin dans ta boutique."],
+["Skul: The Hero Slayer",2021,"PSXN",1,"S","rogue plat action","43110100101441","Tu es un petit squelette qui change de crâne pour changer de pouvoirs. Rapide et stylé."],
+["Ravenswatch",2024,"PSXN",1,"SC","rogue action","43120203112431","Des héros de contes revisités en version sombre, contre des cauchemars, jusqu'à quatre en coop."],
+["Windblown",2024,"P",1,"SC","rogue action","43010103101431","Un roguelite ultra rapide dans un monde au cœur d'une tornade, jouable en coop. Par les créateurs de Dead Cells."],
+["Peglin",2022,"PNM",1,"S","rogue puzzle","12000200301441","Du Pachinko roguelike : lance des orbes, regarde-les rebondir, prie pour les gros dégâts."],
+["Luck be a Landlord",2023,"PNM",1,"S","rogue puzzle card","02001300301440","Une machine à sous roguelike pour payer ton loyer. Ton propriétaire n'attend pas."],
+["Dicey Dungeons",2019,"PSN",1,"S","rogue card strat","02100300301330","Tu es un dé géant dans un jeu télé. Lance tes dés, place-les bien, survis."],
+["Wildfrost",2023,"PNM",1,"S","rogue card strat","03001400201431","Un deckbuilder tout mignon et vraiment pas facile, dans un village gelé."],
+["Dome Keeper",2022,"PSXN",1,"S","rogue gest action","22012200201441","Creuse sous ton dôme pour trouver des ressources, puis remonte vite le défendre des monstres."],
+["Deep Rock Galactic: Survivor",2025,"P",1,"S","rogue action","32010200201431","Les nains mineurs de l'espace façon Vampire Survivors : tu creuses, tu tires, tu montes en puissance."],
+["Halls of Torment",2024,"PM",1,"S","rogue action rpg","32010200221441","Un survivor-like aux airs de vieux Diablo, sombre et très addictif."],
+["Roboquest",2023,"PSX",1,"SC","rogue tir","43010102101431","Un FPS roguelite ultra rapide avec des robots, à faire seul ou à deux."],
+["Shogun Showdown",2024,"PSXN",1,"S","rogue strat","03000400200440","Un jeu de stratégie au tour par tour façon samouraï, où chaque mouvement compte."],
+["Crypt of the NecroDancer",2015,"PSXNM",1,"SC","rogue rythme","34010201101441","Un roguelike où tu dois bouger en rythme sur la musique. Ça a l'air simple. Ça ne l'est pas."],
+["Cobalt Core",2023,"PN",1,"S","rogue card strat","03100400301440","Un deckbuilder spatial où tu esquives en bougeant ton vaisseau. Malin et attachant."],
+["Backpack Hero",2023,"PSXN",1,"S","rogue puzzle rpg","02112300302340","Ton sac à dos est ton arme : organise tes objets comme un Tetris pour gagner les combats."],
+["Curse of the Dead Gods",2021,"PSXN",1,"S","rogue action","44010100021431","Un temple maudit où chaque malédiction rend la run plus dure. Pour les vrais."],
+["Death Must Die",2024,"P",1,"S","rogue action rpg","32010200121421","Un survivor-like avec du vrai loot de RPG et des dieux qui t'offrent des pouvoirs."],
+["Neon Abyss",2020,"PSXN",1,"S","rogue tir plat","43010100101441","Un roguelite de plateforme où les objets se cumulent jusqu'à devenir complètement absurdes."],
+["Pacific Drive",2024,"PS",2,"S","surv rogue","23232200123311","Survis dans une zone interdite avec ta vieille voiture, que tu répares et améliores à chaque sortie."],
+["Lethal Company",2023,"P",1,"C","hor party surv","22020104132423","Récupère de la ferraille sur des lunes hantées avec tes potes. Les cris dans le micro sont offerts."],
+["Hotline Miami",2012,"PSXN",1,"S","action","44200200021342","Un carnage en vue de dessus, ultra violent et ultra rapide, sur une bande-son de folie."],
+["Hotline Miami 2: Wrong Number",2015,"PSXN",1,"S","action","44200200021341","Encore plus de masques, encore plus de violence, encore plus de néon."],
+["Katana Zero",2019,"PXN",1,"S","action plat narr","43300200011242","Un samouraï qui ralentit le temps, une histoire mystérieuse et des combats qui durent une seconde."],
+["Sulfur",2024,"P",1,"S","rogue tir","43020100111421","Un FPS roguelite rétro où tu fouilles des donjons armé de flingues que tu personnalises."],
+["Have a Nice Death",2023,"PSXN",1,"S","rogue plat action","43110100201431","Tu es la Mort, PDG débordé d'une entreprise. Tes employés font n'importe quoi, va faire le ménage."],
+["Cassette Beasts",2023,"PSXN",1,"SC","rpg openw","01231302402241","Capture des monstres sur des cassettes et fusionne-les. Le meilleur Pokémon-like indé."],
+/* ---------- Metroidvanias & plateformes ---------- */
+["Hollow Knight",2017,"PSXN",1,"S","plat souls action","34240100213134","Un royaume d'insectes en ruines, immense et mystérieux. Difficile, magnifique, inoubliable."],
+["Hollow Knight: Silksong",2025,"PSXN",1,"S","plat souls action","44240100113134","La suite tant attendue : plus rapide, plus dure, avec Hornet en héroïne."],
+["Ori and the Blind Forest",2015,"PXN",1,"S","plat action","33330100202133","Un esprit de lumière dans une forêt mourante. Sublime, exigeant, et ça fait pleurer."],
+["Ori and the Will of the Wisps",2020,"PXN",1,"S","plat action","33340100202133","La suite encore plus belle et plus vaste. Prépare les mouchoirs."],
+["Celeste",2018,"PSXN",1,"S","plat","34310200201243","Gravir une montagne en sautant au millimètre près. Dur, mais avec un cœur énorme."],
+["Super Meat Boy",2010,"PSXN",1,"S","plat","44000100000242","Un cube de viande, des scies circulaires et des milliers de morts. Le père du jeu de plateforme masochiste."],
+["Blasphemous",2019,"PSXN",1,"S","plat souls action hor","34230100032142","Un metroidvania religieux, sanglant et sombre, au pixel art somptueux."],
+["Blasphemous 2",2023,"PSXN",1,"S","plat souls action hor","34230100032141","Le Pénitent revient, avec trois armes et encore plus de boss terrifiants."],
+["Salt and Sanctuary",2016,"PSXN",1,"SCV","plat souls rpg","34131111022231","Un Dark Souls en 2D, brutal et sombre, avec des centaines d'armes."],
+["Metroid Dread",2021,"N",2,"S","plat action","43130100112123","Samus traquée par des robots invincibles. Le metroidvania le plus nerveux de Nintendo."],
+["Prince of Persia: The Lost Crown",2024,"PSXN",2,"S","plat action","43230100102122","Un metroidvania ultra fluide avec des combats stylés et des pouvoirs liés au temps."],
+["Bloodstained: Ritual of the Night",2019,"PSXNM",1,"S","plat rpg action","32131100212222","Un château gothique à explorer, des centaines d'armes et de pouvoirs. Le Castlevania spirituel."],
+["Ender Lilies: Quietus of the Knights",2021,"PSXN",1,"S","plat souls","33230100222131","Une petite prêtresse et des chevaliers fantômes dans un royaume triste et magnifique."],
+["Ender Magnolia: Bloom in the Mist",2025,"PSXN",1,"S","plat souls","33230100222131","La suite d'Ender Lilies, toujours aussi belle et mélancolique."],
+["Nine Sols",2024,"PSXN",1,"S","plat souls action","44330100012131","Un metroidvania taoïste et cyberpunk, avec des parades aussi exigeantes que dans Sekiro."],
+["Shovel Knight: Treasure Trove",2014,"PSXN",1,"SC","plat","33110101201142","Un chevalier armé d'une pelle, dans un hommage parfait aux jeux NES."],
+["Cuphead",2017,"PSXN",1,"SC","plat action","44110102001234","Des dessins animés des années 30 et des boss qui te détruisent. Magnifique et impitoyable."],
+["The Messenger",2018,"PSXN",1,"S","plat","33220100201141","Un ninja qui voyage entre 8 et 16 bits. Drôle, malin et plein de surprises."],
+["Axiom Verge",2015,"PSXN",1,"S","plat tir","33230100112141","Un scientifique dans un monde alien qui bug, littéralement. Un metroidvania à l'ancienne."],
+["Animal Well",2024,"PSXN",1,"S","plat puzzle","13040300312141","Un puits mystérieux rempli de secrets à n'en plus finir. Certains ne sont toujours pas trouvés."],
+["Pizza Tower",2023,"PN",1,"S","plat","43010100101342","Un pizzaïolo hystérique qui court à toute vitesse. Un délire visuel et sonore."],
+["Rain World",2017,"PSXN",1,"S","plat surv","24140200122141","Tu es un petit animal en bas de la chaîne alimentaire. Tout veut te manger. Fascinant et cruel."],
+["Owlboy",2016,"PSXN",1,"S","plat action","22320100302041","Un garçon-hibou muet dans un monde de nuages, en pixel art somptueux."],
+["Tunic",2022,"PSXN",1,"S","action puzzle","33130300202132","Un petit renard dans un monde plein de secrets, avec un manuel de jeu à déchiffrer."],
+["Death's Door",2021,"PSXN",1,"S","action","33220100212132","Un corbeau faucheur d'âmes dans une aventure à la Zelda, plus sombre et plus drôle."],
+["Hyper Light Drifter",2016,"PSXN",1,"S","action","44130101111142","Une aventure muette dans un monde ravagé. Combats exigeants, couleurs sublimes."],
+["Rayman Legends",2013,"PSXN",1,"SC","plat party","32010013301233","Le jeu de plateforme le plus fun à plusieurs, avec des niveaux musicaux mythiques."],
+["Super Mario Odyssey",2017,"N",2,"SC","plat","31130101302134","Mario et sa casquette magique qui capture tout, dans des royaumes pleins de surprises."],
+["Super Mario Bros. Wonder",2023,"N",2,"SC","plat party","31010103401134","Le Mario 2D le plus fou : les fleurs Prodige transforment chaque niveau en délire."],
+["Donkey Kong Country: Tropical Freeze",2014,"N",2,"SC","plat","33010102201133","Un jeu de plateforme exigeant et somptueux, avec une des meilleures musiques jamais composées."],
+["Donkey Kong Bananza",2025,"N",2,"SC","plat action","32132101302133","Donkey Kong défonce tout sur son passage : chaque mur, chaque sol, chaque montagne."],
+["Kirby et le monde oublié",2022,"N",2,"SC","plat cozy","20120002401133","Kirby avale des voitures et des distributeurs dans un monde post-apocalyptique tout mignon."],
+["Astro Bot",2024,"S",2,"S","plat","31120100401133","Un petit robot dans un festival d'idées géniales. Le jeu de plateforme qui donne le sourire."],
+["It Takes Two",2021,"PSXN",2,"C","plat action narr party","31320204302134","Un couple au bord du divorce transformé en poupées. Une aventure à deux pleine d'idées folles."],
+["Split Fiction",2025,"PSXN",2,"C","plat action narr","32320204202124","Deux autrices coincées dans leurs propres histoires, entre science-fiction et fantasy. À faire à deux."],
+["Little Nightmares",2017,"PSXNM",1,"S","plat hor puzzle","12210200131033","Une petite fille en ciré jaune dans un navire peuplé de monstres géants."],
+["Little Nightmares II",2021,"PSXN",1,"S","plat hor puzzle","12210200131033","Mono et Six dans une ville cauchemardesque. Encore plus flippant que le premier."],
+["Inside",2016,"PSXNM",1,"S","plat puzzle narr","12310200121023","Un garçon qui fuit à travers un monde sinistre. Une fin dont tout le monde parle encore."],
+["Limbo",2010,"PSXNM",1,"S","plat puzzle hor","12210200121033","Un petit garçon dans un monde en noir et blanc où tout est mortel."],
+["Gris",2018,"PSXNM",1,"S","plat cozy narr","10310100401032","Une aquarelle vivante sur le deuil, sans un seul mot. Pur et magnifique."],
+["Sonic Mania",2017,"PSXNM",1,"SC","plat","42010011201243","Le retour du Sonic 2D à l'ancienne, rapide et coloré comme dans les années 90."],
+["Crash Bandicoot 4: It's About Time",2020,"PSXN",2,"S","plat","33110001201233","Crash revient, plus dur que jamais. Prépare-toi à perdre des vies."],
+["Ratchet & Clank: Rift Apart",2021,"PS",2,"S","action tir plat","31220100302133","Des flingues absurdes et des voyages entre les dimensions, en mode film d'animation."],
+["Psychonauts 2",2021,"PSX",2,"S","plat action narr","21420100312032","Plonge dans l'esprit des gens, chaque cerveau est un niveau délirant."],
+["A Hat in Time",2017,"PSXN",1,"SC","plat","31120102302132","Une petite fille au chapeau magique dans un jeu de plateforme 3D adorable."],
+["Neon White",2022,"PSN",1,"S","tir plat","43200220101332","Un FPS de speedrun où tu défausses des cartes-armes pour aller plus vite. Ultra addictif."],
+["Ultrakill",2020,"P",1,"S","tir action","44110110021342","Un FPS rétro démentiel où tu te soignes avec le sang de tes ennemis. Pur style."],
+["Getting Over It with Bennett Foddy",2017,"PM",1,"S","plat","24100100001223","Un homme dans un chaudron, un marteau, une montagne. Ta patience va exploser."],
+["Jump King",2019,"PSXN",1,"S","plat","24010100001142","Grimpe tout en haut en sautant. Une erreur et tu redescends tout en bas."],
+["Sea of Stars",2023,"PSXN",2,"SC","rpg","01320201303042","Un JRPG rétro en pixel art somptueux, hommage aux classiques des années 90."],
+["Eastward",2021,"PXN",1,"S","rpg action narr","21420100312041","Un mineur et une fille mystérieuse dans un monde post-apocalyptique, en pixel art splendide."],
+["Cave Story+",2011,"PN",1,"S","plat tir","33220100201141","Le jeu indé culte qui a tout lancé, fait par un seul homme."],
+["Minit",2018,"PSXNM",1,"S","action puzzle","22110200300141","Une aventure où tu meurs toutes les 60 secondes. Il faut faire vite et réfléchir."],
+["Dandara",2018,"PSXNM",1,"S","plat action","34120100101141","Un metroidvania où tu ne cours pas : tu sautes de mur en mur en défiant la gravité."],
+["Gravity Circuit",2023,"PSXN",1,"S","plat action","43100100201240","Un hommage énergique à Mega Man, avec des combats au corps à corps."],
+["Sonic Frontiers",2022,"PSXN",2,"S","plat openw","31230100302122","Sonic en monde ouvert : tu cours partout à toute vitesse sur des îles mystérieuses."],
+["Crash Bandicoot N. Sane Trilogy",2017,"PSXN",2,"S","plat","33100001201233","Les trois premiers Crash remis à neuf. Toujours aussi durs, toujours aussi fun."],
+["Spyro Reignited Trilogy",2018,"PSXN",2,"S","plat cozy","21120000401133","Le petit dragon violet revient, plus beau que jamais, pour trois aventures toutes douces."],
+["Unravel Two",2018,"PSX",1,"SC","plat puzzle","12110203301022","Deux petites créatures en laine reliées par un fil, à jouer à deux."],
+["Sackboy: A Big Adventure",2020,"PS",2,"SC","plat party","31010103401132","Le héros de LittleBigPlanet dans une aventure tout en tricot, géniale à plusieurs."],
+["Super Mario 3D World + Bowser's Fury",2021,"N",2,"SC","plat party","31010103401134","Mario en costume de chat avec trois potes, plus un petit monde ouvert en bonus."],
+["Captain Toad: Treasure Tracker",2018,"N",2,"SC","puzzle plat cozy","11100302401132","De petits dioramas à faire tourner pour trouver le chemin. Mignon et malin."],
+/* ---------- Soulslike ---------- */
+["Elden Ring",2022,"PSX",2,"SCV","souls rpg openw action","34241211023214","Un monde ouvert immense, des boss légendaires et une liberté totale. Le chef-d'œuvre de FromSoftware."],
+["Elden Ring Nightreign",2025,"PSX",2,"SC","souls rogue action","44120204022413","Elden Ring en version roguelite coop : trois joueurs, trois jours, un boss final."],
+["Dark Souls Remastered",2018,"PSXN",2,"SCV","souls rpg action","34131211023213","Le jeu qui a inventé un genre. Mourir, apprendre, recommencer, triompher."],
+["Dark Souls III",2016,"PSX",2,"SCV","souls rpg action","44131211023213","Le Dark Souls le plus rapide et le plus spectaculaire, avec des boss mythiques."],
+["Bloodborne",2015,"S",2,"SCV","souls action hor","44230111033213","Une ville gothique infestée de bêtes. Agressif, terrifiant et sublime."],
+["Sekiro: Shadows Die Twice",2019,"PSX",2,"S","souls action","44230200012213","Un shinobi, un sabre et des parades au millimètre. Le plus dur des FromSoftware."],
+["Lies of P",2023,"PSX",2,"S","souls action","44321100023212","Pinocchio version cauchemar steampunk, dans un soulslike étonnamment excellent."],
+["Lords of the Fallen",2023,"PSX",2,"SC","souls action rpg","44231102033211","Deux mondes superposés, celui des vivants et celui des morts, à explorer avec une lanterne."],
+["Black Myth: Wukong",2024,"PSX",2,"S","action souls","43220100113103","Le Roi Singe dans une aventure d'action spectaculaire inspirée de la mythologie chinoise."],
+["Nioh 2",2020,"PS",2,"SC","souls action rpg","44221202023312","Samouraïs, démons japonais et des tonnes de loot. Ultra exigeant, ultra complet."],
+["Stellar Blade",2024,"PS",2,"S","action","43221100112113","Une guerrière contre des monstres aliens sur une Terre en ruines. Combats nerveux et stylés."],
+["Mortal Shell",2020,"PSX",1,"S","souls action","44110100022211","Un soulslike court et brutal où tu possèdes les corps de guerriers morts."],
+["Remnant II",2023,"PSX",2,"SC","tir souls rpg","43121203022312","Un soulslike avec des flingues, à faire à trois dans des mondes générés."],
+/* ---------- Action-aventure & mondes ouverts ---------- */
+["Monster Hunter: World",2018,"PSX",2,"SC","action rpg","33132204103413","Chasse des monstres gigantesques, fabrique ton équipement avec leurs restes, recommence."],
+["Monster Hunter Rise",2021,"PSXN",2,"SC","action rpg","33132204103423","La chasse aux monstres avec un grappin et un chien-loup qui te sert de monture."],
+["Monster Hunter Wilds",2025,"PSX",2,"SC","action rpg","33142204103413","La chasse dans des écosystèmes vivants et des tempêtes spectaculaires."],
+["Devil May Cry 5",2019,"PSX",1,"S","action","43200100111313","Le jeu d'action le plus stylé du monde : combos infinis, musique qui défonce."],
+["Bayonetta 3",2022,"N",2,"S","action","43200100111323","Une sorcière qui invoque des démons géants avec ses cheveux. Complètement fou."],
+["Hi-Fi Rush",2023,"PSX",1,"S","action rythme","42210100301232","Un jeu d'action où tout bouge en rythme avec la musique. Cool, drôle, plein de style."],
+["Sifu",2022,"PSXN",1,"S","action combat","44100200011322","Du kung-fu exigeant où chaque mort te fait vieillir. Tu as une vie pour te venger."],
+["God of War",2018,"PS",1,"S","action","32421100112104","Kratos et son fils dans la mythologie nordique. Brutal, émouvant et spectaculaire."],
+["God of War Ragnarök",2022,"PS",2,"S","action","32431100112104","La fin du monde nordique arrive, et Kratos est au centre de tout."],
+["Ghost of Tsushima",2020,"PS",2,"SC","action openw","32340101203114","Un samouraï seul contre l'invasion mongole, sur une île à couper le souffle."],
+["Ghost of Yōtei",2025,"S",2,"S","action openw","32340100203113","Une vengeuse solitaire au pied du mont Yōtei, dans le Japon sauvage de 1600."],
+["Marvel's Spider-Man 2",2023,"PS",2,"S","action openw","31330000302114","Deux Spider-Man, New York entière et des balades en toile ultra grisantes."],
+["Marvel's Spider-Man Remastered",2022,"PS",2,"S","action openw","31330000302114","Se balancer entre les buildings de New York n'a jamais été aussi bon."],
+["Marvel's Spider-Man: Miles Morales",2020,"PS",2,"S","action openw","31320000302113","Miles Morales prend le relais, avec ses pouvoirs électriques et son style à lui."],
+["Batman: Arkham Knight",2015,"PSX",1,"S","action openw","32330200122113","Batman dans tout Gotham, avec la Batmobile et les meilleurs combats du genre."],
+["Assassin's Creed Odyssey",2018,"PSX",2,"S","action rpg openw","31241100304114","Toute la Grèce antique à explorer. Des centaines d'heures de quêtes et de batailles."],
+["Assassin's Creed Valhalla",2020,"PSX",2,"S","action rpg openw","31242100304114","Un Viking qui pille l'Angleterre et construit son village. Immense."],
+["Assassin's Creed Shadows",2025,"PSX",2,"S","action rpg openw","31241100304103","Un shinobi et un samouraï dans le Japon féodal, avec des saisons qui changent."],
+["Assassin's Creed Mirage",2023,"PSX",2,"S","action openw","32230200202113","Le retour aux sources : infiltration et assassinats dans le Bagdad médiéval."],
+["Horizon Forbidden West",2022,"PS",2,"S","action rpg openw","32341200203103","Chasse des dinosaures robots dans un monde post-apocalyptique sublime."],
+["Horizon Zero Dawn Remastered",2024,"PS",2,"S","action rpg openw","32341200203103","Aloy découvre pourquoi des machines-animaux dominent la Terre. Une histoire géniale."],
+["Uncharted 4: A Thief's End",2016,"PS",2,"S","action narr","31420110202004","Nathan Drake et sa dernière aventure. Comme un film d'action, en mieux."],
+["The Last of Us Part I",2022,"PS",2,"S","action hor narr surv","22411200032004","Joel et Ellie à travers une Amérique ravagée par une infection. Une histoire qui ne te lâchera plus."],
+["The Last of Us Part II",2020,"PS",2,"S","action hor narr surv","22421200032004","Une histoire de vengeance dure et bouleversante. Personne n'en ressort indemne."],
+["Red Dead Redemption 2",2018,"PSX",2,"SO","action openw narr","22441111314104","La vie d'un hors-la-loi dans l'Ouest américain. Un monde d'un réalisme fou et une histoire immense."],
+["Grand Theft Auto V",2013,"PSX",1,"SVO","action openw tir","31341133204304","Trois criminels, Los Santos entière et un mode en ligne où tout est permis."],
+["Cyberpunk 2077",2020,"PSXN",2,"S","rpg openw tir","32441200113204","Night City, ses implants, ses gangs et Keanu Reeves dans ta tête."],
+["Death Stranding",2019,"PS",2,"S","action narr openw","12442201313003","Livre des colis à travers une Amérique détruite. Bizarre, contemplatif, unique."],
+["Death Stranding 2: On the Beach",2025,"S",2,"S","action narr openw","12442201313003","Sam repart livrer, cette fois à travers l'Australie. Encore plus étrange."],
+["Star Wars Jedi: Survivor",2023,"PSX",2,"S","action souls","32331100202113","Un Jedi en fuite, des combats au sabre laser et des planètes à explorer."],
+["Hogwarts Legacy",2023,"PSXN",2,"S","action rpg openw","21342100303114","Étudie à Poudlard au XIXe siècle et explore tout le monde des sorciers."],
+["The Legend of Zelda: Breath of the Wild",2017,"N",2,"S","action openw puzzle","22241200303124","Un monde ouvert où tout est possible. Il a changé le jeu vidéo pour toujours."],
+["The Legend of Zelda: Tears of the Kingdom",2023,"N",2,"S","action openw puzzle","22244300303124","Construis des machines folles et explore les cieux, la terre et les profondeurs d'Hyrule."],
+["The Legend of Zelda: Link's Awakening",2019,"N",2,"S","action puzzle","21220200401033","Une île mystérieuse, des donjons malins et un style jouet adorable."],
+["The Legend of Zelda: Echoes of Wisdom",2024,"N",2,"S","action puzzle","11222300402033","Pour une fois, c'est Zelda l'héroïne : elle copie des objets pour résoudre ses énigmes."],
+["Okami HD",2017,"PSXN",1,"S","action","21331100303032","Une déesse louve qui peint le monde avec un pinceau céleste. Une œuvre d'art jouable."],
+["Shadow of the Colossus",2018,"S",1,"S","action puzzle","22230200211012","Un cavalier, une épée et seize géants à abattre. Mélancolique et grandiose."],
+["Kena: Bridge of Spirits",2021,"PSX",1,"S","action plat","32220100202121","Une guide spirituelle et ses petites créatures, dans un film d'animation jouable."],
+["Ghostrunner",2020,"PSXN",1,"S","action plat","44100100001212","Un ninja cyborg, un coup tu meurs, eux aussi. Ultra rapide."],
+["Dishonored 2",2016,"PSX",1,"S","action narr","22320300112222","Un assassin aux pouvoirs surnaturels : chaque mission se joue comme tu veux."],
+["Prey",2017,"PSX",1,"S","tir hor rpg","23331300122112","Une station spatiale envahie par des aliens qui se déguisent en tasses de café."],
+["Control",2019,"PSX",1,"S","action tir","32320100122112","Un bâtiment administratif surnaturel et des pouvoirs télékinétiques. Bizarre et génial."],
+["Hitman: World of Assassination",2023,"PSX",2,"S","action puzzle","12122410202413","Élimine ta cible de cent façons différentes, déguisé en jardinier ou en chef cuisinier."],
+["Metal Gear Solid V: The Phantom Pain",2015,"PSX",1,"S","action openw","22332310113203","Infiltration en monde ouvert avec une liberté totale. Et tu peux te cacher dans un carton."],
+["Metal Gear Solid Delta: Snake Eater",2025,"PSX",2,"S","action narr","22420300112103","Le remake d'un monument de l'infiltration, dans la jungle soviétique des années 60."],
+["Sleeping Dogs: Definitive Edition",2014,"PSX",1,"S","action openw combat","31330100212112","Un flic infiltré dans les triades de Hong Kong. Le kung-fu en monde ouvert."],
+["Mafia: Definitive Edition",2020,"PSX",1,"S","action narr tir","22420100212002","La pègre des années 30, une histoire de mafia digne d'un grand film."],
+["Watch Dogs 2",2016,"PSX",1,"SC","action openw","21230211302112","Pirate tout San Francisco avec ton téléphone et une bande de hackers déjantés."],
+["Far Cry 5",2018,"PSX",1,"SC","tir openw","32241202213203","Une secte prend le contrôle du Montana. Libère la région, seul ou en coop."],
+["Far Cry 6",2021,"PSX",2,"SC","tir openw","32241202313203","La révolution sur une île caribéenne, avec des armes bricolées et un crocodile de compagnie."],
+["Days Gone",2019,"PS",1,"S","action openw surv","32341200123102","Un motard dans un monde post-apocalyptique, face à des hordes de centaines d'infectés."],
+["Dying Light 2 Stay Human",2022,"PSX",2,"SC","action surv openw hor","42241103123203","Du parkour sur les toits le jour, de la survie terrifiante la nuit."],
+["Dying Light: The Beast",2025,"PSX",2,"SC","action surv hor","42231103123202","Kyle Crane revient, avec une bête sauvage en lui et des zombies partout."],
+["Middle-earth: Shadow of War",2017,"PSX",1,"S","action openw","32231300213212","Le Seigneur des Anneaux version action, avec des capitaines orcs qui se souviennent de toi."],
+["Shadow of the Tomb Raider",2018,"PSX",1,"S","action puzzle","22330200212103","Lara Croft dans la jungle d'Amérique du Sud, entre tombeaux et énigmes."],
+["Indiana Jones et le Cercle Ancien",2024,"PSX",2,"S","action puzzle","22330200302003","Indy, son fouet et des mystères autour du monde. Comme dans les films."],
+["Alan Wake 2",2023,"PSX",2,"S","hor narr tir","22420200042002","Un écrivain piégé dans son propre roman d'horreur. Un thriller psychologique à couper le souffle."],
+["A Plague Tale: Innocence",2019,"PSXN",1,"S","action narr","22410200122002","Deux enfants fuient l'Inquisition et des nuées de rats en pleine peste noire."],
+["A Plague Tale: Requiem",2022,"PSX",2,"S","action narr","22410200122002","La suite, encore plus belle et encore plus déchirante."],
+["Hellblade: Senua's Sacrifice",2017,"PSXN",1,"S","action narr hor","22410200031002","Une guerrière celte en proie à la psychose, des voix dans ta tête. Joue avec un casque."],
+["Senua's Saga: Hellblade II",2024,"PSX",2,"S","action narr hor","12410100031002","La suite en Islande, avec des graphismes presque réels."],
+["Bomb Rush Cyberfunk",2023,"PSXN",1,"S","action plat","32121110301231","Du roller, des graffitis et une bande-son de folie. Le Jet Set Radio des temps modernes."],
+["Furi",2016,"PSXN",1,"S","action combat","44100200001231","Rien que des boss, tous plus durs les uns que les autres, sur une musique électro de dingue."],
+["Stray",2022,"PSXN",1,"S","action cozy narr","10320100411013","Tu es un chat perdu dans une ville de robots. Oui, tu peux faire tomber des trucs des tables."],
+["Tchia",2023,"PSN",1,"S","action cozy openw","10241000402021","Une fille qui peut prendre le contrôle de n'importe quel animal, dans un archipel paradisiaque."],
+["Sable",2021,"PSX",1,"S","cozy openw","00240100402030","Une jeune nomade traverse un désert immense en hoverbike. Contemplatif et sublime."],
+["Lil Gator Game",2022,"PSXN",1,"S","cozy plat","10230000401031","Un petit alligator qui fait semblant de vivre une grande aventure. Adorable."],
+["A Short Hike",2019,"PSXN",1,"S","cozy openw","10130000400041","Grimpe une montagne pour capter du réseau. Deux heures de pur bonheur."],
+["Journey",2012,"PS",1,"S","cozy narr","00220001401132","Traverse un désert vers une montagne lointaine. Court, muet, inoubliable."],
+["ABZÛ",2016,"PSXN",1,"S","cozy","00120000401031","Nage au milieu de milliers de poissons dans un océan magnifique."],
+["Ninja Gaiden 2 Black",2025,"PSX",2,"S","action","44110100021211","Le jeu d'action culte de retour, toujours aussi rapide et sanglant."],
+["Marvel's Guardians of the Galaxy",2021,"PSX",1,"S","action narr","31420200302012","Star-Lord et sa bande qui se chamaillent en permanence. Drôle et touchant."],
+["Star Wars Outlaws",2024,"PSXN",2,"S","action openw","21340100303102","Une contrebandière dans la pègre de Star Wars, entre planètes et casinos."],
+["Kingdom Hearts III",2019,"PSX",2,"S","action rpg","31320100303133","Sora, Donald et Dingo dans les mondes de Disney et Pixar."],
+["NieR: Automata",2017,"PSXN",2,"S","action rpg narr","42431100113213","Des androïdes, une guerre absurde et une histoire qui te retourne le cerveau."],
+["Assassin's Creed IV: Black Flag",2013,"PSXN",1,"S","action openw","31241100303114","Un pirate, son navire et toutes les Caraïbes. Les batailles navales sont mythiques."],
+/* ---------- FPS & tir solo ---------- */
+["DOOM Eternal",2020,"PSXN",1,"S","tir action","43110210021213","Tu es le cauchemar des démons. Du métal à fond, du sang partout, zéro temps mort."],
+["DOOM: The Dark Ages",2025,"PSX",2,"S","tir action","43220100022213","Le Doom Slayer version médiévale, avec un bouclier-tronçonneuse et des dragons."],
+["Titanfall 2",2016,"PSX",1,"SV","tir","42310132101212","Un pilote et son robot géant, avec une campagne incroyablement inventive."],
+["Half-Life 2",2004,"P",1,"S","tir narr puzzle","32310200122103","Le FPS légendaire avec un pied-de-biche et un pistolet anti-gravité."],
+["Half-Life: Alyx",2020,"P",2,"S","tir hor puzzle","22310200031002","Le chef-d'œuvre de la réalité virtuelle. Nécessite un casque VR."],
+["Portal 2",2011,"PSXN",1,"SC","puzzle","12301403301114","Un pistolet à portails et une IA sarcastique. Un des meilleurs jeux de tous les temps, solo ou en coop."],
+["Portal",2007,"PSXN",1,"S","puzzle","12200400301013","Le jeu de puzzle culte. Le gâteau est un mensonge."],
+["BioShock Infinite",2013,"PSXN",1,"S","tir narr","32410100112023","Une ville volante, une jeune femme mystérieuse et un final qui retourne le cerveau."],
+["BioShock",2007,"PSXN",1,"S","tir hor narr","32420200032123","Une ville sous-marine en ruines et un des plus grands retournements de l'histoire du jeu."],
+["Wolfenstein II: The New Colossus",2017,"PSXN",1,"S","tir action narr","42310100112112","Massacre des nazis dans une Amérique alternative complètement délirante."],
+["Metro Exodus",2019,"PSX",1,"S","tir surv hor","33331200032102","Traverse la Russie post-apocalyptique en train, entre mutants et radiations."],
+["Superhot",2016,"PSXN",1,"S","tir puzzle","22100300200222","Le temps n'avance que quand tu bouges. Le FPS le plus malin jamais fait."],
+["Dusk",2018,"PSXN",1,"S","tir hor","43010100031241","Un FPS rétro des années 90, rapide, sale et terrifiant."],
+["Borderlands 3",2019,"PSXN",1,"SC","tir rpg","42221203203333","Des milliards de flingues, de l'humour débile et du loot à l'infini, en coop."],
+["Borderlands 4",2025,"PSXN",2,"SC","tir rpg","42231203203333","Encore plus de flingues absurdes sur une nouvelle planète, avec un grappin."],
+["Tiny Tina's Wonderlands",2022,"PSX",1,"SC","tir rpg","42221203303332","Un Borderlands dans un jeu de rôle sur table délirant, avec des dragons."],
+["Atomic Heart",2023,"PSX",2,"S","tir action hor","42321100122012","Une utopie soviétique où les robots ont pété les plombs. Très bizarre, très beau."],
+["High on Life",2022,"PSX",1,"S","tir","31320100302032","Des flingues qui parlent et qui font des blagues. Complètement débile, et c'est voulu."],
+["Sniper Elite 5",2022,"PSX",1,"SC","tir strat","22120312202202","Un tireur d'élite en France occupée. Les ralentis sur les balles sont légendaires."],
+["Far Cry 3",2012,"PSX",1,"S","tir openw","32231200213103","Une île paradisiaque, des pirates et un méchant inoubliable. La définition de la folie."],
+["Call of Duty: Modern Warfare 2 Campaign Remastered",2020,"PSX",1,"S","tir","42310000112103","La campagne culte remasterisée, avec ses missions de légende."],
+["The Outer Worlds",2019,"PSXN",1,"S","rpg tir narr","22331200303122","Un RPG spatial plein d'humour noir, où les entreprises possèdent tout, même les gens."],
+["Ghostwire: Tokyo",2022,"PSX",1,"S","action hor","32230100223101","Tokyo vidée de ses habitants, envahie par des esprits. Tu les combats avec des signes de mains."],
+["Deathloop",2021,"PSX",1,"SV","tir","32320310112212","Coincé dans une boucle temporelle, tu dois tuer huit cibles en une seule journée."],
+/* ---------- RPG occidentaux ---------- */
+["The Witcher 3: Wild Hunt",2015,"PSXN",1,"S","rpg openw narr","22441200224104","Geralt de Riv, chasseur de monstres, dans un monde immense aux quêtes inoubliables."],
+["The Elder Scrolls V: Skyrim",2011,"PSXN",1,"S","rpg openw","21242100314314","Un monde nordique gigantesque où tu peux tout faire. Des centaines d'heures garanties."],
+["Fallout 4",2015,"PSX",1,"S","rpg tir openw surv","22243200214314","Un Boston post-nucléaire à explorer, avec des colonies à construire et des mutants partout."],
+["Fallout: New Vegas",2010,"PX",1,"S","rpg openw","22441300214313","Le désert du Mojave, des factions partout et une liberté de choix incroyable."],
+["Fallout 76",2018,"PSX",1,"SCO","rpg surv mmo","21243113314313","Fallout en ligne avec tes potes : explore, construis ton camp et survis ensemble."],
+["Baldur's Gate 3",2023,"PSX",2,"SC","rpg strat narr","03431403224314","Le RPG ultime : des choix à l'infini, des compagnons géniaux, jouable en coop."],
+["Divinity: Original Sin 2",2017,"PSXN",2,"SC","rpg strat","04331413214323","Des combats tactiques ultra créatifs et une liberté folle, seul ou à quatre."],
+["Disco Elysium",2019,"PSXN",2,"S","rpg narr","01420300313232","Un flic amnésique qui parle à sa propre cravate. Le RPG le plus intelligent jamais écrit."],
+["Mass Effect Legendary Edition",2021,"PSX",2,"S","rpg tir narr","32421200213203","La trilogie spatiale culte : sauve la galaxie avec l'équipage le plus attachant qui soit."],
+["Dragon Age: Origins",2009,"PSX",1,"S","rpg strat narr","12421300224212","Un RPG fantasy sombre avec des choix lourds de conséquences et des compagnons géniaux."],
+["Dragon Age: The Veilguard",2024,"PSX",2,"S","rpg action","31321200313122","Une équipe de héros contre des dieux anciens, dans un RPG d'action coloré."],
+["Starfield",2023,"PX",2,"S","rpg openw tir","21243200304203","Des centaines de planètes, ton propre vaisseau à construire, et l'espace à l'infini."],
+["Kingdom Come: Deliverance",2018,"PSXN",1,"S","rpg openw","23341200214102","Un simple fils de forgeron dans la Bohême médiévale réaliste. Même lire s'apprend."],
+["Kingdom Come: Deliverance II",2025,"PSX",2,"S","rpg openw","23341200214103","La suite, encore plus grande et plus vivante. Un des meilleurs RPG de la décennie."],
+["Clair Obscur: Expédition 33",2025,"PSX",2,"S","rpg narr","23421300213114","Chaque année, la Peintresse efface une génération. Un RPG français sublime et bouleversant."],
+["Pillars of Eternity II: Deadfire",2018,"PSXN",1,"S","rpg strat","03431400214211","Un RPG à l'ancienne dans un archipel de pirates, avec ton propre navire."],
+["Pathfinder: Wrath of the Righteous",2021,"PSX",2,"S","rpg strat","04432400124311","Une croisade contre des démons, des centaines de règles et des choix monumentaux."],
+["Warhammer 40,000: Rogue Trader",2023,"PSX",2,"S","rpg strat","03431400124311","Commande un vaisseau dans l'univers sombre de Warhammer 40K, en tactique au tour par tour."],
+["Wasteland 3",2020,"PSX",1,"SC","rpg strat","03431402214211","Des rangers dans un Colorado post-apocalyptique enneigé, au tour par tour."],
+["Path of Exile 2",2024,"PSX",2,"SC","rpg action","34123412024413","Le hack'n'slash le plus profond du monde : des builds infinis et des boss redoutables."],
+["Path of Exile",2013,"PSX",0,"SCO","rpg action","33123412124413","Gratuit et vertigineux : un arbre de compétences géant et des milliers de builds possibles."],
+["Diablo IV",2023,"PSX",2,"SCO","rpg action","32232213223414","Massacre des démons, ramasse du loot, recommence. Le grand retour de Diablo."],
+["Diablo II: Resurrected",2021,"PSXN",1,"SC","rpg action","33122312123413","Le hack'n'slash culte remis à neuf. La chasse au loot à l'état pur."],
+["Grim Dawn",2016,"PX",1,"SC","rpg action","33123302123411","Un hack'n'slash sombre et généreux, avec des combinaisons de classes infinies."],
+["Last Epoch",2024,"P",2,"SC","rpg action","33123402123412","Un hack'n'slash à travers le temps, avec un système de craft très malin."],
+["Torchlight II",2012,"PSXN",1,"SC","rpg action","32122202312332","Un hack'n'slash coloré et accessible, avec un familier qui va vendre ton loot pour toi."],
+["Dragon's Dogma 2",2024,"PSX",2,"S","rpg action openw","32242201213202","Grimpe sur des monstres géants avec tes compagnons pions, dans un monde à l'ancienne."],
+["The Outer Worlds 2",2025,"PSX",2,"S","rpg tir narr","22331200303222","La suite, encore plus drôle et plus libre, dans une nouvelle colonie corporate."],
+["Avowed",2025,"PX",2,"S","rpg action","32331200203122","Un RPG fantasy à la première personne, sur une île mystérieuse remplie de magie."],
+["Vampyr",2018,"PSXN",1,"S","rpg action narr hor","23421200133111","Un médecin devenu vampire dans le Londres de 1918. Qui vas-tu mordre ?"],
+["GreedFall",2019,"PSX",1,"S","rpg action","22331200203111","Un RPG d'exploration coloniale sur une île mystérieuse. Un projet français ambitieux."],
+["Mount & Blade II: Bannerlord",2022,"PSX",2,"SV","strat rpg openw","33143421114402","Commence simple mercenaire, finis roi. Batailles épiques à des centaines de soldats."],
+["Kenshi",2018,"P",1,"S","rpg surv strat","14143400124411","Un monde impitoyable où tu peux tout faire, y compris te faire capturer et vendre comme esclave."],
+["Outward",2019,"PSX",1,"SC","rpg surv","24141303113211","Un RPG où tu n'es pas un héros : tu dois manger, dormir et survivre. À deux en écran partagé."],
+/* ---------- JRPG & RPG japonais ---------- */
+["Persona 5 Royal",2022,"PSXN",2,"S","rpg narr","02421301214134","Lycéen le jour, voleur de cœurs la nuit. Le JRPG le plus stylé de tous les temps."],
+["Persona 3 Reload",2024,"PSX",2,"S","rpg narr","02421301224133","Une heure cachée entre minuit et 1 h du matin, et des lycéens qui combattent des ombres."],
+["Persona 4 Golden",2020,"PSXN",1,"S","rpg narr","02421301314132","Un mystère de meurtres dans une petite ville japonaise, et des amitiés inoubliables."],
+["Metaphor: ReFantazio",2024,"PSX",2,"S","rpg narr","03421300214133","Une élection royale dans un monde fantasy, par les créateurs de Persona."],
+["Final Fantasy VII Remake Intergrade",2021,"PS",2,"S","rpg action narr","32421200203114","Cloud, Tifa, Barret et Midgar, réinventés de façon spectaculaire."],
+["Final Fantasy VII Rebirth",2024,"PS",2,"S","rpg action narr","32431200204114","La suite : un monde immense, des mini-jeux à foison et une histoire mythique."],
+["Final Fantasy XVI",2023,"PS",2,"S","rpg action","42420100113113","Un Final Fantasy sombre et adulte, avec des combats de titans démesurés."],
+["Final Fantasy X/X-2 HD Remaster",2013,"PSXN",1,"S","rpg narr","02421300303123","Tidus, Yuna et un pèlerinage tragique. Un des Final Fantasy les plus aimés."],
+["Final Fantasy Tactics: The Ivalice Chronicles",2025,"PSXN",2,"S","strat rpg narr","03421400203132","Le RPG tactique culte, remis au goût du jour, avec une histoire politique géniale."],
+["Dragon Quest XI S",2019,"PSXN",2,"S","rpg","01331200404133","Le JRPG le plus réconfortant qui soit : une grande aventure classique et lumineuse."],
+["Dragon Quest III HD-2D Remake",2024,"PSXN",2,"S","rpg","02231300303142","Le classique des classiques, dans un superbe style HD-2D."],
+["Xenoblade Chronicles 3",2022,"N",2,"S","rpg openw narr","12441300304122","Deux armées condamnées à se battre à mort. Un monde immense et une histoire poignante."],
+["Octopath Traveler II",2023,"PSXN",2,"S","rpg","02331300303142","Huit voyageurs, huit histoires, dans un pixel art en 3D magnifique."],
+["Chrono Trigger",1995,"PM",1,"S","rpg narr","01420200302242","Le voyage dans le temps du JRPG le plus culte de l'histoire, avec plusieurs fins."],
+["Tales of Arise",2021,"PSX",2,"S","rpg action","32321201203122","Un JRPG d'action magnifique où deux héros brisent l'oppression de toute une planète."],
+["Like a Dragon: Infinite Wealth",2024,"PSX",2,"S","rpg narr","11432200304112","Ichiban à Hawaï : un JRPG débile, généreux et émouvant, avec un mini-jeu à la Animal Crossing."],
+["Yakuza 0",2017,"PSXN",1,"S","action combat narr","32431100303212","Des yakuzas dans le Japon des années 80. Drame mafieux le jour, karaoké et disco la nuit."],
+["Ni no Kuni: La Vengeance de la Sorcière Céleste",2019,"PSXN",1,"S","rpg cozy","11331200403132","Un conte animé par le studio Ghibli. Doux, beau, magique."],
+["Pokémon Écarlate et Violet",2022,"N",2,"SCV","rpg openw","00141223403224","Le premier Pokémon en monde ouvert : capture-les tous avec tes potes."],
+["Légendes Pokémon : Arceus",2022,"N",2,"S","rpg action openw","11230200403223","Un Pokémon d'exploration à l'époque féodale, où tu attrapes les Pokémon à la main."],
+["Légendes Pokémon : Z-A",2025,"N",2,"SV","rpg action","21220222302223","Des combats Pokémon en temps réel dans la ville de Illumis."],
+["Undertale",2015,"PSXN",1,"S","rpg narr","12410200311343","Un RPG où tu n'es pas obligé de tuer qui que ce soit. Drôle, culte et plein de secrets."],
+["Deltarune",2025,"PSXN",1,"S","rpg narr","12410200311342","Par le créateur d'Undertale : une aventure encore plus folle dans un monde sombre."],
+["OMORI",2020,"PSXN",1,"S","rpg narr hor","02420200132142","Un RPG mignon qui devient très, très sombre. Une histoire qui hante longtemps."],
+["Fire Emblem: Three Houses",2019,"N",2,"S","strat rpg narr","02411400203323","Prof dans une académie militaire, choisis ta maison et vis une guerre déchirante."],
+["Fire Emblem Engage",2023,"N",2,"S","strat rpg","03311400203222","Des batailles tactiques au tour par tour avec les héros légendaires de la série."],
+["Triangle Strategy",2022,"PN",2,"S","strat rpg narr","03410400203241","Un RPG tactique politique où ton conseil vote les décisions les plus difficiles."],
+["Unicorn Overlord",2024,"SXN",2,"S","strat rpg","02232400203231","Un RPG tactique où tu composes des escouades et regardes les combats se dérouler. Très addictif."],
+["Tactics Ogre: Reborn",2022,"PSN",2,"S","strat rpg","04411400203231","Le RPG tactique le plus profond de tous, avec une guerre civile aux choix moraux lourds."],
+["Paper Mario: La Porte Millénaire",2024,"N",2,"S","rpg plat narr","11320200402133","Mario en papier dans une aventure pleine d'humour et de personnages délirants."],
+["Mario & Luigi: L'épopée fraternelle",2024,"N",2,"S","rpg","11320200402132","Les deux frères sur des îles à relier, avec des combats en rythme."],
+["Super Mario RPG",2023,"N",2,"S","rpg","11320200402132","Le RPG culte de Mario remis à neuf, court, drôle et adorable."],
+["Child of Light",2014,"PSXN",1,"SC","rpg plat","01320201402131","Un conte de fées jouable, écrit en vers, aux décors peints à la main."],
+["Ys VIII: Lacrimosa of Dana",2017,"PSN",1,"S","rpg action","32330100303121","Des naufragés sur une île mystérieuse, et des combats ultra dynamiques."],
+["Trails in the Sky 1st Chapter",2025,"PSN",2,"S","rpg narr","01430300304131","Le début d'une saga culte : deux jeunes bracelets dans un royaume plein d'intrigues."],
+["Monster Hunter Stories 2",2021,"PSN",2,"S","rpg","01231300303231","Élève des monstres au lieu de les chasser, dans un JRPG coloré."],
+["Bug Fables",2019,"PSXN",1,"S","rpg","11320300402130","Trois insectes en quête de trésors, dans un hommage génial à Paper Mario."],
+["Chained Echoes",2022,"PSXN",1,"S","rpg strat","02331300303141","Un JRPG rétro somptueux, avec des combats malins et des robots géants."],
+["CrossCode",2018,"PSXN",1,"S","rpg action puzzle","33331300203141","Un RPG d'action à la Zelda dans un faux MMO, avec des énigmes redoutables."],
+["Coromon",2022,"PNM",1,"S","rpg","01231300402240","Un Pokémon-like rétro avec une vraie difficulté et des monstres originaux."],
+["Rune Factory: Guardians of Azuma",2025,"PN",2,"S","rpg cozy gest","21233200403231","Fermier, guerrier et protecteur de villages dans un Japon fantastique."],
+["Genshin Impact",2020,"PSM",0,"SCO","rpg action openw","21241202302334","Un immense monde ouvert gratuit, avec des personnages à collectionner et des éléments à combiner."],
+["Honkai: Star Rail",2023,"PSM",0,"S","rpg strat","01321300301333","Un JRPG spatial gratuit au tour par tour, avec un train qui voyage entre les mondes."],
+["Zenless Zone Zero",2024,"PSXM",0,"S","action rpg","41211200201333","Des combats ultra stylés dans une ville futuriste, en gratuit."],
+["Wuthering Waves",2024,"PSM",0,"S","action rpg openw","32241201202332","Un monde ouvert gratuit avec des combats nerveux et de la grimpe partout."],
+["Temtem",2022,"PSXN",2,"SCVO","rpg mmo","02131333303331","Un Pokémon-like en ligne, avec un vrai défi et des combats en duo."],
+/* ---------- MMO & jeux en ligne ---------- */
+["World of Warcraft",2004,"P",2,"SCVO","mmo rpg","22241334214424","Le MMO le plus célèbre du monde. Des milliers d'heures d'aventures, de donjons et de raids."],
+["Final Fantasy XIV Online",2013,"PSX",0,"SCO","mmo rpg narr","22432314304313","Un MMO à l'histoire incroyable, avec un essai gratuit énorme."],
+["Guild Wars 2",2012,"P",0,"SCVO","mmo rpg","21241224303322","Un MMO gratuit sans abonnement, aux événements dynamiques et aux montures géniales."],
+["The Elder Scrolls Online",2014,"PSX",1,"SCVO","mmo rpg openw","21342224314313","Tout l'univers de Skyrim en ligne, avec des centaines d'heures d'histoires."],
+["Lost Ark",2022,"P",0,"SCVO","mmo rpg action","32231224204412","Un MMO hack'n'slash gratuit avec des raids spectaculaires."],
+["Black Desert",2016,"PSX",1,"SCVO","mmo rpg action","32142233204402","Un MMO magnifique aux combats nerveux, avec de la pêche, du commerce et des chevaux."],
+["Old School RuneScape",2013,"PM",0,"SCVO","mmo rpg","12242224304442","Le MMO rétro où monter une compétence prend des semaines. Et des millions y jouent encore."],
+["Albion Online",2017,"PM",0,"SCVO","mmo rpg","22032344104431","Un MMO sandbox gratuit où tout est fabriqué par les joueurs et où tu peux tout perdre en PvP."],
+["Dofus",2024,"PM",0,"SCVO","mmo rpg strat","02242434204432","Le MMO tactique français culte, avec ses combats au tour par tour et ses Bouftous."],
+["Wakfu",2012,"P",0,"SCVO","mmo rpg strat","02242434204431","Le petit frère de Dofus, un MMO tactique coloré à la française."],
+["Star Wars: The Old Republic",2011,"P",0,"SCVO","mmo rpg narr","21431223303212","Un MMO Star Wars avec de vraies histoires de classe, entièrement doublées."],
+["Throne and Liberty",2024,"PSX",0,"SCVO","mmo rpg","32141234204312","Un MMO gratuit où tu te transformes en animal et où la météo change les combats."],
+["Warframe",2013,"PSXNM",0,"SCO","tir action mmo","42222213203423","Des ninjas de l'espace, gratuit, avec des centaines d'heures de contenu."],
+["Destiny 2",2017,"PSX",0,"SCVO","tir mmo","42221234103413","Un FPS en ligne avec des raids épiques à faire entre potes. Le gunplay est parfait."],
+["The Division 2",2019,"PSX",1,"SCVO","tir mmo","32131323103402","Un shooter tactique en coop dans un Washington en ruines."],
+["Phantasy Star Online 2: New Genesis",2021,"PSX",0,"SCO","mmo action rpg","41232213303421","Un MMO d'action gratuit, rapide et coloré."],
+["Sea of Thieves",2018,"PSX",2,"SCVO","surv party openw","22141234303433","Deviens pirate avec tes potes : navigue, pille, chante, et fais-toi couler par des inconnus."],
+["Fallout Shelter",2015,"PSXNM",0,"S","gest","01003200300433","Gère ton propre abri anti-atomique. Petit, gratuit et très addictif."],
+["Pokémon GO",2016,"M",0,"SCVO","rpg openw","10040122300424","Sors de chez toi et attrape des Pokémon dans la vraie vie."],
+/* ---------- Tir en ligne & compétitif ---------- */
+["Counter-Strike 2",2023,"P",0,"V","tir","44000343002404","Le FPS compétitif de référence. Un headshot, un round, des années de pratique."],
+["Valorant",2020,"PSX",0,"V","tir","44000343002424","Du tir tactique avec des agents aux pouvoirs uniques. Le classé est sans pitié."],
+["Overwatch 2",2022,"PSXN",0,"V","tir","43000343102434","Des héros aux pouvoirs délirants en 5 contre 5. Choisis ton rôle et gagne en équipe."],
+["Apex Legends",2019,"PSXN",0,"V","tir br","43020343002414","Un battle royale ultra rapide avec des légendes aux pouvoirs uniques. Le mouvement est parfait."],
+["Fortnite",2017,"PSXNM",0,"SCV","tir br party","42023244102434","Le battle royale où tu construis, danses et croises des stars. Aussi des modes LEGO, course et festival."],
+["Call of Duty: Warzone",2020,"PSX",0,"V","tir br","43020243002404","Le battle royale de Call of Duty, réaliste et nerveux, avec le Goulag pour une seconde chance."],
+["Call of Duty: Black Ops 6",2024,"PSX",2,"SCV","tir","42210243012404","Une campagne d'espionnage dans les années 90 et un multijoueur ultra nerveux."],
+["Battlefield 6",2025,"PSX",2,"SV","tir","42120343003404","Des guerres totales à 64 joueurs, avec des bâtiments qui s'effondrent et des tanks partout."],
+["Rainbow Six Siege X",2015,"PSX",0,"V","tir strat","34001443002403","Du tir tactique où chaque mur peut exploser. La réflexion compte autant que la visée."],
+["Halo Infinite",2021,"PX",0,"SCV","tir","42221233102313","Le Master Chief en monde semi-ouvert, et un multijoueur gratuit aux sensations parfaites."],
+["Halo: The Master Chief Collection",2014,"PX",1,"SCV","tir narr","42320123102213","Six jeux Halo en un. Toute la saga légendaire, à faire en coop."],
+["Team Fortress 2",2007,"P",0,"V","tir party","42001233202433","Neuf classes déjantées, des chapeaux et du chaos. Gratuit et culte."],
+["Left 4 Dead 2",2009,"PX",1,"CV","tir hor party","42010114122313","Quatre survivants contre des hordes de zombies. Le meilleur jeu coop entre potes."],
+["Helldivers 2",2024,"PSX",2,"SC","tir party","43020304102414","Répands la démocratie dans la galaxie avec tes potes. Les tirs alliés sont fréquents."],
+["Deep Rock Galactic",2020,"PSX",1,"SC","tir party","32020204212423","Des nains mineurs de l'espace, des insectes géants et des « Rock and Stone » en boucle."],
+["Payday 2",2013,"PSXN",1,"SC","tir party","32010304102412","Prépare des braquages avec ta bande. Discrètement… ou pas du tout."],
+["Escape from Tarkov",2017,"P",2,"SV","tir surv","34031442023402","Le FPS de survie le plus impitoyable : tu perds tout ce que tu as sur toi en mourant."],
+["Hunt: Showdown 1896",2024,"PSX",2,"SV","tir hor","34020343032402","Des chasseurs de monstres dans le bayou de 1896. Chaque coup de feu peut te trahir."],
+["Arc Raiders",2025,"PSX",2,"SV","tir surv","33131333113413","Remonte à la surface d'une Terre envahie par des robots pour récupérer du butin. Méfie-toi des autres joueurs."],
+["The Finals",2023,"PSX",0,"V","tir","43001343002422","Un jeu télé de tir où tout le décor est destructible. Ultra spectaculaire."],
+["Marvel Rivals",2024,"PSX",0,"V","tir","43000343102434","Les héros Marvel en 6 contre 6. Spider-Man, Hulk et Loki dans le même match."],
+["PUBG: Battlegrounds",2017,"PSXM",0,"V","tir br","33030343002403","Le battle royale réaliste qui a lancé la mode. Cent joueurs, un seul survivant."],
+["Call of Duty: Mobile",2019,"M",0,"V","tir br","42020243101413","Du Call of Duty complet sur ton téléphone, gratuit."],
+["Free Fire",2017,"M",0,"V","tir br","42020243101423","Le battle royale mobile en parties de 10 minutes, gratuit et nerveux."],
+["Splatoon 3",2022,"N",2,"SCV","tir party","42111233202433","Des calamars qui repeignent la ville en couleurs. Le shooter le plus fun et le moins violent."],
+["Insurgency: Sandstorm",2018,"PSX",1,"SCV","tir","34000343002401","Un FPS militaire ultra réaliste, sans viseur à l'écran. Chaque balle compte."],
+["Ready or Not",2023,"PSX",2,"SC","tir strat","34010403022302","Le SWAT en intervention : sécurise les pièces, menotte les suspects, ne fais aucune erreur."],
+["Delta Force",2024,"PSXM",0,"SV","tir","33020343002402","Un FPS militaire gratuit avec des batailles géantes et un mode d'extraction."],
+["Gears 5",2019,"PX",1,"SCV","tir action","42310233012203","De la grosse action à couvert, avec une tronçonneuse sur ton fusil."],
+/* ---------- MOBA, cartes & stratégie compétitive ---------- */
+["League of Legends",2009,"P",0,"V","moba strat","34001443002424","Le MOBA le plus joué au monde. Plus de 160 champions et un classé redoutable."],
+["Dota 2",2013,"P",0,"V","moba strat","34001443002413","Le MOBA le plus complexe et le plus profond. Une vie entière ne suffit pas."],
+["League of Legends: Wild Rift",2020,"M",0,"V","moba","33001443001423","LoL en version mobile, avec des parties de 15 minutes."],
+["Pokémon Unite",2021,"NM",0,"V","moba","32000333201433","Un MOBA accessible avec des Pokémon, en parties de 10 minutes."],
+["Brawl Stars",2018,"M",0,"V","moba party tir","42000233200434","Des parties de 3 minutes, des brawlers déjantés, et impossible de s'arrêter."],
+["Clash Royale",2016,"M",0,"V","strat card","22001441100434","Des duels de cartes en temps réel de 3 minutes. Simple à comprendre, dur à maîtriser."],
+["Clash of Clans",2012,"M",0,"SV","strat gest","01003332300434","Construis ton village, entraîne ton armée et attaque celui des autres."],
+["Hearthstone",2014,"PM",0,"SV","card strat","02001440201433","Le jeu de cartes de Warcraft, gratuit, rapide et plein d'effets fous."],
+["Marvel Snap",2022,"PM",0,"V","card strat","01001440300433","Des parties de 3 minutes avec des cartes Marvel. Bluff et gros coups garantis."],
+["Teamfight Tactics",2019,"PM",0,"V","strat","03001441202433","Compose ton équipe, place tes unités et regarde-les se battre seules. Addictif."],
+["StarCraft II",2010,"P",0,"SV","strat","34201441002413","Le jeu de stratégie en temps réel le plus exigeant. Il faut cliquer très, très vite."],
+["Age of Empires II: Definitive Edition",2019,"PSX",1,"SCV","strat","23212432103413","Le classique de la stratégie médiévale. Des chevaliers, des châteaux et du « wololo »."],
+["Age of Empires IV",2021,"PSX",2,"SCV","strat","23212432103403","La stratégie historique modernisée, avec des civilisations très différentes."],
+/* ---------- Combat ---------- */
+["Street Fighter 6",2023,"PSXN",2,"SV","combat","44111342101423","Le roi des jeux de combat, avec des commandes simplifiées pour débuter et un mode solo à explorer."],
+["Tekken 8",2024,"PSX",2,"SV","combat","44110342001413","Des combats 3D spectaculaires, avec la saga familiale la plus violente du jeu vidéo."],
+["Mortal Kombat 1",2023,"PSXN",2,"SV","combat hor","43200242021303","Les fatalités les plus gores du monde, et un mode histoire comme un film."],
+["Super Smash Bros. Ultimate",2018,"N",2,"SV","combat party","42001234201424","Tous les héros de Nintendo et d'ailleurs qui se tapent dessus. Le roi des soirées."],
+["Guilty Gear -Strive-",2021,"PSXN",2,"SV","combat","44100342001432","Le jeu de combat le plus stylé, avec du métal et des animations de dingue."],
+["Dragon Ball FighterZ",2018,"PSXN",1,"SV","combat","43100233101333","Des combats aussi spectaculaires que l'animé, avec des Kamehameha partout."],
+["Dragon Ball: Sparking! Zero",2024,"PSXN",2,"SV","combat","42100233201333","Plus de 180 personnages de Dragon Ball qui détruisent des montagnes."],
+["Brawlhalla",2017,"PSXNM",0,"SV","combat party","42000234201432","Un Smash-like gratuit, rapide et fun, avec des dizaines de héros."],
+["Rivals of Aether II",2024,"P",1,"SV","combat","44000343101431","Un jeu de combat de plateforme exigeant, pour les fans de Smash compétitif."],
+["Fatal Fury: City of the Wolves",2025,"PSX",2,"SV","combat","44100342101421","Le retour d'une saga culte du jeu de combat, stylée et nerveuse."],
+["Nidhogg 2",2017,"PSXN",1,"V","combat party","42000234200341","Duel d'escrime en un coup. Le premier qui touche avance, l'autre recommence."],
+["For Honor",2017,"PSX",1,"SCV","combat","34101343012402","Chevaliers, vikings et samouraïs dans des duels à l'épée très techniques."],
+["Chivalry 2",2021,"PSX",1,"V","combat party","42010234212412","Des batailles médiévales à 64 joueurs qui hurlent en chargeant. Un chaos jouissif."],
+["Naraka: Bladepoint",2021,"PSX",0,"V","combat br","43020343002422","Un battle royale au corps à corps avec des grappins et des arts martiaux."],
+["Granblue Fantasy Versus: Rising",2023,"PS",0,"SV","combat","43100243101431","Un jeu de combat accessible et magnifique, avec une version gratuite."],
+/* ---------- Course ---------- */
+["Mario Kart 8 Deluxe",2017,"N",2,"SCV","course party","31000134300434","La course la plus fun du monde, et une carapace bleue au pire moment."],
+["Mario Kart World",2025,"N",2,"SCV","course party openw","31020134302434","Mario Kart en monde ouvert, avec 24 pilotes par course."],
+["Forza Horizon 5",2021,"PSX",2,"SCV","course openw","31042122303404","Le Mexique entier comme terrain de jeu, avec des centaines de voitures de rêve."],
+["Forza Motorsport",2023,"PX",2,"SV","course","33002231102402","La course sur circuit réaliste, avec des voitures que tu améliores pièce par pièce."],
+["Gran Turismo 7",2022,"S",2,"SV","course","33002231203403","Le simulateur automobile ultime, un musée vivant de la voiture."],
+["Need for Speed Unbound",2022,"PSX",2,"SV","course openw","32132132202322","Des courses illégales avec un style graffiti et des voitures tunées à l'extrême."],
+["The Crew Motorfest",2023,"PSX",2,"SCV","course openw","31031122303302","Hawaï en voiture, moto, bateau ou avion. Des festivals de course au soleil."],
+["Assetto Corsa Competizione",2019,"PSX",1,"SV","course","34001341002401","La simulation GT la plus exigeante. Un volant est fortement conseillé."],
+["F1 25",2025,"PSX",2,"SV","course sport","33001331102402","Deviens pilote de Formule 1, gère ton équipe et gagne le championnat."],
+["Trackmania",2020,"PSX",0,"SV","course","34003231101412","Des circuits fous, un chrono et une obsession : gagner un centième."],
+["Rocket League",2015,"PSXN",0,"V","sport course","44000243101424","Du foot avec des voitures à réaction. Facile à prendre en main, impossible à maîtriser."],
+["Crash Team Racing Nitro-Fueled",2019,"PSXN",2,"SCV","course party","32000134201432","Le kart culte de Crash, plus technique que Mario Kart."],
+["Sonic Racing: CrossWorlds",2025,"PSXN",2,"SCV","course party","32000134301432","Sonic et ses amis en kart, à travers des portails vers d'autres mondes."],
+["Wreckfest",2018,"PSX",1,"SV","course party","32001133201401","Des courses de stock-car où le but est surtout de tout détruire."],
+["BeamNG.drive",2015,"P",1,"S","course gest","12023101303402","La simulation de crash la plus réaliste au monde. Tu vas tout casser, et c'est le but."],
+["DiRT Rally 2.0",2019,"PSX",1,"SV","course","34001331002401","Le rallye exigeant : boue, neige et virages sans visibilité."],
+["Descenders",2019,"PSXN",1,"SV","sport course rogue","43010111201421","Du VTT en descente sur des pistes générées, avec des figures de folie."],
+["Lonely Mountains: Downhill",2019,"PSXN",1,"S","sport course","33010110301430","Du VTT en solitaire sur des montagnes magnifiques, à la recherche du chemin parfait."],
+["Riders Republic",2021,"PSX",2,"SCV","sport openw","31041123302312","VTT, ski, snowboard et wingsuit dans un immense parc naturel."],
+["Tony Hawk's Pro Skater 3 + 4",2025,"PSXN",2,"SV","sport","33012122201412","Le skate culte remis à neuf : combos infinis et punk rock à fond."],
+["Skate",2025,"PSX",0,"SV","sport","32012122302412","Le retour de la série de skate culte, gratuit et en ligne."],
+["EA Sports FC 26",2025,"PSXN",2,"SV","sport","32101343102404","Le foot le plus joué du monde, avec ton équipe Ultimate Team à construire."],
+["eFootball",2021,"PSXM",0,"SV","sport","32100343101403","Le foot gratuit, avec un gameplay qui se veut réaliste."],
+["NBA 2K26",2025,"PSXN",2,"SV","sport","32102343102403","Le basket le plus complet, avec ta carrière et ton joueur à créer."],
+["Rematch",2025,"PSX",1,"V","sport","43000244101422","Du foot en 5 contre 5 où tu contrôles un seul joueur. Par les créateurs de Sifu."],
+["Football Manager 26",2025,"PSXNM",2,"S","sport gest strat","03101410204413","Deviens entraîneur de ton club préféré. Attention, ça mange des vies entières."],
+["Nintendo Switch Sports",2022,"N",2,"SCV","sport party","21000024301333","Tennis, bowling, foot et volley en bougeant pour de vrai. Parfait en famille."],
+["Golf With Your Friends",2020,"PSXN",1,"V","sport party","11001124401332","Du mini-golf délirant entre potes, avec des parcours de plus en plus absurdes."],
+["UFC 5",2023,"PSX",2,"SV","sport combat","33100342002402","Le MMA réaliste, avec des coups qui laissent des traces."],
+["WWE 2K25",2025,"PSX",2,"SV","sport combat party","32102233202402","Le catch spectaculaire, avec des chaises, des échelles et des entrées mythiques."],
+["PGA Tour 2K25",2025,"PSX",2,"SV","sport","13001331302401","Le golf réaliste, calme et précis. Idéal pour se détendre."],
+["Top Spin 2K25",2024,"PSX",2,"SV","sport","33001331101401","Le tennis réaliste, avec les légendes du sport."],
+/* ---------- Party games ---------- */
+["Among Us",2018,"PSXNM",1,"V","party","11010324311434","Trouve l'imposteur avant qu'il ne tue tout l'équipage. Les amitiés n'y survivent pas."],
+["Fall Guys",2020,"PSXN",0,"V","party plat br","32001133300433","Soixante bonbons gélatineux dans un jeu télé débile. Le dernier debout gagne la couronne."],
+["Stumble Guys",2021,"PXM",0,"V","party","31000133300432","Le battle royale de bonbons gélatineux, en version mobile et gratuite."],
+["Mario Party Jamboree",2024,"N",2,"SCV","party","10000224302333","Des plateaux, des mini-jeux et des étoiles volées. Des amitiés brisées garanties."],
+["Overcooked! All You Can Eat",2020,"PSXN",1,"SC","party gest","32000214101333","Cuisinez à plusieurs dans des cuisines absurdes. Vous allez vous hurler dessus."],
+["Moving Out 2",2023,"PSXN",1,"SC","party","31000204301331","Déménageurs maladroits : jette le canapé par la fenêtre, c'est plus rapide."],
+["Gang Beasts",2017,"PSXN",1,"V","party combat","31000024301332","Des bonshommes en gélatine qui se battent et se jettent dans le vide. Fou rire garanti."],
+["Human: Fall Flat",2016,"PSXNM",1,"SC","party puzzle plat","11011204401233","Un bonhomme mou qui escalade et résout des énigmes, encore plus drôle à plusieurs."],
+["The Jackbox Party Pack 10",2023,"PSXN",1,"V","party","00003124401332","Des jeux d'apéro où tout le monde joue avec son téléphone. Rires assurés."],
+["Pico Park",2021,"PN",1,"C","party puzzle","11000304301241","Des petits chats qui doivent coopérer pour avancer. Simple et redoutablement drôle."],
+["Unrailed!",2020,"PSXN",1,"SC","party","32001204101431","Construisez la voie ferrée devant un train qui ne s'arrête jamais. Panique en équipe."],
+["Party Animals",2023,"PX",1,"V","party combat","31000024401332","Des animaux tout mous qui se tapent dessus. Le chaos le plus mignon du monde."],
+["Ultimate Chicken Horse",2016,"PSXN",1,"V","party plat","32003224201432","Construisez le parcours pour piéger vos potes, puis essayez de le finir vous-même."],
+["Pummel Party",2018,"P",1,"V","party","21000124301331","Un Mario Party sans pitié, avec des armes, des pièges et des trahisons."],
+["Keep Talking and Nobody Explodes",2015,"PSXNM",1,"C","party puzzle","12000304101212","Un joueur désamorce une bombe, les autres lisent le manuel. Communication obligatoire."],
+["PlateUp!",2022,"PSXN",1,"SC","party gest rogue","32002304101331","Monte ton restaurant et survis aux coups de feu, seul ou entre potes."],
+["Chained Together",2024,"PSX",1,"C","party plat","24010104002122","Enchaînés les uns aux autres, vous devez grimper hors des enfers. Vous allez vous détester."],
+["PEAK",2025,"P",1,"C","party surv plat","23020204211333","Des scouts perdus sur une île doivent grimper au sommet. Simple, drôle, et très dur."],
+["R.E.P.O.",2025,"P",1,"C","party hor","22010204131423","Récupère des objets fragiles dans des manoirs hantés, avec tes potes et des monstres."],
+["Goose Goose Duck",2021,"PM",0,"V","party","11010324311432","Un Among Us avec des oies et encore plus de rôles fourbes, gratuit."],
+["WarioWare: Move It!",2023,"N",2,"SV","party","30000024300332","Des centaines de micro-jeux de 3 secondes à faire en bougeant ton corps."],
+["Clubhouse Games: 51 Worldwide Classics",2020,"N",2,"SV","party puzzle","01000324401322","Échecs, bowling, mahjong et 48 autres jeux classiques dans une seule boîte."],
+["Super Bunny Man",2019,"PSXN",1,"C","party plat","22010004301221","Deux lapins qui se tiennent la main en faisant des roulades. Absurde et drôle."],
+["Totally Reliable Delivery Service",2020,"PSXNM",1,"SC","party","21011004401221","Des livreurs à la physique molle qui livrent tout de travers."],
+["Wobbly Life",2023,"PSXN",1,"SC","party cozy","21023004401332","Un bac à sable mou et coloré : boulots débiles, maisons à acheter et délires entre potes."],
+/* ---------- Rythme ---------- */
+["Just Dance 2025 Edition",2024,"PSXN",2,"SV","rythme party","31000024301323","Danse sur les tubes du moment devant ton écran. Ton salon devient une boîte de nuit."],
+["Beat Saber",2019,"PS",1,"SV","rythme","43001021201423","Tranche des cubes en rythme avec des sabres laser en réalité virtuelle. Casque VR nécessaire."],
+["osu!",2007,"P",0,"SV","rythme","44001032101432","Clique sur des cercles en rythme. Simple au début, inhumain à haut niveau."],
+["Friday Night Funkin'",2020,"P",0,"S","rythme","43000010201332","Des battles de rap contre des parents, des fantômes et des démons. Gratuit et culte."],
+["Thumper",2016,"PSXN",1,"S","rythme","44000000021221","Un scarabée lancé à toute vitesse dans un enfer rythmique. Violent et hypnotique."],
+["Sayonara Wild Hearts",2019,"PSXNM",1,"S","rythme action","32100000301131","Un album pop jouable, à moto, en skate et en épée. Court et magnifique."],
+["Rhythm Doctor",2025,"P",1,"S","rythme puzzle","23101100201240","Soigne des patients en appuyant en rythme sur la 7e battue. Drôle et redoutable."],
+["Cadence of Hyrule",2019,"N",1,"SC","rythme rogue action","33110201201341","Zelda version rythme : chaque mouvement doit tomber sur le beat."],
+["Tetris Effect: Connected",2020,"PSXN",1,"SCV","puzzle rythme","32000221401422","Tetris avec de la musique et des effets visuels qui te transportent. Une expérience."],
+["Tetris 99",2019,"N",0,"V","puzzle br","33000240200433","Tetris en battle royale contre 98 joueurs. Simple et terriblement stressant."],
+/* ---------- Gestion & simulation ---------- */
+["Stardew Valley",2016,"PSXNM",1,"SC","cozy gest rpg","10223202403244","Hérite d'une ferme, cultive, pêche, fais-toi des amis et oublie le reste du monde."],
+["Animal Crossing: New Horizons",2020,"N",2,"SC","cozy gest","00014002401334","Ton île déserte à aménager, avec des voisins animaux adorables. La pause doudou ultime."],
+["Les Sims 4",2014,"PSX",0,"S","gest cozy","00114100403424","Crée des gens, construis leur maison et fais-leur vivre n'importe quoi. Gratuit."],
+["Cities: Skylines",2015,"PSXN",1,"S","gest strat","01014300304413","Construis la ville de tes rêves, puis passe des heures à régler les embouteillages."],
+["Cities: Skylines II",2023,"P",2,"S","gest strat","02014400304402","La simulation de ville la plus poussée, avec des métropoles gigantesques."],
+["Planet Coaster 2",2024,"PSX",2,"SC","gest","01014300403422","Construis le parc d'attractions de tes rêves, avec des montagnes russes et des piscines."],
+["Planet Zoo",2019,"PSX",2,"S","gest","01014300403412","Le zoo parfait, avec des animaux ultra réalistes dont il faut prendre soin."],
+["Two Point Hospital",2018,"PSXN",1,"S","gest","01103300303332","Gère un hôpital rempli de maladies absurdes, comme la tête d'ampoule."],
+["Two Point Museum",2025,"PSX",2,"S","gest","01103300303332","Gère un musée délirant avec des fantômes, des dinosaures et des aliens."],
+["RimWorld",2018,"P",2,"S","gest surv strat","03213400124433","Une colonie sur une planète hostile, et des histoires folles qui naissent toutes seules."],
+["Factorio",2020,"PN",2,"SC","gest strat","13024402204423","Construis une usine géante et automatise tout. L'usine doit grandir."],
+["Satisfactory",2024,"PSX",2,"SC","gest surv","12034303304313","Construis des usines immenses à la première personne, sur une planète magnifique."],
+["Dyson Sphere Program",2021,"P",1,"S","gest","12024400304421","Bâtis une usine qui s'étend sur toute une galaxie, jusqu'à entourer une étoile."],
+["Oxygen Not Included",2019,"P",1,"S","gest surv","04013400114431","Une colonie sous terre où il faut tout gérer : oxygène, température, nourriture… et pets."],
+["Prison Architect",2015,"PSXNM",1,"S","gest","02013300203432","Construis et gère une prison. Les détenus préparent toujours une évasion."],
+["Euro Truck Simulator 2",2012,"P",1,"S","gest course","11031101404303","Livre des marchandises à travers l'Europe en camion. Étonnamment relaxant."],
+["Microsoft Flight Simulator 2024",2024,"PSX",2,"S","gest","03041201403302","Survole la Terre entière, reproduite au mètre près. Tu peux voir ta maison."],
+["Farming Simulator 25",2024,"PSX",2,"SC","gest cozy","01022202403302","Des tracteurs, des moissonneuses et des champs à perte de vue."],
+["PowerWash Simulator",2022,"PSXN",1,"SC","cozy gest","00001102402213","Nettoie des trucs sales au Kärcher. C'est tout. Et c'est incroyablement satisfaisant."],
+["House Flipper 2",2023,"PSX",1,"S","cozy gest","00004100402212","Achète des maisons pourries, rénove-les, revends-les. Très apaisant."],
+["Kerbal Space Program",2015,"PSX",1,"S","gest puzzle","14034400203422","Construis des fusées avec des petits bonshommes verts. Elles vont exploser. Beaucoup."],
+["Jurassic World Evolution 2",2021,"PSX",2,"S","gest","01113300303312","Ton propre parc à dinosaures. Que pourrait-il mal se passer ?"],
+["Manor Lords",2024,"PX",2,"S","gest strat","12014300303302","Bâtis un village médiéval qui grandit naturellement, et défends-le."],
+["Against the Storm",2023,"P",1,"S","gest rogue strat","03013400203421","Un city-builder roguelite sous une pluie éternelle. Chaque colonie est une nouvelle partie."],
+["Timberborn",2025,"P",1,"S","gest","02014300303421","Des castors ingénieurs qui construisent des barrages contre la sécheresse."],
+["Frostpunk",2018,"PSX",1,"S","gest strat surv","04203400023212","La dernière ville de l'humanité dans un hiver éternel. Les décisions sont terribles."],
+["Frostpunk 2",2024,"PSX",2,"S","gest strat surv","04203400023212","La suite : gérer la ville, mais surtout les factions qui veulent la diriger."],
+["Anno 1800",2019,"PSX",2,"SCV","gest strat","02114411304312","Bâtis un empire industriel au XIXe siècle, avec des chaînes de production immenses."],
+["Anno 117: Pax Romana",2025,"PSX",2,"SCV","gest strat","02114411304312","La série Anno dans l'Empire romain, entre Latium et Albion."],
+["Graveyard Keeper",2018,"PSXNM",1,"S","gest cozy","11223300313231","Un Stardew Valley au cimetière, avec de l'humour très noir."],
+["Potion Craft",2022,"PSXN",1,"S","cozy gest puzzle","00102300402231","Prépare des potions en déplaçant ton ingrédient sur une carte. Un alchimiste zen."],
+["Supermarket Simulator",2024,"P",1,"SC","gest cozy","10002202302313","Gère ta supérette : remplis les rayons, encaisse les clients, rêve de grandeur."],
+["Schedule I",2025,"P",1,"SC","gest","12032302213323","Monte ton petit business louche dans une ville crasseuse, seul ou entre potes."],
+["Two Point Campus",2022,"PSXN",1,"S","gest","01103300303332","Gère une université absurde où l'on étudie la chevalerie et la cuisine géante."],
+/* ---------- Stratégie ---------- */
+["Civilization VI",2016,"PSXNM",1,"SV","strat","02022421304424","Bâtis un empire de l'âge de pierre à l'ère spatiale. Encore un tour… et il est 4 h du matin."],
+["Civilization VII",2025,"PSXN",2,"SV","strat","02022421304423","Le nouveau Civilization, avec des époques qui transforment ta civilisation."],
+["Crusader Kings III",2020,"PSX",2,"SV","strat narr","03312410214412","Gère une dynastie médiévale : mariages, complots et assassinats. Un générateur d'histoires."],
+["Europa Universalis IV",2013,"P",2,"SV","strat","04012421104411","Dirige une nation de 1444 à 1821. Une profondeur vertigineuse."],
+["Stellaris",2016,"PSX",2,"SV","strat","03123420204422","Bâtis un empire galactique et rencontre des espèces très, très bizarres."],
+["Hearts of Iron IV",2016,"P",2,"SV","strat","04001431104411","La Seconde Guerre mondiale dans ses moindres détails logistiques."],
+["Total War: Warhammer III",2022,"P",2,"SV","strat","13212421114413","Des batailles géantes avec des démons, des dragons et des milliers de soldats."],
+["XCOM 2",2016,"PSXNM",1,"S","strat","04201410023313","Résiste à l'invasion alien au tour par tour. 95 % de chances de toucher… et tu rates."],
+["Company of Heroes 3",2023,"PSX",2,"SV","strat","13201431103402","La Seconde Guerre mondiale en stratégie temps réel, intense et tactique."],
+["Northgard",2018,"PSXNM",1,"SCV","strat gest","03113332203421","Des clans vikings qui colonisent une nouvelle terre. Gare à l'hiver."],
+["They Are Billions",2019,"PSX",1,"S","strat gest","14013400023411","Défends ta colonie contre des milliers de zombies. Un seul trou dans le mur et c'est fini."],
+["Advance Wars 1+2: Re-Boot Camp",2023,"N",2,"SV","strat","02200420302332","Des petites armées mignonnes dans des batailles tactiques au tour par tour."],
+["Mario + The Lapins Crétins Sparks of Hope",2022,"N",2,"S","strat","02210400302232","Mario et les Lapins Crétins dans un jeu tactique étonnamment malin."],
+["Shadow Tactics: Blades of the Shogun",2016,"PSX",1,"S","strat puzzle","13210400212121","Une équipe de ninjas, chaque mission est un puzzle d'infiltration."],
+["Desperados III",2020,"PSX",1,"S","strat puzzle","13310400212121","Des cowboys en infiltration tactique, dans le Far West."],
+["Battle Brothers",2017,"P",1,"S","strat rpg","04121400024421","Dirige une troupe de mercenaires dans un monde médiéval impitoyable."],
+["The Battle of Polytopia",2016,"PNM",0,"SV","strat","02001430300432","Un Civilization miniature et gratuit, en parties de 30 tours."],
+["Bloons TD 6",2018,"PSXNM",1,"SC","strat","12001312301433","Des singes qui éclatent des ballons. Le tower defense le plus addictif."],
+["Kingdom Rush",2011,"PNM",1,"S","strat","12001300301432","Le tower defense fantasy de référence, simple et parfait."],
+["Plants vs. Zombies",2009,"PSXNM",1,"S","strat cozy","11001300401333","Plante des tournesols et des pois pour arrêter des zombies. Un classique absolu."],
+["Mindustry",2019,"PM",1,"SC","strat gest","13014402203440","Un tower defense où tu construis des usines automatisées pour alimenter tes défenses."],
+["Dorfromantik",2022,"PN",1,"S","cozy puzzle strat","01003300401421","Pose des tuiles pour créer des paysages paisibles. Le jeu de société numérique zen."],
+["Islanders",2019,"P",1,"S","cozy strat","01003300401421","Construis des îles minimalistes en plaçant tes bâtiments au bon endroit."],
+["Plague Inc: Evolved",2016,"PSXM",1,"S","strat","02000400301423","Crée une maladie et infecte toute la planète. Oui, c'est toi le méchant."],
+["Reigns",2016,"PNM",1,"S","strat narr","01210300300431","Dirige un royaume en swipant à gauche ou à droite, comme sur une appli de rencontre."],
+["Pikmin 4",2023,"N",2,"SC","strat cozy","11220301302133","Un minuscule explorateur et ses petites créatures plantes, à la recherche de trésors géants."],
+/* ---------- Survie, craft & bac à sable ---------- */
+["Minecraft",2011,"PSXNM",1,"SCV","surv cozy","11044213414444","Construis absolument tout ce que tu veux, bloc par bloc. Le jeu le plus vendu de l'histoire."],
+["Terraria",2011,"PSXNM",1,"SC","surv plat action","22044213314444","Creuse, construis, combats des boss géants. Des centaines d'heures de contenu en 2D."],
+["Valheim",2021,"PX",1,"SC","surv","23044204214323","Survis en tant que Viking dans un purgatoire nordique, avec tes potes."],
+["Rust",2018,"PSX",2,"SV","surv tir","34034343014403","Tu te réveilles nu sur une île. Tout le monde est ton ennemi. Bienvenue."],
+["ARK: Survival Ascended",2023,"PSX",2,"SCV","surv","23044223114403","Apprivoise des dinosaures et construis ta tribu, sur une île pleine de dangers."],
+["The Forest",2018,"PS",1,"SC","surv hor","22133203133203","Seul survivant d'un crash d'avion, sur une île peuplée de cannibales."],
+["Sons of the Forest",2024,"P",1,"SC","surv hor","22133203133203","La suite de The Forest, encore plus grande et plus flippante."],
+["Subnautica",2018,"PSXN",1,"S","surv openw","12343200233113","Échoué sur une planète océan, tu plonges toujours plus profond. Et les profondeurs font peur."],
+["Subnautica: Below Zero",2021,"PSXN",1,"S","surv openw","12343200223112","La suite, sur une planète océan glacée."],
+["Don't Starve Together",2016,"PSXN",1,"SC","surv","24033303123433","Survis dans un monde étrange et sombre. Tu vas mourir de faim, de froid ou de folie."],
+["Raft",2022,"P",1,"SC","surv cozy","12034204313322","Perdu en mer sur un radeau, avec un requin qui te tourne autour."],
+["Grounded",2022,"PSXN",2,"SC","surv","22134203223223","Rétréci à la taille d'une fourmi dans un jardin. Les araignées sont gigantesques."],
+["Grounded 2",2025,"PX",2,"SC","surv","22134203223222","La suite : un parc entier et des insectes qu'on peut chevaucher."],
+["Palworld",2024,"PSX",2,"SCV","surv rpg","22044213304324","Attrape des créatures adorables… et fais-les travailler dans ton usine."],
+["Enshrouded",2024,"P",1,"SC","surv rpg","22144203214322","Survie et construction dans un royaume envahi par une brume mortelle."],
+["V Rising",2024,"PS",1,"SCV","surv action","33133223123322","Tu es un vampire qui se réveille : construis ton château et évite le soleil."],
+["7 Days to Die",2024,"PSX",2,"SC","surv hor tir","33134203124302","Construis ta forteresse, car tous les 7 jours, une horde massive arrive."],
+["Project Zomboid",2013,"P",1,"SC","surv hor","14033313034422","C'est comme ça que tu es mort. La survie zombie la plus réaliste et impitoyable."],
+["The Long Dark",2017,"PSXN",1,"S","surv","14232300223322","Seul dans la nature canadienne gelée. Le froid, la faim et les loups."],
+["Core Keeper",2024,"PSXN",1,"SC","surv cozy","12034203314341","Creuse sous terre, cultive, combats des boss. Terraria vu de dessus."],
+["No Man's Sky",2016,"PSXN",2,"SCO","surv openw","11244113404423","Des milliards de planètes à explorer, à pied ou en vaisseau. Infini et apaisant."],
+["Astroneer",2019,"PSXN",1,"SC","surv cozy","11034103403332","Explore des planètes et déforme le terrain pour construire ta base. Coloré et relaxant."],
+["Abiotic Factor",2025,"PX",1,"SC","surv hor","22134203124321","Des scientifiques coincés dans un labo envahi par des créatures. Half-Life rencontre Minecraft."],
+["Dune: Awakening",2025,"P",2,"SCVO","surv mmo","23143234114412","Survis sur Arrakis, entre tempêtes de sable, vers géants et guerres pour l'Épice."],
+["Conan Exiles",2018,"PSX",1,"SCV","surv","23044223114402","Survis dans les terres d'exil de Conan le barbare, et construis ta forteresse."],
+["Green Hell",2019,"PSXN",1,"SC","surv","14132303123301","Survis dans l'Amazonie : parasites, faim, folie. Ultra réaliste."],
+["Starbound",2016,"P",1,"SC","surv plat","21144103314341","Explore une galaxie en pixel art, avec ton vaisseau et tes potes."],
+["Dinkum",2024,"PN",1,"SC","cozy surv","10134103403341","Un Animal Crossing australien, avec des crocodiles."],
+["Garry's Mod",2006,"P",1,"SV","party","20014124313413","Le bac à sable le plus libre du monde. Les joueurs y ont inventé des milliers de modes."],
+["Roblox",2006,"PSXM",0,"SV","party","21024124312434","Des millions de jeux créés par les joueurs, gratuits, à faire entre potes."],
+["Phasmophobia",2020,"PSX",1,"SC","hor party","13010304042403","Chasse des fantômes avec tes potes et du matériel de pro. Ils t'entendent parler."],
+["Content Warning",2024,"P",1,"C","hor party","21011104231422","Filme des monstres pour devenir viral, avant qu'ils ne te tuent."],
+["Slime Rancher 2",2022,"PX",1,"S","cozy gest","10133200402332","Élève des slimes adorables sur une île mystérieuse. Ultra mignon."],
+["Slime Rancher",2017,"PSX",1,"S","cozy gest","10133200402332","Un ranch de slimes colorés qui mangent, sautent et font des bêtises."],
+/* ---------- Cozy ---------- */
+["Cozy Grove",2021,"PSXNM",1,"S","cozy gest","00113100400231","Aide des fantômes ours à retrouver leurs souvenirs sur une île hantée tout douce."],
+["Wylde Flowers",2022,"PSXNM",1,"S","cozy gest narr","00323200402231","Une ferme, de la sorcellerie et un village plein d'histoires, entièrement doublé."],
+["Disney Dreamlight Valley",2023,"PSXNM",1,"S","cozy gest","10224100403333","Vis dans une vallée avec Mickey, Elsa et Rémy. Cuisine, jardinage et magie."],
+["Palia",2023,"PSN",0,"SCO","cozy mmo","00124104403322","Un village cozy en ligne et gratuit, avec des voisins de partout."],
+["My Time at Sandrock",2023,"PSXN",2,"SC","cozy gest rpg","11234202403221","Deviens bâtisseur dans une ville du désert, et redonne vie à la communauté."],
+["Coral Island",2023,"PSX",2,"SC","cozy gest","10223202403231","Une ferme tropicale avec de la plongée, des récifs à sauver et des sirènes."],
+["Fae Farm",2023,"PN",2,"SC","cozy gest","10223202403231","Une ferme magique avec des fées, du craft et de la coop jusqu'à quatre."],
+["Unpacking",2021,"PSXNM",1,"S","cozy puzzle narr","00202200401042","Déballe des cartons et découvre une vie entière à travers les objets. Touchant."],
+["A Little to the Left",2022,"PSXNM",1,"S","cozy puzzle","00101300401031","Range des objets bien comme il faut. Un chat vient tout déranger."],
+["Spiritfarer",2020,"PSXNM",1,"SC","cozy gest narr","10323201402032","Accompagne des esprits vers l'au-delà sur ton bateau. Doux et déchirant."],
+["Tiny Glade",2024,"P",1,"S","cozy","00004000402222","Dessine des châteaux et des villages qui se construisent tout seuls. Zéro objectif, que du bonheur."],
+["Townscaper",2021,"PSXNM",1,"S","cozy","00004000400222","Clique pour créer des petites villes colorées au bord de l'eau. C'est tout, et c'est parfait."],
+["Dredge",2023,"PSXNM",1,"S","cozy hor","11331200232132","Un petit pêcheur sur des eaux mystérieuses. La nuit, ce que tu pêches n'est pas normal."],
+["Little Kitty, Big City",2024,"PSXN",1,"S","cozy","10120000401021","Un petit chat perdu en ville qui fait des bêtises en rentrant chez lui."],
+["Alba: A Wildlife Adventure",2020,"PSXNM",1,"S","cozy","00220100401030","Une jeune fille photographie les animaux d'une île méditerranéenne pour la sauver."],
+["Ooblets",2022,"PN",1,"S","cozy gest","00223200402231","Une ferme où tes petites créatures font des battles de danse."],
+["Sky : Children of the Light",2019,"PSNM",0,"SCO","cozy narr","00220004401333","Vole à travers des royaumes célestes et rencontre des inconnus. Gratuit et poétique."],
+["Story of Seasons: A Wonderful Life",2023,"PSXN",2,"S","cozy gest","00223200402231","La vie paisible d'un fermier, sur plusieurs années, en famille."],
+["Hello Kitty Island Adventure",2025,"PNM",2,"SC","cozy","10123102402232","Hello Kitty et ses amis sur une île à restaurer. Mignon à en mourir."],
+["TOEM",2021,"PSXN",1,"S","cozy puzzle","00111200401030","Un voyage photographique en noir et blanc, plein de petites créatures."],
+["Botany Manor",2024,"PSXN",1,"S","cozy puzzle","00110300401020","Une botaniste fait pousser des plantes oubliées dans son manoir anglais."],
+["Strange Horticulture",2022,"PSXN",1,"S","puzzle narr","00310300311020","Une boutique de plantes mystérieuses dans une ville où l'occulte rôde."],
+["Kind Words",2019,"P",1,"S","cozy narr","00100004400320","Écris des lettres anonymes et réconfortantes à des inconnus."],
+["Viewfinder",2023,"PS",1,"S","puzzle","02210300301021","Prends une photo, pose-la dans le décor : elle devient réelle. Génial."],
+/* ---------- Horreur ---------- */
+["Resident Evil 2",2019,"PSX",1,"S","hor action","22220200042204","Un commissariat infesté de zombies et un géant en imperméable qui te traque."],
+["Resident Evil 4",2023,"PSX",2,"S","hor action","32220200032204","Leon en Espagne, face à un village de fous. Action et horreur parfaitement dosées."],
+["Resident Evil Village",2021,"PSX",1,"S","hor action","32220200032103","Un village maudit, un château et une très, très grande dame."],
+["Resident Evil 7: Biohazard",2017,"PSX",1,"S","hor","22320200042103","Une famille de dégénérés en Louisiane, à la première personne. Terrifiant."],
+["Silent Hill 2",2024,"PS",2,"S","hor narr","12420200042103","Un homme cherche sa femme décédée dans une ville noyée dans le brouillard. Un mythe."],
+["Silent Hill f",2025,"PSX",2,"S","hor narr","23420100042102","Un village japonais des années 60 envahi par des fleurs rouges. Beau et cauchemardesque."],
+["Outlast",2013,"PSXN",1,"S","hor","12210100041003","Un asile psychiatrique, une caméra et aucun moyen de te défendre. Cours."],
+["The Outlast Trials",2024,"PSX",2,"SC","hor party","23110204042402","Des expériences sadiques à survivre à plusieurs. Plus de cris, plus de fun."],
+["Amnesia: The Bunker",2023,"PSX",1,"S","hor surv","13120300041101","Un bunker de la Première Guerre mondiale, une lampe torche et un monstre qui t'entend."],
+["SOMA",2015,"PSX",1,"S","hor narr","11420200041002","Une station sous-marine abandonnée et une question : qu'est-ce qu'être humain ?"],
+["Alien: Isolation",2014,"PSXNM",1,"S","hor","13220200042103","Un seul Alien, intelligent et invincible. Toi, un détecteur de mouvements."],
+["Dead Space",2023,"PSX",2,"S","hor tir","32220200042103","Un vaisseau minier, des Nécromorphes et des membres à découper."],
+["Until Dawn",2024,"PS",2,"SC","hor narr party","11410203032203","Huit ados dans un chalet en montagne. Chacun de tes choix peut les tuer."],
+["The Quarry",2022,"PSX",2,"SC","hor narr party","11410203032202","Des moniteurs de colo coincés une nuit de trop. Un slasher interactif."],
+["Dead by Daylight",2016,"PSXNM",1,"V","hor","22011343032403","Quatre survivants contre un tueur. Les plus grands monstres de l'horreur sont là."],
+["Five Nights at Freddy's: Security Breach",2021,"PSXN",2,"S","hor","12110200041123","Un centre commercial la nuit, et des animatroniques qui te chassent."],
+["Poppy Playtime",2021,"PSXNM",0,"S","hor puzzle","11110200041023","Une usine de jouets abandonnée et un monstre bleu au sourire géant."],
+["Signalis",2022,"PSXN",1,"S","hor narr","13420200042141","Un survival horror rétro et mystérieux, entre science-fiction et cauchemar."],
+["Iron Lung",2022,"P",1,"S","hor","02100200040040","Enfermé dans un sous-marin rouillé, dans un océan de sang. Tu ne vois rien."],
+["Mouthwashing",2024,"P",1,"S","hor narr","00410100041041","L'équipage d'un vaisseau échoué sombre lentement. Une histoire dérangeante et brillante."],
+["Darkwood",2017,"PSXN",1,"S","hor surv","14232300043241","Une forêt maudite, une cabane à barricader et des nuits interminables."],
+["The Mortuary Assistant",2022,"PSX",1,"S","hor","02210200041211","Embaume des cadavres de nuit. Certains ne sont pas vraiment morts."],
+["Layers of Fear",2023,"PSX",2,"S","hor narr","02310100041002","Un peintre fou dans un manoir qui se transforme quand tu as le dos tourné."],
+["Visage",2020,"PSX",1,"S","hor","12220200042101","Une maison hantée en vue à la première personne. Un des jeux les plus effrayants."],
+["Dead Island 2",2023,"PSX",2,"SC","action hor","41131103223213","Des zombies à Los Angeles, et des armes de plus en plus absurdes pour les découper."],
+["The Evil Within 2",2017,"PSX",1,"S","hor action","22321200042102","Un monde cauchemardesque construit par l'esprit d'une petite fille."],
+["Still Wakes the Deep",2024,"PSX",1,"S","hor","11310100041011","Une plateforme pétrolière dans la tempête, et quelque chose remonte des profondeurs."],
+["Pathologic 2",2019,"PSX",1,"S","hor surv narr","14431300033210","Un médecin, une ville malade et douze jours. Tu ne pourras pas sauver tout le monde."],
+["The Callisto Protocol",2022,"PSX",1,"S","hor action","32310100042102","Une prison sur une lune de Jupiter, et des prisonniers qui mutent."],
+["Little Nightmares III",2025,"PSXN",2,"SC","plat hor puzzle","12210203131032","Deux enfants dans la Spirale, à faire en coop. Toujours aussi flippant."],
+/* ---------- Réflexion & puzzle ---------- */
+["The Witness",2016,"PSXM",1,"S","puzzle","04130400302022","Une île remplie de puzzles de lignes. Le jeu qui va te faire voir des énigmes partout."],
+["Baba Is You",2019,"PNM",1,"S","puzzle","04001400301032","Change les règles du jeu en déplaçant les mots. Génial et redoutable."],
+["Outer Wilds",2019,"PSXN",1,"S","puzzle narr openw","12440400212223","Un système solaire miniature qui explose toutes les 22 minutes. Comprends pourquoi."],
+["Return of the Obra Dinn",2018,"PSXN",1,"S","puzzle narr","03410400312042","Un navire fantôme, soixante morts et un carnet : découvre le destin de chacun."],
+["The Talos Principle 2",2023,"PSX",2,"S","puzzle narr","03320400302011","Des puzzles brillants et des questions philosophiques sur l'humanité."],
+["Superliminal",2019,"PSXN",1,"S","puzzle","02210300301022","Un objet est petit ou géant selon l'angle d'où tu le regardes."],
+["Chants of Sennaar",2023,"PSXN",1,"S","puzzle narr","03320400401031","Déchiffre les langues de peuples qui ne se comprennent pas, dans une tour mystérieuse."],
+["Her Story",2015,"PM",1,"S","puzzle narr","00400400301011","Une base de données de vidéos d'interrogatoires. À toi de trouver la vérité."],
+["Gorogoa",2017,"PSXNM",1,"S","puzzle","01200300401030","Un puzzle d'illustrations à assembler. Une œuvre d'art."],
+["Monument Valley",2014,"PSXNM",1,"S","puzzle cozy","01100300401033","Une princesse dans des architectures impossibles. Court et sublime."],
+["Cocoon",2023,"PSXN",1,"S","puzzle","12210400301021","Des mondes dans des orbes, eux-mêmes dans d'autres mondes. Malin à en tomber."],
+["Patrick's Parabox",2022,"PN",1,"S","puzzle","04000400301040","Des boîtes dans des boîtes dans des boîtes. Ton cerveau va fondre."],
+["Opus Magnum",2017,"P",1,"S","puzzle","03004400301330","Conçois des machines d'alchimie parfaites. Pour les ingénieurs dans l'âme."],
+["Human Resource Machine",2015,"PNM",1,"S","puzzle","03100400301030","Apprends la programmation sans t'en rendre compte, en tant qu'employé de bureau."],
+["Mini Motorways",2021,"PNM",1,"S","puzzle strat gest","02003300401322","Dessine des routes pour une ville qui grandit. Simple et apaisant… au début."],
+["Mini Metro",2015,"PSXNM",1,"S","puzzle strat gest","02003300401322","Dessine le métro d'une ville avant que les stations débordent."],
+["The Room",2012,"PM",1,"S","puzzle","01200300301022","Une boîte mystérieuse pleine de mécanismes à percer, sur ton téléphone."],
+["Machinarium",2009,"PSXNM",1,"S","puzzle","02210300401031","Un petit robot dans une ville de ferraille. Des énigmes et un charme fou."],
+["Blue Prince",2025,"PSX",1,"S","puzzle rogue","03220400302322","Un manoir dont les pièces changent chaque jour. Trouve la 46e pièce."],
+["Professor Layton et le Village Mystérieux HD",2017,"M",1,"S","puzzle narr","01300400401032","Un gentleman et son apprenti résolvent des énigmes dans un village étrange."],
+["Stephen's Sausage Roll",2016,"P",1,"S","puzzle","04000400201040","Fais cuire des saucisses. Le jeu de puzzle le plus dur jamais conçu."],
+["Lara Croft GO",2015,"PSM",1,"S","puzzle","01100300401021","Lara Croft en version jeu de plateau, au tour par tour."],
+["Ace Attorney Trilogy",2019,"PSXNM",1,"S","narr puzzle","01410300302032","Objection ! Défends des innocents au tribunal en trouvant les contradictions."],
+["Danganronpa: Trigger Happy Havoc",2016,"PSXNM",1,"S","narr puzzle","02410300122032","Des lycéens enfermés doivent s'entretuer. Démasque le coupable à chaque procès."],
+/* ---------- Narratif ---------- */
+["Life is Strange",2015,"PSXNM",1,"S","narr","00410100312223","Max peut remonter le temps, et chaque choix change tout. Prépare les mouchoirs."],
+["Life is Strange: True Colors",2021,"PSXN",2,"S","narr","00410100312222","Alex ressent les émotions des autres, dans une petite ville du Colorado."],
+["Detroit: Become Human",2018,"PS",1,"S","narr","10410201212303","Des androïdes qui deviennent conscients. Des centaines de fins possibles."],
+["Heavy Rain",2016,"PS",1,"S","narr","10410200122302","Un tueur en série, quatre personnages et des choix qui peuvent tous les tuer."],
+["The Walking Dead: The Telltale Definitive Series",2019,"PSXN",2,"S","narr hor","10410100132133","Lee et Clementine dans l'apocalypse zombie. Une des histoires les plus fortes du jeu vidéo."],
+["The Wolf Among Us",2013,"PSXNM",1,"S","narr","10410200222132","Les personnages de contes de fées cachés à New York, dans un polar noir."],
+["Firewatch",2016,"PSXN",1,"S","narr cozy","00420100311022","Un garde forestier, une talkie-walkie et un mystère dans le Wyoming."],
+["What Remains of Edith Finch",2017,"PSXN",1,"S","narr","00410100321022","Une famille maudite, une maison immense et des histoires de morts toutes plus folles."],
+["Oxenfree",2016,"PSXNM",1,"S","narr","00420100221031","Des ados sur une île, une radio et des fantômes qui parlent à travers les ondes."],
+["Night in the Woods",2017,"PSXN",1,"S","narr","00420100312031","Mae revient dans sa ville natale. Une histoire drôle et triste sur le fait de grandir."],
+["Kentucky Route Zero",2020,"PSXN",1,"S","narr","00420100312030","Un road-trip surréaliste sur une autoroute secrète. Du théâtre magique jouable."],
+["To the Moon",2011,"PNM",1,"S","narr","00400100311041","Réalise le dernier souhait d'un mourant en voyageant dans ses souvenirs. Ça fait pleurer."],
+["Doki Doki Literature Club Plus!",2021,"PSXN",0,"S","narr hor","00400100141031","Un club de littérature mignon… qui n'est pas du tout ce qu'il a l'air d'être."],
+["Pentiment",2022,"PSX",1,"S","narr","00420200413030","Un meurtre dans une abbaye du XVIe siècle, dessiné comme un manuscrit enluminé."],
+["Citizen Sleeper",2022,"PSXN",1,"S","narr rpg","00420300312030","Une conscience numérique dans un corps artificiel, sur une station spatiale décrépie."],
+["Norco",2022,"PSXN",1,"S","narr","00410200322040","Le sud de la Louisiane, des raffineries et des mystères. Un point & click étrange."],
+["1000xRESIST",2024,"PN",1,"S","narr","00410100221020","Des clones dans un futur après une pandémie. Une histoire ambitieuse et bouleversante."],
+["The Stanley Parable: Ultra Deluxe",2022,"PSXN",1,"S","narr","00410200301313","Un narrateur te dit quoi faire. Et si tu n'obéissais pas ?"],
+["Papers, Please",2013,"PM",1,"S","narr puzzle gest","13300300111343","Douanier dans un pays totalitaire : vérifie les papiers, nourris ta famille, sois humain… ou pas."],
+["Road 96",2021,"PSXN",1,"S","narr","00420100312221","Fuis un pays autoritaire en auto-stop. Chaque trajet est une nouvelle histoire."],
+["As Dusk Falls",2022,"PSX",1,"SC","narr","00410103212211","Un braquage qui tourne mal, raconté sur trente ans. Décidez ensemble."],
+["Thimbleweed Park",2017,"PSXNM",1,"S","narr puzzle","01410300402040","Un point & click rétro et drôle dans une ville où rien n'est normal."],
+["Slay the Princess",2023,"PSXN",1,"S","narr","00410200231230","On te dit de tuer la princesse. Mais elle a sûrement son mot à dire."],
+["Gone Home",2013,"PSXN",1,"S","narr","00410200321021","Tu rentres de voyage, la maison est vide. Découvre ce qui s'est passé."],
+["Florence",2018,"PNM",1,"S","narr cozy","00400100401031","Une histoire d'amour racontée en petits gestes, sur téléphone. Courte et touchante."],
+["Before Your Eyes",2021,"PSM",1,"S","narr","00400100301020","Le jeu avance quand tu clignes des yeux, grâce à ta webcam. Tu vas pleurer."],
+["Lost Records: Bloom & Rage",2025,"PSX",2,"S","narr","00410100312121","Quatre amies se retrouvent 27 ans après un été mystérieux. Par les créateurs de Life is Strange."],
+["South of Midnight",2025,"PX",2,"S","action narr","21420100312131","Une tisseuse dans un Sud américain magique et folklorique, en stop-motion."],
+["Tell Me Why",2020,"PSX",2,"S","narr","00410100312021","Des jumeaux qui partagent leurs souvenirs reviennent en Alaska."],
+["Soldats Inconnus : Mémoires de la Grande Guerre",2014,"PSXNM",1,"S","narr puzzle","11310200311031","La Première Guerre mondiale vue par quatre destins croisés. Bouleversant."],
+["This War of Mine",2014,"PSXNM",1,"S","surv strat narr","03312300033212","Survis à une guerre en tant que civil. Pas un héros : juste quelqu'un qui veut vivre."],
+["Valiant Hearts: Coming Home",2023,"PSXNM",1,"S","narr puzzle","11310200311021","La suite de Soldats Inconnus, toujours aussi émouvante."],
+/* ---------- Mobile & jeux d'appoint ---------- */
+["Alto's Odyssey",2018,"PM",1,"S","sport","22000000400431","Du snowboard sur les dunes, au coucher du soleil. Le jeu mobile le plus zen."],
+["Geometry Dash",2013,"PM",1,"S","rythme plat","44002000000433","Un cube qui saute en rythme. Tu vas recommencer le niveau 400 fois."],
+["Subway Surfers",2012,"M",0,"S","plat","31000010300434","Cours sur les voies de métro en évitant les trains. Le jeu mobile éternel."],
+["Candy Crush Saga",2012,"M",0,"S","puzzle","01000200400434","Aligne des bonbons. Des milliers de niveaux. Tu ne sais plus t'arrêter."],
+["Monument Valley 3",2024,"PM",1,"S","puzzle cozy","01200300401031","La suite de la série culte, avec un bateau et des mondes qui flottent."],
+["Plants vs. Zombies 2",2013,"M",0,"S","strat cozy","11001300401433","La suite gratuite sur mobile, avec des voyages dans le temps."],
+["Shadow Fight 2",2013,"M",0,"S","combat","32100100201432","Un jeu de combat en ombres chinoises, gratuit et nerveux."],
+["Hill Climb Racing",2012,"M",0,"S","course","21000101300432","Monte des collines avec ta voiture sans te retourner. Simple et addictif."],
+["Pokémon TCG Pocket",2024,"M",0,"SV","card strat","01001320300433","Ouvre des boosters de cartes Pokémon tous les jours et affronte d'autres joueurs."],
+["Archero",2019,"M",0,"S","rogue action","31010200200433","Un archer qui tire tout seul quand il s'arrête. Le roguelite parfait pour le métro."],
+["Royal Match",2021,"M",0,"S","puzzle","01002200400433","Aide le roi à rénover son château en alignant des pièces. Zen et addictif."],
+["Fruit Ninja",2010,"M",0,"S","action","30000010300432","Tranche des fruits avec ton doigt. Évite les bombes."],
+["Mobile Legends: Bang Bang",2016,"M",0,"V","moba","33001343001423","Le MOBA mobile le plus joué au monde, en parties de 15 minutes."],
+["Arknights",2020,"M",0,"S","strat","03201400201432","Un tower defense tactique gratuit, exigeant et à l'univers sombre."],
+["Squad Busters",2024,"M",0,"V","party","31000133300431","Des héros de Supercell qui forment une escouade de plus en plus grosse."],
+["Animal Crossing: Pocket Camp Complete",2024,"M",1,"S","cozy gest","00002000400322","Animal Crossing sur téléphone : ton camping, tes animaux, ta déco."],
+];
+
+/* =====================================================================
+   RÉFÉRENTIELS
+   ===================================================================== */
+const AX=["act","dif","sto","exp","cre","str","com","soc","chill","hor","len","rep","sty","pop"];
+const AXI={}; AX.forEach((k,i)=>AXI[k]=i);
+const AXL={act:["Action","Posé","Nerveux"],dif:["Difficulté","Tranquille","Masochiste"],sto:["Histoire","Osef","Essentielle"],exp:["Exploration","Linéaire","Monde ouvert"],
+  cre:["Création","Aucune","Bâtisseur"],str:["Réflexion","Cerveau OFF","Cerveau ON"],com:["Compétition","Pacifiste","Tryhard"],soc:["Social","Solo","Entre potes"],
+  chill:["Détente","Adrénaline","Cozy"],hor:["Horreur","Trouillard","Intrépide"],len:["Sessions","Courtes","Marathon"],rep:["Rejouabilité","One-shot","Infinie"],
+  sty:["Style","Réaliste","Stylisé / pixel"],pop:["Popularité","Pépites","Valeurs sûres"]};
+const GEN={
+  action:{n:"Action-aventure",c:"#ff6b35"},rpg:{n:"RPG",c:"#9b5de5"},tir:{n:"FPS / Tir",c:"#ef476f"},rogue:{n:"Roguelike",c:"#f15bb5"},
+  plat:{n:"Plateforme / Metroidvania",c:"#00bbf9"},souls:{n:"Soulslike",c:"#8d99ae"},openw:{n:"Monde ouvert",c:"#2a9d8f"},strat:{n:"Stratégie",c:"#4361ee"},
+  gest:{n:"Gestion / Simulation",c:"#06d6a0"},surv:{n:"Survie / Craft",c:"#8ac926"},hor:{n:"Horreur",c:"#c1121f"},course:{n:"Course",c:"#ffbe0b"},
+  sport:{n:"Sport",c:"#43aa8b"},combat:{n:"Combat",c:"#e63946"},cozy:{n:"Cozy",c:"#ff8fab"},puzzle:{n:"Réflexion / Puzzle",c:"#4cc9f0"},
+  narr:{n:"Narratif",c:"#b5838d"},mmo:{n:"MMO / En ligne",c:"#7209b7"},br:{n:"Battle royale",c:"#fb8500"},moba:{n:"MOBA",c:"#5a43d6"},
+  party:{n:"Party game",c:"#ff9f1c"},rythme:{n:"Rythme",c:"#f72585"},card:{n:"Cartes / Deckbuilder",c:"#c77dff"}
+};
+const TILES=[
+  {k:["action"],n:"Action-aventure"},{k:["rpg"],n:"RPG"},{k:["tir"],n:"FPS / Tir"},{k:["rogue"],n:"Roguelike"},{k:["plat"],n:"Plateforme / Metroidvania"},
+  {k:["souls"],n:"Soulslike"},{k:["openw"],n:"Monde ouvert"},{k:["strat","card"],n:"Stratégie / Cartes"},{k:["gest"],n:"Gestion / Simulation"},
+  {k:["surv"],n:"Survie / Craft"},{k:["hor"],n:"Horreur"},{k:["course","sport"],n:"Course / Sport"},{k:["combat"],n:"Combat"},{k:["cozy"],n:"Cozy"},
+  {k:["puzzle"],n:"Réflexion / Puzzle"},{k:["narr"],n:"Narratif"},{k:["mmo"],n:"MMO / En ligne"},{k:["br"],n:"Battle royale"},{k:["moba"],n:"MOBA"},
+  {k:["party","rythme"],n:"Party / Rythme"}
+];
+const PLAT={P:"PC",S:"PlayStation",X:"Xbox",N:"Switch",M:"Mobile"};
+const PRICE=["Gratuit","Petit prix","Plein tarif"];
+const MODE={S:"Solo",C:"Coop",V:"Versus",O:"En ligne"};
+
+const G=GAMES.map((r,i)=>({id:i,n:r[0],y:r[1],pl:r[2],pr:r[3],mo:r[4],ge:r[5].split(" "),ax:[...String(r[6])].map(Number),pi:r[7]}));
+(function validate(){
+  const seen=new Set(); let bad=0;
+  G.forEach(g=>{ const e=[];
+    if(g.ax.length!==14||g.ax.some(v=>!(v>=0&&v<=4))) e.push("profil");
+    if(!/^[PSXNM]+$/.test(g.pl)) e.push("plateformes");
+    if(![0,1,2].includes(g.pr)) e.push("prix");
+    if(!/^[SCVO]+$/.test(g.mo)) e.push("modes");
+    g.ge.forEach(x=>{ if(!GEN[x]) e.push("genre "+x); });
+    if(seen.has(g.n.toLowerCase())) e.push("doublon"); seen.add(g.n.toLowerCase());
+    if(e.length){ bad++; console.warn("Jeu invalide :",g.n,"→",e.join(", ")); } });
+  window.VALID={total:G.length,bad};
+})();
+
+/* =====================================================================
+   QUESTIONS
+   ===================================================================== */
+const QS=[
+  {type:"plat",tag:"Setup",q:"Tu joues sur quoi ?",sub:"Coche tout ce que tu as sous la main."},
+  {type:"choice",key:"budget",tag:"Budget",q:"Ton budget pour un jeu ?",opts:[
+    {t:"Gratuit uniquement. Je suis un rat.",v:0},{t:"Petit budget, 25 € maximum.",v:1},{t:"Peu importe, je casse le PEL.",v:2}]},
+  {type:"choice",key:"who",tag:"Setup",q:"Tu joues plutôt…",opts:[
+    {t:"Seul, tranquille, que personne ne me dérange.",v:"solo",a:{soc:0}},
+    {t:"Avec mes potes, sinon ça sert à rien.",v:"multi",a:{soc:4}},
+    {t:"Les deux me vont.",v:"both",a:{soc:2}}]},
+  {type:"genres",key:"like",tag:"Goûts",q:"Tes genres préférés ?",sub:"Choisis-en jusqu'à 4.",min:1,max:4},
+  {type:"genres",key:"hate",tag:"Goûts",q:"Et ceux que tu ne supportes pas ?",sub:"Optionnel. Ces genres seront bannis de tes résultats.",min:0,max:10,bad:true},
+  {type:"choice",tag:"Difficulté",q:"Tu meurs 15 fois contre le même boss. Tu fais quoi ?",opts:[
+    {t:"Je ragequit et je désinstalle.",a:{dif:0}},{t:"Je baisse la difficulté. Aucune honte.",a:{dif:1}},
+    {t:"Je réessaie jusqu'à le battre, c'est le jeu.",a:{dif:3}},{t:"15 fois ? J'en suis à 80 et j'adore ça.",a:{dif:4,rep:3}}]},
+  {type:"choice",tag:"Histoire",q:"L'histoire dans un jeu, pour toi :",opts:[
+    {t:"Je skip toutes les cinématiques.",a:{sto:0}},{t:"Un petit bonus, sans plus.",a:{sto:1}},
+    {t:"Si elle est bien, je kiffe.",a:{sto:3}},{t:"C'est pour ça que je joue. Je veux pleurer devant mon écran.",a:{sto:4}}]},
+  {type:"choice",tag:"Sessions",q:"Une partie idéale, ça dure :",opts:[
+    {t:"Dix minutes, aux toilettes.",a:{len:0}},{t:"Une demi-heure entre deux trucs.",a:{len:1}},
+    {t:"Toute la soirée.",a:{len:3}},{t:"Jusqu'à voir le soleil se lever.",a:{len:4}}]},
+  {type:"choice",tag:"Réflexes",q:"Ta vitesse de jeu :",opts:[
+    {t:"Je réfléchis dix minutes avant chaque coup.",a:{act:0,str:3}},{t:"Tranquille, à mon rythme.",a:{act:1}},
+    {t:"Ça doit bouger.",a:{act:3}},{t:"Réflexes de chat sous caféine.",a:{act:4}}]},
+  {type:"choice",tag:"Exploration",q:"Une carte immense avec 400 points d'intérêt :",opts:[
+    {t:"Trop. Je suis déjà perdu.",a:{exp:0}},{t:"Je suis la quête principale.",a:{exp:2}},
+    {t:"Je fais pas mal de trucs à côté.",a:{exp:3}},{t:"Je fais TOUT. Même ramasser les fleurs.",a:{exp:4}}]},
+  {type:"dilemma",tag:"Duel",q:"Tu préfères…",opts:[
+    {t:"Construire ta propre base de A à Z",a:{cre:4}},{t:"Parcourir un monde déjà fini, sans rien bâtir",a:{cre:0}}]},
+  {type:"choice",tag:"Cerveau",q:"Les jeux qui font réfléchir :",opts:[
+    {t:"Mon cerveau est éteint quand je joue.",a:{str:0}},{t:"Un peu de tactique, ça va.",a:{str:2}},
+    {t:"J'adore quand ça me fait mal à la tête.",a:{str:4}},{t:"J'ai déjà fait un tableur Excel pour un jeu.",a:{str:4,cre:2}}]},
+  {type:"choice",tag:"Compétition",q:"Jouer en ligne contre d'autres joueurs :",opts:[
+    {t:"Jamais. Les gens sont toxiques.",a:{com:0}},{t:"De temps en temps, pour rigoler.",a:{com:2}},{t:"Le classé, c'est ma vie.",a:{com:4}}]},
+  {type:"choice",tag:"Frissons",q:"Les jeux qui font peur :",opts:[
+    {t:"Non merci, je dors avec la lumière.",a:{hor:0}},{t:"Une ambiance un peu sombre, ça passe.",a:{hor:2}},{t:"Plus j'ai peur, plus j'aime.",a:{hor:4}}]},
+  {type:"choice",tag:"Mood",q:"Quand tu lances une partie, tu veux :",opts:[
+    {t:"Me détendre. Zéro stress.",a:{chill:4}},{t:"Un peu de défi, mais tranquille.",a:{chill:2}},{t:"Transpirer et avoir le cœur à 180.",a:{chill:0,act:4}}]},
+  {type:"choice",tag:"Rejouabilité",q:"Mourir et tout recommencer, avec une partie différente à chaque fois :",opts:[
+    {t:"L'enfer sur Terre.",a:{rep:0}},{t:"Pourquoi pas, de temps en temps.",a:{rep:2}},{t:"Le meilleur concept de l'histoire du jeu vidéo.",a:{rep:4,dif:3}}]},
+  {type:"style",tag:"Graphismes",q:"Le style graphique qui te fait vibrer :"},
+  {type:"choice",tag:"Découverte",q:"Valeurs sûres ou pépites cachées ?",opts:[
+    {t:"Les jeux dont tout le monde parle.",a:{pop:4}},{t:"Un mélange des deux.",a:{pop:2}},{t:"Des pépites que personne ne connaît.",a:{pop:0}}]},
+  {type:"choice",tag:"Complétion",q:"Ton rapport au 100 % :",opts:[
+    {t:"Je finis l'histoire et je passe à autre chose.",a:{exp:1,rep:0}},{t:"Je fais les quêtes annexes intéressantes.",a:{exp:3}},
+    {t:"Platine obligatoire, sinon je dors pas.",a:{exp:4,rep:3}}]},
+  {type:"choice",tag:"Sang-froid",q:"Quand tu perds, ta manette :",opts:[
+    {t:"Rien. Je suis zen.",a:{chill:4,dif:1}},{t:"Un petit soupir.",a:{chill:2}},{t:"Elle a déjà traversé la pièce.",a:{chill:0,dif:4}}]},
+  {type:"dilemma",tag:"Duel",q:"Tu préfères…",opts:[
+    {t:"Un jeu court, mais parfait",a:{rep:0,len:2}},{t:"Un jeu infini, pour des années",a:{rep:4,len:3}}]},
+  {type:"choice",tag:"Boss final",q:"Au fond, tu joues surtout pour :",opts:[
+    {t:"Me défouler.",a:{act:4,chill:0}},{t:"M'évader dans un autre monde.",a:{exp:3,sto:3}},{t:"Me challenger.",a:{dif:4}},
+    {t:"Me détendre.",a:{chill:4}},{t:"Passer du temps avec mes potes.",a:{soc:4}},{t:"Créer des trucs.",a:{cre:4}}]}
+];
+const STYLES=[
+  {t:"Ultra réaliste",a:{sty:0},svg:`<defs><linearGradient id="s0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa7c9"/><stop offset="1" stop-color="#e9d6b5"/></linearGradient><linearGradient id="s0b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4e5d4c"/><stop offset="1" stop-color="#26301f"/></linearGradient><filter id="bl"><feGaussianBlur stdDeviation="1.4"/></filter></defs><rect width="120" height="80" fill="url(#s0)"/><path d="M0 52 L18 34 L30 44 L48 22 L66 40 L82 28 L104 46 L120 36 V80 H0Z" fill="#6f7f8f" filter="url(#bl)" opacity=".8"/><path d="M0 62 Q30 48 60 60 T120 56 V80 H0Z" fill="url(#s0b)"/><rect y="56" width="120" height="8" fill="#fff" opacity=".18" filter="url(#bl)"/>`},
+  {t:"3D stylisée",a:{sty:2},svg:`<rect width="120" height="80" fill="#9ad1d4"/><polygon points="0,80 30,34 52,80" fill="#5e8c61"/><polygon points="30,34 52,80 60,58" fill="#4a7350"/><polygon points="44,80 76,24 108,80" fill="#7a9e7e"/><polygon points="76,24 108,80 92,80" fill="#5b7c5f"/><polygon points="76,24 84,38 70,38" fill="#fff"/><circle cx="100" cy="16" r="8" fill="#ffe08a"/>`},
+  {t:"Cartoon / dessiné",a:{sty:3},svg:`<rect width="120" height="80" fill="#8fd3ff"/><circle cx="96" cy="20" r="11" fill="#ffd23f" stroke="#111" stroke-width="2.5"/><path d="M-4 62 Q30 36 64 60 Q90 44 124 58 V84 H-4Z" fill="#7bd389" stroke="#111" stroke-width="3"/><ellipse cx="30" cy="22" rx="16" ry="7" fill="#fff" stroke="#111" stroke-width="2.5"/>`},
+  {t:"Pixel art rétro",a:{sty:4},svg:`<rect width="120" height="80" fill="#2b2d5c"/><g fill="#f4d35e"><rect x="88" y="10" width="12" height="12"/></g><g fill="#3fa34d"><rect x="20" y="36" width="24" height="8"/><rect x="16" y="44" width="32" height="8"/><rect x="24" y="28" width="16" height="8"/></g><rect x="28" y="52" width="8" height="12" fill="#8c5a2b"/><g fill="#6b4226"><rect y="64" width="120" height="16"/></g><g fill="#7ec850"><rect y="64" width="120" height="4"/></g><g fill="#fff"><rect x="60" y="40" width="8" height="8"/><rect x="68" y="32" width="8" height="8"/><rect x="76" y="40" width="8" height="8"/></g>`},
+  {t:"Peu importe",a:null,svg:`<rect width="120" height="80" fill="#1b2036"/><text x="60" y="56" text-anchor="middle" font-size="44" font-weight="900" fill="#ffc93c" font-family="ui-monospace,Consolas,monospace">?</text>`}
+];
+const PICONS={
+  P:`<rect x="6" y="8" width="36" height="24" rx="2"/><path d="M18 40h12M24 32v8"/>`,
+  S:`<path d="M10 18h28c4 0 7 7 6 14-1 5-6 6-9 2l-3-4H16l-3 4c-3 4-8 3-9-2-1-7 2-14 6-14z"/><path d="M14 24v6M11 27h6"/><circle cx="33" cy="25" r="1.6"/><circle cx="37" cy="29" r="1.6"/>`,
+  X:`<path d="M10 18h28c4 0 7 7 6 14-1 5-6 6-9 2l-3-4H16l-3 4c-3 4-8 3-9-2-1-7 2-14 6-14z"/><circle cx="16" cy="26" r="3"/><circle cx="33" cy="25" r="1.6"/><circle cx="37" cy="29" r="1.6"/>`,
+  N:`<rect x="14" y="10" width="20" height="28" rx="2"/><rect x="6" y="10" width="8" height="28" rx="4"/><rect x="34" y="10" width="8" height="28" rx="4"/><circle cx="10" cy="18" r="1.6"/><circle cx="38" cy="30" r="1.6"/>`,
+  M:`<rect x="15" y="5" width="18" height="38" rx="3"/><path d="M21 38h6"/>`
+};
+
+/* =====================================================================
+   ÉTAT
+   ===================================================================== */
+const KEY="jeu_ideal_v1";
+const app=document.getElementById("app");
+let st=load()||fresh();
+function fresh(){ return {ans:QS.map(()=>null),i:0,done:false}; }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); return s&&Array.isArray(s.ans)&&s.ans.length===QS.length?s:null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const qIdx=k=>QS.findIndex(q=>q.key===k||q.type===k);
+
+/* =====================================================================
+   CALCUL
+   ===================================================================== */
+function profile(ans){
+  const sum=Array(14).fill(0), w=Array(14).fill(0);
+  QS.forEach((q,i)=>{ const a=ans[i]; if(a===null||a===undefined) return; let s=null;
+    if(q.type==="choice"||q.type==="dilemma") s=q.opts[a].a; else if(q.type==="style") s=STYLES[a].a;
+    if(s) for(const k in s){ sum[AXI[k]]+=s[k]; w[AXI[k]]++; } });
+  return {t:sum.map((v,i)=>w[i]?v/w[i]:null),w};
+}
+function prefs(ans){
+  const pl=ans[qIdx("plat")], b=ans[qIdx("budget")], wh=ans[qIdx("who")];
+  const tiles=k=>new Set((ans[qIdx(k)]||[]).flatMap(i=>TILES[i].k));
+  return {plats:pl&&pl.length?pl:["P","S","X","N","M"],budget:b===null?2:QS[qIdx("budget")].opts[b].v,
+    who:wh===null?"both":QS[qIdx("who")].opts[wh].v,like:tiles("like"),hate:tiles("hate")};
+}
+function rank(ans,lvl=0){
+  const {t,w}=profile(ans), f=prefs(ans), out=[];
+  for(const g of G){
+    if(![...g.pl].some(p=>f.plats.includes(p))) continue;
+    if(lvl<3&&g.pr>f.budget) continue;
+    if(lvl<2&&f.who==="solo"&&!g.mo.includes("S")) continue;
+    if(lvl<2&&f.who==="multi"&&!/[CVO]/.test(g.mo)) continue;
+    if(lvl<1&&g.ge.some(x=>f.hate.has(x))) continue;
+    let d=0,W=0; for(let i=0;i<14;i++){ if(t[i]===null) continue; const ww=Math.min(3,w[i]); d+=ww*(t[i]-g.ax[i])**2; W+=ww*16; }
+    let sc=1-Math.sqrt(d/(W||1));
+    sc+=Math.min(2,g.ge.filter(x=>f.like.has(x)).length)*.045;
+    out.push({g,sc});
+  }
+  out.sort((a,b)=>b.sc-a.sc);
+  if(!out.length&&lvl<3) return rank(ans,lvl+1);
+  out.relaxed=lvl; return out;
+}
+const pct=sc=>Math.max(1,Math.min(99,Math.round(sc*100)));
+const RS={
+  act:["Tu préfères prendre ton temps : aucun réflexe de ninja requis.","Tu veux que ça bouge, et ce jeu ne va pas te laisser souffler."],
+  dif:["Tu veux jouer sans prise de tête : il est accessible.","Tu aimes souffrir : ici, chaque victoire se mérite."],
+  sto:["Tu skip les cinématiques : ici, c'est le gameplay qui parle.","L'histoire compte pour toi, et celle-ci va te marquer."],
+  exp:["Tu détestes te perdre : l'aventure va droit au but.","Tu veux explorer chaque recoin : le monde est vaste et plein de secrets."],
+  cre:["Pas besoin de construire quoi que ce soit, tout est prêt.","Tu adores créer, et ce jeu te laisse construire à fond."],
+  str:["Cerveau en mode avion autorisé.","Tu aimes réfléchir : il va faire chauffer tes neurones."],
+  com:["Zéro joueur toxique : juste toi et le jeu.","Tu vis pour la compétition : le classé t'attend."],
+  soc:["Parfait pour jouer seul, tranquille.","Il est fait pour jouer avec tes potes."],
+  chill:["Tu veux de l'adrénaline : ça va être tendu.","Tu veux te détendre : c'est un vrai jeu doudou."],
+  hor:["Aucune frayeur au programme.","Tu aimes avoir peur : prévois un change."],
+  len:["Idéal pour des petites sessions rapides.","Parfait pour les longues soirées jusqu'au bout de la nuit."],
+  rep:["Une expérience à vivre une fois, à fond.","Rejouable à l'infini : chaque partie est différente."],
+  sty:["Des graphismes réalistes comme tu les aimes.","Le style graphique que tu kiffes."],
+  pop:["Une pépite que peu de gens connaissent.","Une valeur sûre dont tout le monde parle."]
+};
+function reasons(g,P,f){
+  const out=[]; const lg=g.ge.find(x=>f.like.has(x));
+  if(lg) out.push({s:9,t:`Il coche un de tes genres préférés : ${GEN[lg].n}.`});
+  AX.forEach((k,i)=>{ const t=P.t[i]; if(t===null) return; const v=g.ax[i]; if(Math.abs(t-v)>1) return;
+    if(t>=3&&v>=3) out.push({s:t+v+P.w[i]*.1,t:RS[k][1]}); else if(t<=1&&v<=1) out.push({s:8-t-v-.5+P.w[i]*.1,t:RS[k][0]}); });
+  return out.sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.t);
+}
+function archetype(t){
+  const v=k=>t[AXI[k]]===null?2:t[AXI[k]];
+  return [
+    [v("dif")>=3.5&&v("rep")>=3,"M","Le Masochiste du Die & Retry","Tu meurs, tu recommences, tu souris. Les développeurs de jeux difficiles t'adorent."],
+    [v("com")>=3.5,"T","Le Tryhard du Classé","Tu ne joues pas pour t'amuser, tu joues pour gagner. Et pour le rang."],
+    [v("cre")>=3.5,"B","Le Bâtisseur Fou","Donne-toi un terrain vide et reviens dans 300 heures."],
+    [v("str")>=3.5,"C","Le Cerveau Stratège","Tu calcules trois coups d'avance, même pour choisir un sandwich."],
+    [v("chill")>=3.5&&v("act")<=2,"Z","Le Cozy Gamer","Plaid, thé chaud et un jeu tout doux. Personne ne te stressera."],
+    [v("hor")>=3.5,"F","Le Chasseur de Frissons","Plus c'est flippant, plus tu kiffes. Tes voisins t'entendent crier."],
+    [v("sto")>=3.5,"H","L'Amoureux des Histoires","Tu joues pour vivre des histoires, et tu as déjà pleuré devant un écran."],
+    [v("exp")>=3.5,"E","L'Explorateur Compulsif","Aucun recoin de carte ne t'échappe. Les points d'interrogation te hantent."],
+    [v("soc")>=3.5,"S","Le Joueur de Soirée","Un jeu sans tes potes, c'est comme une pizza sans fromage."],
+    [v("act")>=3.5,"N","Le Nerveux de la Gâchette","Tu veux de l'action, tout de suite, et beaucoup."],
+    [v("pop")<=.5,"P","Le Hipster des Pépites","Tu connaissais tous ces jeux avant qu'ils soient cool."],
+    [true,"J","Le Joueur Polyvalent","Un peu de tout, beaucoup de bon goût. Tu peux jouer à presque n'importe quoi."]
+  ].find(x=>x[0]);
+}
+
+/* =====================================================================
+   JAQUETTES GÉNÉRÉES
+   ===================================================================== */
+function hashStr(s){ let h=7; for(const ch of s) h=(h*31+ch.charCodeAt(0))|0; return Math.abs(h); }
+function shade(hex,amt){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; const t=amt<0?0:255,p=Math.abs(amt); r=Math.round((t-r)*p+r); g=Math.round((t-g)*p+g); b=Math.round((t-b)*p+b); return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+function cover(g,cls){
+  const c1=GEN[g.ge[0]].c, c2=GEN[g.ge[1]||g.ge[0]].c, h=hashStr(g.n), ang=[135,160,200,45,110][h%5], deco=(h>>3)%5;
+  let d="";
+  if(deco===0) d=`<circle cx="${60+h%35}" cy="${22+h%25}" r="${26+h%18}" fill="#fff" opacity=".16"/><circle cx="${15+h%20}" cy="${70+h%15}" r="${10+h%12}" fill="#000" opacity=".16"/>`;
+  if(deco===1) d=`<polygon points="0,100 ${40+h%45},${18+h%35} 100,100" fill="#000" opacity=".2"/><polygon points="${h%50},0 100,0 100,${25+h%40}" fill="#fff" opacity=".13"/>`;
+  if(deco===2) d=[0,1,2,3,4].map(i=>`<rect x="${i*24-6}" y="-10" width="9" height="130" fill="#fff" opacity="${(.05+i*.025).toFixed(3)}" transform="rotate(${20+h%20} 50 50)"/>`).join("");
+  if(deco===3){ for(let y=8;y<100;y+=12) for(let x=8;x<100;x+=12) if((x*7+y*3+h)%5<2) d+=`<rect x="${x}" y="${y}" width="6" height="6" fill="#fff" opacity=".14"/>`; }
+  if(deco===4) d=`<path d="M0 ${55+h%20} Q50 ${20+h%30} 100 ${50+h%25} V100 H0Z" fill="#000" opacity=".18"/><circle cx="${25+h%50}" cy="${18+h%15}" r="7" fill="#fff" opacity=".25"/>`;
+  const L=g.n.length, fs=L<=10?1.6:L<=16?1.3:L<=24?1.05:L<=34?.88:.76;
+  return `<div class="cover ${cls||""}" style="background:linear-gradient(${ang}deg,${c1},${shade(c2,-.5)})"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${d}</svg><span class="cv-genre">${esc(GEN[g.ge[0]].n.split(" / ")[0])}</span><span class="cv-title" style="font-size:${fs}em">${esc(g.n)}</span><span class="cv-year">${g.y}</span></div>`;
+}
+const chipsGenres=g=>g.ge.map(x=>`<span class="chip" style="background:${GEN[x].c}">${esc(GEN[x].n)}</span>`).join("");
+const chipsPlat=g=>[...g.pl].map(p=>`<span class="chip p">${PLAT[p]}</span>`).join("")+`<span class="chip p">${PRICE[g.pr]}</span>`+[...g.mo].map(m=>`<span class="chip p">${MODE[m]}</span>`).join("");
+const trailer=g=>`https://www.youtube.com/results?search_query=${encodeURIComponent(g.n+" trailer")}`;
+
+/* =====================================================================
+   ÉCRANS
+   ===================================================================== */
+function renderIntro(){
+  const sample=[...G].sort(()=>Math.random()-.5).slice(0,60).map(g=>g.n).join("  •  ");
+  const started=st.ans.some(a=>a!==null)&&!st.done;
+  app.innerHTML=`<section class="intro fade">
+    <div class="press mono">INSERT COIN</div>
+    <h1 class="logo">Ton jeu<br><span>idéal</span></h1>
+    <p class="tagline">${QS.length} questions pour scanner ton profil de joueur. On fouille une ludothèque de ${G.length} jeux, des pépites indés aux gros AAA, pour trouver celui qui est fait pour toi.</p>
+    <div class="row">
+      <button class="btn" id="go">${started?"Continuer":"Press start"}</button>
+      ${started?`<button class="btn ghost" id="reset">Recommencer</button>`:""}
+      ${st.done?`<button class="btn y" id="last">Mon résultat</button>`:""}
+    </div>
+    <div class="press blink">▶ PRESS START ◀</div>
+    <div class="stats">
+      <div class="box stat"><b>${G.length}</b><span>jeux</span></div>
+      <div class="box stat"><b>${Object.keys(GEN).length}</b><span>genres</span></div>
+      <div class="box stat"><b>5</b><span>plateformes</span></div>
+      <div class="box stat"><b>14</b><span>critères</span></div>
+    </div>
+    <div class="marquee"><div>${esc(sample)}  •  ${esc(sample)}  •  </div></div>
+  </section>${libSection(null)}`;
+  document.getElementById("go").onclick=()=>{ if(st.done) st=fresh(); renderQ(); scrollTo({top:0}); };
+  const r=document.getElementById("reset"); if(r) r.onclick=()=>{ st=fresh(); save(); renderQ(); };
+  const l=document.getElementById("last"); if(l) l.onclick=()=>{ renderResult(); scrollTo({top:0}); };
+  bindLib(null);
+}
+
+function renderQ(){
+  const i=st.i, q=QS[i], a=st.ans[i];
+  let body="";
+  if(q.type==="choice") body=`<div class="opts">${q.opts.map((o,k)=>`<button class="opt${a===k?" sel":""}" data-k="${k}"><span class="face f${k}">${"ABXY+-"[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>`;
+  if(q.type==="dilemma") body=`<div class="dilemma"><button class="side l" data-k="0">${esc(q.opts[0].t)}</button><div class="vs">VS</div><button class="side r" data-k="1">${esc(q.opts[1].t)}</button></div>`;
+  if(q.type==="style") body=`<div class="styles">${STYLES.map((s,k)=>`<button class="stile${a===k?" sel":""}" data-k="${k}"><svg viewBox="0 0 120 80">${s.svg}</svg>${esc(s.t)}</button>`).join("")}</div>`;
+  if(q.type==="plat"){ const cur=new Set(a||[]);
+    body=`<div class="tiles">${Object.entries(PLAT).map(([k,n])=>`<button class="tile plat${cur.has(k)?" on":""}" data-p="${k}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${PICONS[k]}</svg>${n}</button>`).join("")}</div>
+      <div class="row" style="margin-top:22px"><button class="btn" id="ok" ${cur.size?"":"disabled"}>Valider</button></div>`; }
+  if(q.type==="genres"){ const cur=new Set(a||[]), other=q.key==="hate"?new Set(st.ans[qIdx("like")]||[]):new Set();
+    body=`<div class="tiles">${TILES.map((t,k)=>other.has(k)?"":`<button class="tile${q.bad?" bad":""}${cur.has(k)?" on":""}" data-g="${k}"><span class="sw" style="background:${GEN[t.k[0]].c}"></span>${esc(t.n)}</button>`).join("")}</div>
+      <div class="row" style="margin-top:22px;align-items:center"><span class="count" id="cnt">${cur.size} / ${q.max}</span><button class="btn${q.bad?" b":""}" id="ok" ${cur.size>=q.min?"":"disabled"}>${q.bad&&!cur.size?"Aucun, je suis ouvert":"Valider"}</button></div>`; }
+  const done=st.ans.filter(x=>x!==null).length;
+  app.innerHTML=`<section class="fade">
+    <div class="hud"><span>Niveau ${String(i+1).padStart(2,"0")}/${QS.length}</span><div class="xp"><i style="width:${done/QS.length*100}%"></i></div><span>${Math.round(done/QS.length*100)} XP</span></div>
+    <div class="box qbox"><span class="qtag">${esc(q.tag)}</span><div class="qtext">${esc(q.q)}</div>${q.sub?`<p class="qsub">${esc(q.sub)}</p>`:""}${body}
+      <div class="qfoot"><button class="link" id="prev" ${i===0?"disabled":""}>◀ Retour</button><button class="link" id="home">Quitter</button></div></div>
+  </section>`;
+  app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>pick(+b.dataset.k,b));
+  if(q.type==="plat"){ app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ b.classList.toggle("on"); const sel=[...app.querySelectorAll("[data-p].on")].map(x=>x.dataset.p); st.ans[i]=sel.length?sel:null; save(); document.getElementById("ok").disabled=!sel.length; }); document.getElementById("ok").onclick=next; }
+  if(q.type==="genres"){ app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const on=app.querySelectorAll("[data-g].on").length; if(!b.classList.contains("on")&&on>=q.max) return toast(`${q.max} maximum`); b.classList.toggle("on"); const sel=[...app.querySelectorAll("[data-g].on")].map(x=>+x.dataset.g); st.ans[i]=sel; save(); document.getElementById("cnt").textContent=`${sel.length} / ${q.max}`; const ok=document.getElementById("ok"); ok.disabled=sel.length<q.min; if(q.bad) ok.textContent=sel.length?"Valider":"Aucun, je suis ouvert"; }); document.getElementById("ok").onclick=()=>{ if(st.ans[i]===null) st.ans[i]=[]; save(); next(); }; }
+  document.getElementById("prev").onclick=()=>{ if(st.i>0){ st.i--; save(); renderQ(); } };
+  document.getElementById("home").onclick=()=>{ save(); renderIntro(); };
+}
+let busy=false;
+function pick(k,el){ if(busy) return; busy=true; st.ans[st.i]=k; save(); app.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); if(el) el.classList.add("sel"); setTimeout(()=>{ busy=false; next(); },200); }
+function next(){ if(st.i<QS.length-1){ st.i++; save(); renderQ(); scrollTo({top:0,behavior:"smooth"}); } else { st.done=true; save(); renderLoading(); } }
+document.addEventListener("keydown",e=>{
+  if(!document.querySelector(".qbox")||document.querySelector(".modal")||e.target.tagName==="INPUT") return;
+  const q=QS[st.i]; const n=parseInt(e.key,10);
+  if((q.type==="choice"||q.type==="dilemma"||q.type==="style")&&n>=1&&n<=(q.opts||STYLES).length){ const b=app.querySelector(`[data-k="${n-1}"]`); if(b) b.click(); }
+  if(e.key==="Enter"){ const ok=document.getElementById("ok"); if(ok&&!ok.disabled) ok.click(); }
+});
+
+function renderLoading(){
+  const lines=["Scan du profil de joueur…",`Analyse de ${G.length} jeux…`,"Élimination des jeux incompatibles…","Calcul des compatibilités…","GAME FOUND"];
+  app.innerHTML=`<section class="box qbox fade mono" style="min-height:300px;font-size:16px"><div id="term"></div><span class="blink">█</span></section>`;
+  const term=document.getElementById("term"); let k=0;
+  const t=setInterval(()=>{ if(k<lines.length){ term.innerHTML+=`<div style="color:${k===lines.length-1?"var(--A)":"var(--muted)"};font-weight:800;margin:6px 0">&gt; ${lines[k]}</div>`; k++; } else { clearInterval(t); renderResult(); scrollTo({top:0}); } },380);
+}
+
+function renderResult(){
+  const R=rank(st.ans), f=prefs(st.ans), P=profile(st.ans);
+  if(!R.length){ app.innerHTML=`<div class="box qbox">Aucun jeu ne correspond à tes plateformes. Essaie d'en cocher plus.</div>`; return; }
+  const top=R[0], g=top.g, A=archetype(P.t), why=reasons(g,P,f);
+  const shown=new Set(R.slice(0,11).map(x=>x.g.id));
+  const gem=R.find(x=>x.g.ax[13]<=1&&!shown.has(x.g.id))||R.find(x=>x.g.ax[13]<=1&&x.g.id!==g.id);
+  const out=R.find(x=>x.g.id!==g.id&&!x.g.ge.some(y=>f.like.has(y))&&(!gem||x.g.id!==gem.g.id));
+  const relaxNote=["","Tu avais banni beaucoup de genres : on a dû en réautoriser certains.","Peu de jeux correspondaient à ton mode de jeu : on a élargi la recherche.","Peu de jeux dans ton budget : on a élargi la recherche."][R.relaxed||0];
+  app.innerHTML=`<section class="fade">
+    <div class="found">★ GAME FOUND ★</div>
+    <div class="box hero">
+      ${cover(g)}
+      <div>
+        <div class="mono" style="color:var(--muted);font-weight:800;letter-spacing:.14em;font-size:13px;text-transform:uppercase">Ton jeu idéal</div>
+        <h1 class="gname">${esc(g.n)}</h1>
+        <div class="chips">${chipsGenres(g)}</div><div class="chips">${chipsPlat(g)}</div>
+        <div class="match"><b>${pct(top.sc)} %</b><span>de compatibilité</span></div>
+        <p class="pitch">${esc(g.pi)}</p>
+        ${why.length?`<ul class="why">${why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
+        ${relaxNote?`<p style="color:var(--Y);font-size:14px">${relaxNote}</p>`:""}
+        <div class="row" style="justify-content:flex-start">
+          <a class="btn b" href="${trailer(g)}" target="_blank" rel="noopener">▶ Bande-annonce</a>
+          <button class="btn y" id="copy">Copier</button>
+          <button class="btn ghost" id="again">Rejouer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box sec"><h2>Ton profil de joueur</h2><p class="hint">Ce que tes réponses disent de toi.</p>
+      <div class="arch"><span class="ic">${A[1]}</span><div><b>${esc(A[2])}</b><span>${esc(A[3])}</span></div></div>
+      <div class="bars">${AX.map((k,i)=>{ const t=P.t[i]; if(t===null) return ""; return `<div class="bar"><span class="nm">${AXL[k][0]}</span><span class="trk"><i data-w="${t/4*100}"></i></span><span class="lohi"><span>${AXL[k][1]}</span><span>${AXL[k][2]}</span></span></div>`; }).join("")}</div>
+    </div>
+
+    <div class="box sec"><h2>Ton top 10</h2><p class="hint">Les autres jeux faits pour toi. Clique pour voir la fiche.</p>
+      <div class="grid">${R.slice(1,11).map(x=>`<button class="gcard" data-id="${x.g.id}">${cover(x.g,"sm")}<div class="meta"><small>${pct(x.sc)} %</small>${esc(x.g.n)}</div></button>`).join("")}</div>
+    </div>
+
+    <div class="duo" style="margin-top:22px">
+      ${gem?specCard(gem,"Pépite cachée","var(--Y)","Un jeu que peu de gens connaissent, mais qui colle à ton profil."):""}
+      ${out?specCard(out,"Hors de ta zone de confort","var(--X)","Pas dans tes genres préférés, mais ton profil dit que tu pourrais adorer."):""}
+    </div>
+  </section>${libSection(R)}`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll(".trk i").forEach(b=>b.style.width=b.dataset.w+"%")));
+  app.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>openGame(+b.dataset.id,R));
+  document.getElementById("copy").onclick=()=>copy(`Mon jeu idéal : ${g.n} (${pct(top.sc)} % de compatibilité)\nMon type de joueur : ${A[2]}\nMon top 3 : ${R.slice(1,4).map(x=>x.g.n).join(", ")}\n\nFais le test et dis-moi le tien.`);
+  document.getElementById("again").onclick=()=>{ st=fresh(); save(); renderQ(); scrollTo({top:0}); };
+  bindLib(R);
+}
+function specCard(x,lbl,col,txt){
+  return `<button class="spec" data-id="${x.g.id}">${cover(x.g,"sm")}<div><div class="lbl" style="color:${col}">${lbl}</div><div class="t">${esc(x.g.n)}</div><p>${esc(txt)} ${pct(x.sc)} % de compatibilité.</p></div></button>`;
+}
+function openGame(id,R){
+  const g=G[id], hit=R?R.find(x=>x.g.id===id):null, m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="box hero" style="position:relative">${cover(g)}<div>
+    <h2 class="gname" style="font-size:34px">${esc(g.n)}</h2>
+    <div class="chips">${chipsGenres(g)}</div><div class="chips">${chipsPlat(g)}</div>
+    ${hit?`<div class="match"><b>${pct(hit.sc)} %</b><span>de compatibilité</span></div>`:(R?`<p style="color:var(--muted)">Pas compatible avec tes filtres (plateformes, budget ou genres bannis).</p>`:"")}
+    <p class="pitch">${esc(g.pi)}</p>
+    <div class="row" style="justify-content:flex-start"><a class="btn b" href="${trailer(g)}" target="_blank" rel="noopener">▶ Bande-annonce</a><button class="btn ghost" id="mclose">Fermer</button></div>
+  </div></div>`;
+  document.body.appendChild(m);
+  const close=()=>m.remove();
+  m.querySelector("#mclose").onclick=close; m.onclick=e=>{ if(e.target===m) close(); };
+  document.addEventListener("keydown",function k(e){ if(e.key==="Escape"){ close(); document.removeEventListener("keydown",k); } });
+}
+
+/* ---------- Ludothèque ---------- */
+let LIB={q:"",ge:"",pl:"",sort:"",n:40};
+function libSection(R){
+  return `<div class="box sec" id="lib"><h2>La ludothèque · ${G.length} jeux</h2><p class="hint">Cherche, filtre, et clique sur un jeu pour voir sa fiche.</p>
+    <div class="lib-ctrl">
+      <input id="lq" placeholder="Rechercher un jeu…" value="${esc(LIB.q)}">
+      <select id="lge"><option value="">Tous les genres</option>${Object.entries(GEN).map(([k,v])=>`<option value="${k}"${LIB.ge===k?" selected":""}>${v.n}</option>`).join("")}</select>
+      <select id="lpl"><option value="">Toutes plateformes</option>${Object.entries(PLAT).map(([k,v])=>`<option value="${k}"${LIB.pl===k?" selected":""}>${v}</option>`).join("")}</select>
+      <select id="lso">${(R?[["match","Compatibilité"]]:[]).concat([["pop","Popularité"],["new","Plus récents"],["old","Plus anciens"],["az","A → Z"]]).map(([k,v])=>`<option value="${k}"${(LIB.sort||(R?"match":"pop"))===k?" selected":""}>${v}</option>`).join("")}</select>
+    </div><div class="lib" id="lrows"></div><div class="row" style="margin-top:14px"><button class="btn ghost" id="lmore">Voir plus</button></div></div>`;
+}
+function bindLib(R){
+  const sc=new Map(R?R.map(x=>[x.g.id,x.sc]):[]);
+  const draw=()=>{
+    const q=LIB.q.trim().toLowerCase(), so=LIB.sort||(R?"match":"pop");
+    let L=G.filter(g=>(!q||g.n.toLowerCase().includes(q))&&(!LIB.ge||g.ge.includes(LIB.ge))&&(!LIB.pl||g.pl.includes(LIB.pl)));
+    const cmp={match:(a,b)=>(sc.get(b.id)??-9)-(sc.get(a.id)??-9),pop:(a,b)=>b.ax[13]-a.ax[13]||b.y-a.y,new:(a,b)=>b.y-a.y,old:(a,b)=>a.y-b.y,az:(a,b)=>a.n.localeCompare(b.n,"fr")}[so];
+    L.sort(cmp);
+    document.getElementById("lrows").innerHTML=L.slice(0,LIB.n).map(g=>`<button class="lrow" data-lid="${g.id}"><span class="sq" style="background:linear-gradient(135deg,${GEN[g.ge[0]].c},${shade(GEN[g.ge[1]||g.ge[0]].c,-.5)})"></span><span><span class="n">${esc(g.n)}</span><br><span class="s">${g.y} · ${g.ge.map(x=>GEN[x].n).join(", ")} · ${[...g.pl].map(p=>PLAT[p]).join(", ")}</span></span><span class="pc">${sc.has(g.id)?pct(sc.get(g.id))+" %":""}</span></button>`).join("")||`<p style="color:var(--muted)">Aucun jeu trouvé.</p>`;
+    document.getElementById("lmore").style.display=L.length>LIB.n?"":"none";
+    document.querySelectorAll("[data-lid]").forEach(b=>b.onclick=()=>openGame(+b.dataset.lid,R));
+  };
+  document.getElementById("lq").oninput=e=>{ LIB.q=e.target.value; LIB.n=40; draw(); };
+  document.getElementById("lge").onchange=e=>{ LIB.ge=e.target.value; LIB.n=40; draw(); };
+  document.getElementById("lpl").onchange=e=>{ LIB.pl=e.target.value; LIB.n=40; draw(); };
+  document.getElementById("lso").onchange=e=>{ LIB.sort=e.target.value; draw(); };
+  document.getElementById("lmore").onclick=()=>{ LIB.n+=40; draw(); };
+  draw();
+}
+
+function copy(t){
+  const ok=()=>toast("Copié !");
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb();
+  function fb(){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");ok();}catch(e){toast("Copie impossible");} ta.remove(); }
+}
+function toast(m){ const e=document.getElementById("toast"); e.textContent=m; e.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("show"),1800); }
+
+if(st.done) renderResult(); else renderIntro();
+</script>
+<a href="../" class="back-home" style="position:fixed;left:12px;bottom:12px;z-index:9999;font:600 13px/1 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 13px;border-radius:999px;background:rgba(10,10,20,.72);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">&larr; Tous les tests</a>
+</body>
+</html>

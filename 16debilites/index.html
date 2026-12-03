@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16débilités : test de personnalité (pas du tout) scientifique</title>
+<style>
+:root{
+  --text:#343c4b; --muted:#6b7385; --soft:#8a92a3; --line:#e4e7ec; --bg2:#f5f6f8;
+  --green:#33a474; --purple:#88619a; --blue:#4298b4; --yellow:#e4ae3a; --red:#f25e62; --mid:#9aa1ad;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
+button{font:inherit}
+a{color:inherit}
+
+/* En-tête */
+header.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.01em;cursor:pointer;background:none;border:0;color:var(--text);padding:0}
+.logo svg{width:30px;height:30px}
+.logo b{color:var(--purple)}
+nav{display:flex;gap:6px}
+nav button{background:none;border:0;color:var(--muted);font-weight:650;font-size:15px;padding:8px 12px;border-radius:8px;cursor:pointer}
+nav button:hover{background:var(--bg2);color:var(--text)}
+
+/* Hero du test */
+.hero{background:linear-gradient(180deg,#efe9f3 0%,#f6f2f8 100%);text-align:center;padding:52px 20px 120px}
+.hero h1{font-size:clamp(30px,5vw,48px);font-weight:800;margin:0 0 8px;letter-spacing:-.02em;line-height:1.1}
+.hero p{color:var(--muted);font-size:clamp(17px,2.2vw,20px);margin:0 auto;max-width:640px}
+.hero-figs{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-top:22px}
+.hero-figs svg{height:150px;width:auto}
+.steps{max-width:1040px;margin:-86px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:0 20px;position:relative}
+.step{background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(52,60,75,.12);padding:22px;display:flex;gap:14px;align-items:flex-start}
+.step .n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.step h3{margin:0 0 3px;font-size:16.5px}
+.step p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.45}
+.intro-line{max-width:760px;margin:34px auto 0;padding:0 20px;text-align:center;color:var(--muted);font-size:16px}
+
+/* Progression */
+.progress-wrap{position:sticky;top:64px;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:10px 20px;margin-top:20px}
+.progress{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted);font-weight:700}
+.bar{flex:1;height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:4px;transition:width .35s}
+
+/* Questions */
+.qs{max-width:920px;margin:0 auto;padding:6px 20px 10px}
+.q{padding:44px 0;border-bottom:1px solid var(--line);text-align:center;transition:opacity .3s}
+.q:last-child{border-bottom:0}
+.q.done{opacity:.33}
+.q.done:hover{opacity:1}
+.q-t{font-size:clamp(19px,2.6vw,24px);font-weight:600;margin:0 auto 26px;max-width:720px;line-height:1.35}
+.scale{display:flex;align-items:center;justify-content:center;gap:18px}
+.lab{font-weight:700;font-size:20px;width:84px}
+.lab.yes{color:var(--green);text-align:right}
+.lab.no{color:var(--purple);text-align:left}
+.dots{display:flex;align-items:center;gap:clamp(8px,2vw,22px)}
+.dot{border-radius:50%;border:3px solid;background:#fff;cursor:pointer;padding:0;display:grid;place-items:center;transition:background .15s,transform .1s}
+.dot:active{transform:scale(.92)}
+.dot.s0,.dot.s6{width:60px;height:60px}
+.dot.s1,.dot.s5{width:48px;height:48px}
+.dot.s2,.dot.s4{width:38px;height:38px}
+.dot.s3{width:30px;height:30px}
+.s0,.s1,.s2{border-color:var(--green)}
+.s3{border-color:var(--mid)}
+.s4,.s5,.s6{border-color:var(--purple)}
+.s0:hover,.s1:hover,.s2:hover{background:rgba(51,164,116,.2)}
+.s3:hover{background:rgba(154,161,173,.25)}
+.s4:hover,.s5:hover,.s6:hover{background:rgba(136,97,154,.2)}
+.s0.on,.s1.on,.s2.on{background:var(--green)}
+.s3.on{background:var(--mid)}
+.s4.on,.s5.on,.s6.on{background:var(--purple)}
+.dot.on::after{content:"";width:32%;height:17%;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-12%) rotate(-45deg)}
+.nav-btns{display:flex;justify-content:center;gap:12px;padding:26px 20px 70px}
+.btn{font-weight:700;font-size:17px;border-radius:999px;padding:14px 36px;border:2px solid var(--purple);background:var(--purple);color:#fff;cursor:pointer;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;color:var(--purple)}
+.btn:disabled{opacity:.35;cursor:not-allowed;filter:none}
+
+/* Page type / résultat */
+.res-head{text-align:center;padding:46px 20px 0}
+.th-pre{color:var(--soft);font-size:clamp(24px,3.4vw,34px);margin:0;font-weight:500}
+.th-code{font-size:clamp(64px,11vw,108px);font-weight:800;color:#626672;letter-spacing:.01em;line-height:1.02;margin-top:10px}
+.th-name{font-size:clamp(32px,5vw,48px);font-weight:800;line-height:1.1;margin-top:6px}
+.th-fig{margin:18px auto 0;max-width:330px}
+.th-fig svg{width:100%;height:auto;display:block}
+.th-tag{font-style:italic;color:var(--muted);font-size:clamp(17px,2.2vw,20px);margin:6px auto 0;max-width:640px}
+.tp{max-width:920px;margin:0 auto;padding:20px 20px 40px}
+.lead{font-size:clamp(17px,2.1vw,19.5px);line-height:1.65;margin:26px 0 0}
+.sec{margin-top:44px}
+.sec h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.sec .sub{color:var(--muted);margin:0 0 18px;font-size:15.5px}
+.tr{margin:0 0 26px}
+.tr-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.tr-name{font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.07em;color:var(--muted)}
+.tr-val{font-weight:800;font-size:19px}
+.tr-bar{position:relative;height:12px;border-radius:6px}
+.tr-bar .trk{position:absolute;inset:0;border-radius:6px}
+.tr-bar .fil{position:absolute;top:0;bottom:0;border-radius:6px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.tr-bar .pin{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid;transform:translate(-50%,-50%);transition:left 1.1s cubic-bezier(.2,.8,.2,1)}
+.tr-poles{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-top:8px;font-weight:600}
+.tr-desc{font-size:14px;color:var(--soft);margin:4px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.box{background:var(--bg2);border-radius:14px;padding:22px}
+.box h3{margin:0 0 8px;font-size:18px}
+.box p{margin:0;font-size:15.5px;line-height:1.55}
+.box ul{margin:0;padding-left:20px}
+.box li{margin-bottom:6px;font-size:15.5px;line-height:1.45}
+.celebs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.celebs li{background:var(--bg2);border-radius:12px;padding:14px 18px;font-weight:600;border-left:4px solid}
+.mini{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:14px;padding:12px 16px;cursor:pointer;border:2px solid transparent;text-align:left;color:inherit;width:100%}
+.mini:hover{border-color:currentColor}
+.mini svg{width:62px;height:80px;flex:none}
+.mini .k{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--soft)}
+.mini .nm{font-weight:800;font-size:18px;line-height:1.2}
+.lbl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:6px}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:44px}
+.back{display:inline-flex;align-items:center;gap:6px;margin:22px 0 0 20px;background:none;border:0;color:var(--muted);font-weight:700;cursor:pointer;font-size:15px;padding:6px 10px;border-radius:8px}
+.back:hover{background:var(--bg2);color:var(--text)}
+
+/* Grille des 16 types */
+.types{background:var(--bg2);padding:56px 20px 60px;margin-top:30px}
+.types>h2{text-align:center;font-size:clamp(28px,4vw,38px);margin:0;letter-spacing:-.02em}
+.types>p{text-align:center;color:var(--muted);margin:6px 0 0}
+.grp{max-width:1120px;margin:40px auto 0}
+.grp-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;border-bottom:3px solid;padding-bottom:8px}
+.grp-h h3{margin:0;font-size:24px}
+.grp-h span{color:var(--muted);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.tcard{background:#fff;border-radius:16px;padding:14px 14px 18px;text-align:center;cursor:pointer;border:2px solid transparent;color:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+.tcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(52,60,75,.1)}
+.tcard .fw{border-radius:12px;height:160px;display:grid;place-items:center}
+.tcard .fw svg{height:150px;width:auto}
+.tcard .nm{font-weight:800;font-size:18px;margin-top:12px;line-height:1.2}
+.tcard .cd{font-weight:700;color:var(--soft);font-size:13.5px;letter-spacing:.1em;margin-top:2px}
+.tcard .tg{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.4}
+.tcard.me{box-shadow:0 0 0 3px currentColor inset}
+.tcard.locked .fw svg{filter:brightness(0) opacity(.28)}
+.tcard.locked{border:2px dashed currentColor}
+.secret{display:inline-block;margin:0 0 14px;padding:5px 14px;border-radius:999px;background:#343c4b;color:#fff;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+
+footer{text-align:center;color:var(--soft);font-size:13px;padding:26px 20px 40px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+@media (max-width:900px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .three{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  header.top{padding:0 14px}
+  nav button{padding:8px 8px;font-size:14px}
+  .steps{grid-template-columns:1fr;margin-top:-90px}
+  .two{grid-template-columns:1fr}
+  .scale{display:grid;grid-template-columns:1fr 1fr;gap:12px 0}
+  .dots{grid-column:1/-1;justify-content:center;order:-1}
+  .lab{width:auto;font-size:16px}
+  .lab.yes{text-align:left}
+  .lab.no{text-align:right}
+  .dot.s0,.dot.s6{width:46px;height:46px}
+  .dot.s1,.dot.s5{width:38px;height:38px}
+  .dot.s2,.dot.s4{width:31px;height:31px}
+  .dot.s3{width:25px;height:25px}
+  .hero-figs svg{height:110px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="logo" id="logo" aria-label="Accueil">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 20,20" fill="#88619a"/><polygon points="36,11 36,29 20,20" fill="#33a474"/><polygon points="36,29 20,38 20,20" fill="#4298b4"/><polygon points="20,38 4,29 20,20" fill="#e4ae3a"/><polygon points="4,29 4,11 20,20" fill="#f25e62"/><polygon points="4,11 20,2 20,20" fill="#a37db3"/></svg>
+    <span>16<b>débilités</b></span>
+  </button>
+  <nav><button id="navTest">Le test</button><button id="navTypes">Les 16 types</button></nav>
+</header>
+<main id="app"></main>
+<footer>Parodie faite entre potes. Aucune valeur scientifique, aucun lien avec un vrai site de test de personnalité. Si ton résultat te vexe, c'est probablement qu'il est juste.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   AXES (5 traits, comme les vrais tests… mais en pire)
+   ===================================================================== */
+const AX = [
+  {k:"L",name:"Libido",a:"Chaud",b:"Moine",col:"#4298b4",d:"Mesure à quel point tu penses au cul. Beaucoup, ou vraiment beaucoup."},
+  {k:"Y",name:"Loyauté",a:"Loyal",b:"Traître",col:"#e4ae3a",d:"Détermine si tes potes peuvent te laisser seul avec leurs frites."},
+  {k:"C",name:"Cerveau",a:"Stratège",b:"Golmon",col:"#33a474",d:"Évalue ta capacité à réfléchir avant d'agir. Ou après. Ou jamais."},
+  {k:"V",name:"Vibe",a:"Ambianceur",b:"Ermite",col:"#88619a",d:"Indique si tu mets l'ambiance en soirée ou si tu la regardes en story."},
+  {k:"I",name:"Identité",a:"Assumé",b:"Honteux",col:"#f25e62",d:"Montre si tu assumes tout ce qui est écrit au-dessus."}
+];
+
+/* =====================================================================
+   QUESTIONS — [texte, sens]  sens +1 : « Oui » pousse vers le 1er pôle
+   ===================================================================== */
+const RAW = {
+  L:[
+    ["Tu t'es déjà branlé en vocal ?",1],
+    ["Tu as déjà envoyé « t'es réveillée ? » après 2h du matin ?",1],
+    ["Si ta mère tombait sur ton historique de navigation, tu changerais de nom et de pays ?",1],
+    ["Tu tombes amoureux au moins une fois par jour dans les transports ?",1],
+    ["Tu as déjà annoncé « cette année je fais le No Nut November » et craqué avant le 3 ?",1],
+    ["Entre une soirée chaude et un bon kebab, tu prends le kebab sans hésiter ?",-1],
+    ["Tu as déjà liké une photo de 2019 en stalkant quelqu'un, puis voulu déménager à l'étranger ?",1],
+    ["Tu as déjà laissé un message chaud en vu pour finir ta partie de FIFA ?",-1],
+    ["Tu as déjà regardé quelqu'un à la salle un peu trop longtemps entre deux séries ?",1]
+  ],
+  Y:[
+    ["Tu as déjà mangé les frites de ton pote pendant qu'il était aux toilettes ?",-1],
+    ["Tu as déjà screen une conversation privée pour l'envoyer dans un autre groupe ?",-1],
+    ["Tu as déjà dragué l'ex de ton pote en te disant « ils sont plus ensemble, c'est bon » ?",-1],
+    ["Si ton pote se fait recaler à l'entrée de la boîte, tu ressors avec lui ?",1],
+    ["Tu as déjà fait semblant de dormir pour ne pas aider quelqu'un à déménager ?",-1],
+    ["Tu gardes les secrets de tes potes, même complètement bourré ?",1],
+    ["Tu as déjà dit « je te fais un Lydia » sans jamais le faire ?",-1],
+    ["Tu as déjà défendu un pote alors qu'il avait clairement tort ?",1],
+    ["Tu as déjà pété dans un ascenseur et accusé quelqu'un d'autre ?",-1]
+  ],
+  C:[
+    ["Tu as déjà poussé une porte marquée « tirer » plusieurs fois de suite ?",-1],
+    ["Tu prépares tes excuses à l'avance, au cas où tu te ferais griller ?",1],
+    ["Tu as un plan B, un plan C et un plan D pour rentrer de soirée ?",1],
+    ["Tu as déjà dit « tung tung tung sahur » à voix haute dans un lieu public ?",-1],
+    ["Tu rigoles encore quand quelqu'un dit « 67 » ?",-1],
+    ["Tu attends exprès 12 minutes avant de répondre pour paraître moins intéressé ?",1],
+    ["Tu as déjà cliqué sur « Félicitations, vous avez gagné un iPhone 17 » ?",-1],
+    ["Tu arrives à te faire inviter partout sans jamais rien payer ?",1],
+    ["Tu as déjà cherché ton téléphone pendant que tu étais au téléphone ?",-1]
+  ],
+  V:[
+    ["Tu es le premier à mettre le son à fond dans la voiture et à hurler les paroles ?",1],
+    ["Tu fais semblant de ne pas être chez toi quand quelqu'un sonne ?",-1],
+    ["Tu as déjà annulé une soirée parce que t'avais la flemme de mettre un jean ?",-1],
+    ["Tu as déjà fini une soirée chez des gens que tu ne connaissais pas en arrivant ?",1],
+    ["Ton record d'appel Discord dépasse les 9 heures ?",-1],
+    ["Tu as déjà dansé sur une table alors que personne d'autre ne dansait ?",1],
+    ["Tu préfères regarder les stories des soirées plutôt que d'y aller ?",-1],
+    ["Tu connais le prénom de tous les videurs de ta ville ?",1],
+    ["Ta chambre n'a pas vu la lumière du jour depuis la dernière saison de Fortnite ?",-1]
+  ],
+  I:[
+    ["Si ta mère lisait ce test par-dessus ton épaule, tu changerais toutes tes réponses ?",-1],
+    ["Tu as déjà fait semblant d'être au téléphone pour éviter quelqu'un dans la rue ?",-1],
+    ["Tu assumes ta playlist honteuse même quand la voiture est pleine ?",1],
+    ["Tu as déjà supprimé un message « pour tout le monde » en priant pour qu'il n'ait pas été vu ?",-1],
+    ["Tu montrerais ton résultat à ce test à tout le groupe ?",1],
+    ["Tu as déjà posté un TikTok dont tu es encore fier aujourd'hui ?",1]
+  ],
+  /* axe caché : le Flop (débloque le 17e type secret) */
+  F:[
+    ["Tu as déjà couru après un bus qui est parti pile quand tu arrivais à la porte ?",1],
+    ["Tu as déjà répondu « toi aussi » au serveur qui te disait « bon appétit » ?",1],
+    ["Tu as déjà fait coucou à quelqu'un qui saluait en fait la personne derrière toi ?",1],
+    ["Tu as déjà raté une marche devant tout le monde, puis fait semblant de courir ?",1],
+    ["Tu as déjà tendu la main pour un check… et personne ne l'a vue ?",1],
+    ["Tes projets marchent beaucoup mieux dans ta tête que dans la vraie vie ?",1]
+  ]
+};
+const KEYS = ["L","Y","C","V","I","F"];
+const QS = [];
+for(let i=0;i<9;i++) KEYS.forEach(k=>{ if(RAW[k][i]) QS.push({t:RAW[k][i][0],ax:k,dir:RAW[k][i][1]}); });
+const FLOP_MIN = 80;
+const PER_PAGE = 6, PAGES = Math.ceil(QS.length/PER_PAGE);
+
+/* =====================================================================
+   GROUPES & 16 TYPES
+   ===================================================================== */
+const GROUPS = {
+  ch:{n:"Les Chasseurs",c:"#88619a",d:"Chauds, et pas toujours très nets."},
+  lv:{n:"Les Lovers",c:"#33a474",d:"Chauds, mais avec un grand cœur."},
+  mg:{n:"Les Magouilleurs",c:"#c98f12",d:"Pas très chauds, pas très fiables, mais malins. Sauf un."},
+  bg:{n:"Les Bons Gars",c:"#3a8aa6",d:"Pas très chauds, mais en or."},
+  sx:{n:"Type secret",c:"#7d8595",d:"Il paraît qu'il existe. Seuls les vrais tombent dessus."}
+};
+/* clé : Libido (C/M) + Loyauté (L/T) + Cerveau (S/G) + Vibe (A/E) */
+const TYPES = {
+  PRDT:{n:"Le Prédateur",g:"ch",key:"CTSA",tag:"Il ne drague pas. Il chasse.",
+    d:"En soirée, tu scannes la salle comme le T-Rex de Jurassic Park. Tu as une réponse prête pour chaque story, un compliment pour chaque situation, et tu connais la date d'anniversaire de toutes tes crushs. Le mot « vent » ne fait pas partie de ton vocabulaire : toi, tu appelles ça « un échauffement ».",
+    f:["Confiance en soi illimitée","Ne se décourage jamais (mais respecte un non, évidemment)","Pourrait draguer un mur et repartir avec son numéro"],
+    w:["A déjà dragué la serveuse, la caissière et la voix du GPS","Mélange les prénoms de ses conquêtes","Incapable d'avoir une conversation normale avec une fille"],
+    couple:"Fidèle… tant que personne ne poste de story à la plage.",potes:"Le wingman le plus dangereux de France : il vient t'aider et repart avec ta crush.",job:"Commercial chez un opérateur téléphonique, vendeur de parfum, ou animateur de camping.",
+    celebs:["Le mec au fond de la boîte avec des lunettes de soleil à 2h du matin","Ton oncle au mariage, après le troisième verre","Le loup des vieux dessins animés qui siffle tout ce qui bouge"],best:"BDGG",worst:"SGMA",
+    fig:{skin:"#e0ac82",hair:"#2b1d14",shirt:"#88619a",acc:["sunglasses","chain"],mood:"smirk"}},
+  SLPR:{n:"Le Salopard",g:"ch",key:"CTSE",tag:"Discret, silencieux, et toujours un coup d'avance.",
+    d:"Tu ne fais jamais de bruit, mais quand quelqu'un se fait doubler, c'est toujours toi. Tu likes la photo de l'ex de ton pote à 3h du matin « par erreur », tu gardes des screens de tout le monde dans un dossier caché et tu souris rarement. Les autres font des plans. Toi, tu les exécutes.",
+    f:["Patience de sniper","Mémoire d'éléphant (surtout pour les dossiers)","Ne se fait jamais griller"],
+    w:["Zéro remords","Ses potes surveillent leur copine quand il est dans la pièce","A un deuxième compte Insta, et sûrement un troisième"],
+    couple:"Mystérieux et charmant. Tu ne sais jamais vraiment ce qu'il pense. Lui non plus.",potes:"Toujours là… mais personne ne lui donne son code de téléphone.",job:"Agent double, avocat d'affaires, ou admin de groupe WhatsApp.",
+    celebs:["Le méchant de toutes les séries Netflix","Le pote qui « passait juste dans le coin »","Scar dans Le Roi Lion"],best:"MYTO",worst:"FRRO",
+    fig:{skin:"#c68b5e",hair:"#111111",shirt:"#4b3658",pants:"#1e1e28",acc:["cap"],mood:"smirk"}},
+  GFDP:{n:"Le Gros Fils De Pute",g:"ch",key:"CTGA",tag:"Il te sourit en mangeant tes frites.",
+    d:"Tu fais des coups de pute avec le sourire, et le pire, c'est que tout le monde t'adore quand même. Tu manges les frites des autres, tu dis « on partage » et tu prends la plus grosse part, tu balances les vocaux gênants dans le groupe de la famille. Tu n'es pas méchant : tu es juste un gros fils de pute, et tu l'assumes.",
+    f:["Drôle, tout le temps","Charisme de méchant de dessin animé","Jamais à court d'idées (mauvaises)"],
+    w:["Aucune morale","A déjà vendu son pote pour un Kinder Bueno","Rigole à ses propres blagues avant de les finir"],
+    couple:"Il te fait des blagues pourries, mais il porte tes sacs. C'est l'équilibre.",potes:"Personne ne lui fait confiance, mais personne ne fait une soirée sans lui.",job:"Influenceur à prank, contrôleur dans le métro, ou arbitre de foot.",
+    celebs:["Bart Simpson","Le pote qui t'a mis en story en train de dormir","Le chat qui fait tomber les verres de la table en te regardant"],best:"GRTT",worst:"PKIE",
+    fig:{skin:"#f0c39a",hair:"#6b3e1e",shirt:"#a67bb8",acc:["fries"],mood:"grin"}},
+  CRMP:{n:"Le Crampté",g:"ch",key:"CTGE",tag:"« Hey ma reine, tu dors ? »",
+    d:"Tu vis en vocal Discord depuis 2021, tu as 14 onglets ouverts sur la même personne et tes messages commencent par « hey ma reine ». Tu te crois mystérieux, tout le monde te trouve chelou. Tu as déjà répondu à une story vieille de trois semaines, et tu ne vois toujours pas où est le problème.",
+    f:["Disponible, littéralement tout le temps","Connaît le lore complet de tous les jeux","Imbattable à 4h du matin"],
+    w:["Ne sait pas quand arrêter d'envoyer des messages","Son rire fait un peu peur","A déjà dit « je suis pas comme les autres »"],
+    couple:"Très intense. Il a déjà organisé votre mariage sur Minecraft.",potes:"Ses potes l'aiment bien, mais ils coupent son micro.",job:"Modérateur Discord bénévole, streamer à 3 viewers, ou créateur de mods.",
+    celebs:["Le mec qui commente « belle » sous chaque photo","Gollum","Ton pote qui parle à son micro comme à une vraie personne"],best:"DLLU",worst:"RZZL",
+    fig:{skin:"#f1dccb",hair:"#3a2a1a",shirt:"#6e5a7e",acc:["headset","tired"],mood:"neutral"}},
+  RZZL:{n:"Le Rizzler",g:"lv",key:"CLSA",tag:"Il n'a pas de technique. Il a le rizz.",
+    d:"Tu fais rire, tu écoutes, tu respectes, et tu repars avec le numéro sans même l'avoir demandé. Les autres prennent des notes pendant que tu parles. Ton secret ? Tu es juste à l'aise, gentil et drôle. Ça paraît simple, mais pour tes potes, c'est de la sorcellerie.",
+    f:["Charisme naturel","Sait vraiment écouter","Respecte tout le monde, et ça se voit"],
+    w:["Ses potes sont jaloux en permanence","Ne peut pas aller chercher du pain sans se faire aborder","Met 45 minutes à se préparer"],
+    couple:"Le partenaire idéal : attentionné, drôle, et il envoie des messages de bonne nuit.",potes:"Le grand frère du groupe, celui qui donne des conseils de drague que personne n'arrive à appliquer.",job:"Présentateur télé, avocat, ou n'importe quoi : il sera embauché sur son sourire.",
+    celebs:["Le héros de toutes les comédies romantiques","Le mec que ta mère adore dès le premier repas","Flynn Rider dans Raiponce"],best:"PKIE",worst:"CRMP",
+    fig:{skin:"#8d5a3b",hair:"#1a1210",shirt:"#33a474",acc:["sunglasses","rose"],mood:"smile"}},
+  PKIE:{n:"Le Pookie",g:"lv",key:"CLSE",tag:"Fidèle, câlin, et fier de l'être.",
+    d:"Tu as une playlist pour ta moitié, tu retiens toutes les dates importantes et ton fond d'écran est une photo de couple. Tes potes se moquent de toi, mais au fond, ils rêvent tous d'être aimés comme tu aimes. Le samedi soir, c'est plaid, série et pizza, et tu ne changerais ça pour rien au monde.",
+    f:["Loyal à 1000 %","Attentionné et romantique","Fait des pâtes carbonara de chef étoilé"],
+    w:["Disparaît du groupe dès qu'il est en couple","Envoie « mon bébé » dans le mauvais groupe WhatsApp","Pleure devant les films Pixar"],
+    couple:"Le rêve. Petits mots, surprises, et il se souvient de ta pointure.",potes:"Il annule les soirées, mais il est le premier à t'aider à déménager.",job:"Infirmier, prof des écoles, ou pâtissier.",
+    celebs:["Le mec qui porte le sac à main de sa copine avec fierté","Shrek, pour Fiona","Ton pote qui dit « on » en parlant de son couple"],best:"RZZL",worst:"GFDP",
+    fig:{skin:"#f0c39a",hair:"#7a4b2a",shirt:"#5fc290",acc:["heart"],mood:"smile"}},
+  BDGG:{n:"Le Bandeur De Grosse Gadji",g:"lv",key:"CLGA",tag:"Il aime les formes, et il le dit haut et fort.",
+    d:"Pour toi, la beauté n'a pas de taille, et tu n'as jamais compris ceux qui disent le contraire. Tu commentes « magnifique » sous chaque photo, tu défends ta crush corps et âme, et tu tombes amoureux à chaque fois qu'une gadji commande un deuxième dessert. Body positive avant que ce soit à la mode.",
+    f:["Sincère et ouvert d'esprit","Fait des compliments sans arrêt","Toujours de bonne humeur au resto"],
+    w:["Tombe amoureux beaucoup trop facilement","Ses potes le chambrent depuis la sixième","Incapable de dire non à une raclette"],
+    couple:"Il te trouve magnifique tous les jours, même en pyjama au réveil.",potes:"Fiable, drôle, et il connaît tous les meilleurs restos de la ville.",job:"Chef cuisinier, photographe de mode, ou vendeur de fromage à raclette.",
+    celebs:["Le mec qui dit « elle est trop belle » toutes les cinq minutes","Le chanteur de toutes les chansons d'amour des années 2000","Ton pote qui a toujours sa crush en fond d'écran"],best:"GLDN",worst:"SGMA",
+    fig:{skin:"#c68b5e",hair:"#1a1210",shirt:"#2b8a60",acc:["hearteyes"],mood:"grin"}},
+  DLLU:{n:"Le Délulu",g:"lv",key:"CLGE",tag:"Elle a répondu « mdr ». Il a choisi le prénom des enfants.",
+    d:"Elle t'a répondu « mdr » en 2023 et tu as déjà choisi le prénom de vos enfants. Tu vis une histoire d'amour magnifique… dont tu es le seul au courant. Tu analyses ses stories comme un enquêteur du FBI, et un « vu » sans réponse peut gâcher ta semaine entière.",
+    f:["Romantique jusqu'au bout des ongles","Imagination sans limite","Fidèle à une personne qui ne sait pas qu'il existe"],
+    w:["Confond politesse et déclaration d'amour","A déjà stalké jusqu'aux photos de 2016","Lit l'horoscope de sa crush avant le sien"],
+    couple:"Il est déjà en couple. Dans sa tête.",potes:"Ses potes ont reçu tous les screens de ses conversations, analysés ligne par ligne.",job:"Scénariste de télénovela, poète, ou détective privé.",
+    celebs:["Le mec qui dit « on se parle » alors qu'elle répond une fois par semaine","Roméo, mais sans Juliette","Ton pote qui a déjà acheté une bague « au cas où »"],best:"CRMP",worst:"SLPR",
+    fig:{skin:"#e8b98f",hair:"#4a2f1c",shirt:"#7fcfa6",acc:["phone","heart"],mood:"smile"}},
+  MYTO:{n:"Le Mytho",g:"mg",key:"MTSA",tag:"Son cousin connaît un joueur du PSG. Évidemment.",
+    d:"Tu as fait trois fois le tour du monde, ton oncle bosse à la NASA et tu as une Lamborghini « chez ton père, au bled ». Chaque histoire est plus incroyable que la précédente, et personne n'a jamais vu la moindre preuve. Le pire, c'est que tu finis par y croire toi-même.",
+    f:["Conteur exceptionnel","Imagination de scénariste Marvel","Ne perd jamais un débat (il invente ses sources)"],
+    w:["Plus personne ne croit un mot de ce qu'il dit","A déjà oublié son propre mensonge en pleine histoire","Sa « copine canadienne » n'existe pas"],
+    couple:"Très impressionnant au premier date. Beaucoup moins au troisième.",potes:"Le meilleur pour animer une soirée, le pire pour donner un rendez-vous.",job:"Agent immobilier, vendeur de formations en ligne, ou candidat de télé-réalité.",
+    celebs:["Le mec qui a « failli signer au Real Madrid »","Pinocchio","Ton pote qui « connaît le proprio » de toutes les boîtes"],best:"SLPR",worst:"FRRO",
+    fig:{skin:"#e0ac82",hair:"#222222",shirt:"#e4ae3a",acc:["nose"],mood:"grin"}},
+  RATS:{n:"Le Rat",g:"mg",key:"MTSE",tag:"Il a encore l'argent de sa communion.",
+    d:"Tu comptes tout, au centime près. Tu réclames les 80 centimes du ticket de métro sur Lydia, tu commandes un verre d'eau au resto « parce que t'as pas faim » et tu as encore l'argent de ta communion dans une enveloppe. Ton compte épargne est énorme, mais personne ne t'a jamais vu payer une tournée.",
+    f:["Gestion financière de génie","Ne sera jamais à découvert","Connaît toutes les promos de la ville"],
+    w:["Partage l'addition à la calculatrice","Réutilise les sachets de thé","Offre des cadeaux d'anniversaire trouvés dans son grenier"],
+    couple:"Premier date au McDo… avec un coupon de réduction.",potes:"Toujours partant pour une soirée, tant que c'est chez quelqu'un d'autre.",job:"Banquier, contrôleur des impôts, ou trésorier d'association.",
+    celebs:["Picsou","Le mec qui demande un sac gratuit à la caisse","Ton pote qui dit « je te fais un Lydia » et ne le fait jamais"],best:"SGMA",worst:"GRTT",
+    fig:{skin:"#d9a077",hair:"#555555",shirt:"#c9952a",acc:["moneybag"],mood:"neutral"}},
+  GRTT:{n:"Le Gratteur",g:"mg",key:"MTGA",tag:"« T'as pas une clope ? »",
+    d:"« T'as pas une clope ? » « Tu me passes ton chargeur ? » « On partage ton tacos ? » Tu n'as rien acheté depuis 2022 et pourtant, tu ne manques jamais de rien. Tu as un talent rare : obtenir ce que tu veux sans jamais rien sortir de ta poche, avec un sourire tellement sincère que personne n'ose te dire non.",
+    f:["Charme irrésistible","Débrouillardise niveau survie","Se fait des potes dans toutes les files d'attente"],
+    w:["N'a jamais eu de briquet de sa vie","Dit « je te rembourse demain » depuis trois ans","Pioche dans l'assiette de tout le monde"],
+    couple:"Il t'offre des fleurs… cueillies dans le jardin du voisin.",potes:"Le pote le plus attachant. Et le plus cher.",job:"Négociateur, chasseur de bons plans, ou critique gastronomique (il goûte toujours dans ton assiette).",
+    celebs:["Le pigeon du parc qui vient manger dans ta main","Aladdin, au début du film","Ton pote qui débarque pile quand les pizzas arrivent"],best:"GFDP",worst:"RATS",
+    fig:{skin:"#b77b52",hair:"#1a1210",shirt:"#f0c55c",acc:["cig"],mood:"smile"}},
+  SINJ:{n:"SINJ",g:"mg",key:"MTGE",tag:"SINJ.",
+    d:"Personne ne sait vraiment ce qu'est un SINJ. Pas même toi. Tu regardes le vide, tu soupires, et tu attends que quelque chose se passe. Rien ne se passe. Des scientifiques ont étudié ton cas pendant des années sans rien comprendre. Tu n'es ni bon, ni mauvais. Tu es SINJ.",
+    f:["Calme absolu en toutes circonstances","Ne juge personne (ne comprend personne non plus)","Excellent grimpeur"],
+    w:["Aucune idée de ce qui se passe","Fixe les gens sans raison","Mange les bananes avec la peau"],
+    couple:"Personne n'a jamais su. Sûrement compliqué.",potes:"Il est là, dans un coin. Personne ne se souvient de l'avoir invité.",job:"Inconnu. Les SINJ n'ont pas de métier. Ils SINJ.",
+    celebs:["Le singe du mème","Toi, un lundi à 8h","Ton pote quand le prof l'interroge"],best:"SINJ",worst:"SINJ",
+    fig:"monkey"},
+  FRRO:{n:"Le Frérot en Or",g:"bg",key:"MLSA",tag:"Celui qui décroche à 4h du matin.",
+    d:"Tu réponds au téléphone à 4h du matin, tu ramènes tout le monde en voiture et tu te souviens de l'anniversaire de la mère de tes potes. Quand il y a un déménagement, tu es là. Quand il y a un problème, tu es là. Tu es le pilier du groupe, et sans toi, tout s'écroule.",
+    f:["Loyal jusqu'à la mort","Organise tout, tout le temps","Donne des conseils qui marchent vraiment"],
+    w:["Ne sait pas dire non","Sert de taxi gratuit à tout le monde","Garde les secrets de tout le groupe et explose intérieurement"],
+    couple:"Stable, attentionné et protecteur. Le genre qu'on présente à ses parents.",potes:"C'est lui, le groupe. Les autres sont juste là.",job:"Pompier, coach sportif, ou délégué de classe à vie.",
+    celebs:["Sam dans Le Seigneur des Anneaux","Le pote qui a toujours des mouchoirs, un chargeur et un Doliprane","Ton grand frère, en mieux"],best:"GLDN",worst:"SLPR",
+    fig:{skin:"#c68b5e",hair:"#1a1210",shirt:"#4298b4",acc:["cape"],mood:"smile"}},
+  SGMA:{n:"Le Sigma",g:"bg",key:"MLSE",tag:"Réveil 5h. Douche froide. Pas de meufs : il est focus.",
+    d:"Réveil à 5h, douche froide, mewing et salle de sport. Tu parles de « mindset » à tout le monde, ta photo de profil est un loup solitaire et tu as dit « je suis focus sur moi » au moins 300 fois cette année. Tu es discipliné, et c'est une vraie qualité… même si ton business n'existe que dans ta tête.",
+    f:["Discipline de moine shaolin","Toujours en forme","Ne craque jamais (sauf pour un tacos à 2h du mat)"],
+    w:["A lu un seul livre de développement perso et en parle tous les jours","Dit « les femmes ? Une distraction »","Mange poulet-riz-brocolis depuis 2022"],
+    couple:"Il n'a « pas le temps pour ça ». En vrai, il attend qu'on lui écrive.",potes:"Il te motive à aller à la salle, puis il juge ta technique de squat.",job:"Coach en développement perso, entrepreneur crypto, ou vendeur de protéines.",
+    celebs:["Patrick Bateman (qu'il cite sans avoir vu le film)","Le loup solitaire de son fond d'écran","Ton pote qui mange son tupperware à 23h"],best:"RATS",worst:"BDGG",
+    fig:{skin:"#e0ac82",hair:"#111111",shirt:"#2f6f86",acc:["dumbbell","brows"],mood:"neutral"}},
+  GLDN:{n:"Le Golden Retriever",g:"bg",key:"MLGA",tag:"Toujours content, toujours partant.",
+    d:"Toujours de bonne humeur, toujours partant, un peu à côté de la plaque. Tout le monde t'aime et personne ne sait vraiment pourquoi. Tu dis bonjour aux chiens dans la rue, tu rigoles avant la fin des blagues et tu ne remarques jamais quand quelqu'un est méchant avec toi. Franchement, le monde a besoin de plus de gens comme toi.",
+    f:["Énergie positive inépuisable","Ne garde jamais rancune","Fait rire tout le monde sans le faire exprès"],
+    w:["Comprend les blagues avec trois jours de retard","Se fait arnaquer par tous les vendeurs","S'endort à toutes les soirées à 23h"],
+    couple:"Affectueux, drôle et loyal. Il ramène des croissants le dimanche.",potes:"La mascotte officielle du groupe.",job:"Animateur de colo, vétérinaire, ou mascotte d'un club de foot.",
+    celebs:["Olaf dans La Reine des neiges","Le pote qui répond « grave » à tout","Ton chien, s'il était humain"],best:"FRRO",worst:"SLPR",
+    fig:{skin:"#f0c39a",hair:"#d4a017",shirt:"#6fb6cf",acc:["dogears"],mood:"grin"}},
+  BRNT:{n:"Le Brainrot",g:"bg",key:"MLGE",tag:"Tung tung tung sahur.",
+    d:"Ton cerveau a fondu quelque part entre deux TikTok. Tu réponds « 67 » à toutes les questions, tu connais l'histoire complète de Tralalero Tralala et tu as déjà dit « skibidi » en plein repas de famille. Tes parents s'inquiètent. Mais tu es gentil, drôle, et au fond, c'est tout ce qui compte.",
+    f:["Toujours au courant des dernières tendances","Humour absurde de très haut niveau","Inoffensif, gentil, adorable"],
+    w:["Capacité d'attention : 8 secondes","A déjà scrollé jusqu'à voir son reflet dans l'écran noir","Ne peut plus lire un texte de plus de deux lignes"],
+    couple:"Il t'envoie 47 TikTok par jour. C'est sa façon de dire je t'aime.",potes:"Il parle une langue que seuls les moins de 20 ans comprennent.",job:"Créateur de contenu, testeur de jeux mobiles, ou PDG de rien du tout.",
+    celebs:["Tung Tung Tung Sahur","Le gamin qui crie « 67 » à la fin du cours","Ton pote qui regarde trois vidéos en même temps"],best:"GLDN",worst:"SGMA",
+    fig:{skin:"#e8b98f",hair:"#3a2a1a",shirt:"#8fc7da",acc:["phone","spiral"],mood:"neutral"}},
+  FLCK:{n:"Le Flocko",g:"sx",key:null,tag:"Il avait un plan. Le plan a floppé.",
+    d:"Tu as raté ton bus, ton permis (deux fois), ton date et ton gâteau au yaourt, et on n'est que mardi. Chaque projet que tu lances finit en flop, mais tu y retournes toujours avec la même motivation. Les autres ont de la chance, toi tu as du courage. Félicitations : ton type est tellement rare qu'il fallait carrément flopper ce test pour tomber dessus.",
+    f:["Ne lâche jamais, même après douze échecs","Fait rire tout le monde sans le vouloir","Toujours positif : « la prochaine fois, c'est la bonne »"],
+    w:["Tout ce qu'il touche finit en flop","Dit « toi aussi » au serveur qui lui souhaite bon appétit","A lancé trois business ce mois-ci, aucun n'a de client"],
+    couple:"Il a préparé un dîner aux chandelles. Le détecteur de fumée s'en souvient encore.",potes:"Le héros de toutes les anecdotes du groupe, sans jamais l'avoir voulu.",job:"Testeur de produits (il les casse tous), cascadeur involontaire, ou vendeur de NFT en 2023.",
+    celebs:["Vil Coyote","Le mec qui fait coucou à quelqu'un qui saluait la personne derrière lui","Ton pote qui a raté son permis sur le parking"],best:"GLDN",worst:"RZZL",
+    fig:{skin:"#e0ac82",hair:"#5a3d26",shirt:"#9aa1ad",acc:["bandage","sweat","cracked"],mood:"sad"}}
+};
+const ORDER = ["PRDT","SLPR","GFDP","CRMP","RZZL","PKIE","BDGG","DLLU","MYTO","RATS","GRTT","SINJ","FRRO","SGMA","GLDN","BRNT","FLCK"];
+
+/* =====================================================================
+   ILLUSTRATIONS LOW-POLY (dessinées en code)
+   ===================================================================== */
+function shade(hex,amt){
+  const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255;
+  const t=amt<0?0:255,p=Math.abs(amt);
+  r=Math.round((t-r)*p+r); g=Math.round((t-g)*p+g); b=Math.round((t-b)*p+b);
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function tint(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; }
+const T=(pts,col)=>`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${col}"/>`;
+const Q=(a,b,c,d,col)=>T([a,b,c],shade(col,.08))+T([a,c,d],shade(col,-.1));
+function heart(cx,cy,sc,col){
+  const p=[[0,-4],[-6,-10],[-12,-6],[-12,0],[0,11],[12,0],[12,-6],[6,-10]].map(([x,y])=>[+(cx+x*sc).toFixed(1),+(cy+y*sc).toFixed(1)]);
+  return T(p,col)+T([p[0],p[4],p[5],p[6],p[7]],shade(col,-.12));
+}
+function figure(o){
+  const S=o.skin,H=o.hair,SH=o.shirt,P=o.pants||"#2f3442",F="#1e2028",a=o.acc||[],ink="#2a1f1a",lip="#5a2e22";
+  let s=`<svg viewBox="0 0 200 260" aria-hidden="true"><ellipse cx="100" cy="247" rx="54" ry="7" fill="#000" opacity=".11"/>`;
+  if(a.includes("cape")) s+=T([[72,104],[128,104],[150,232]],"#b63a35")+T([[72,104],[150,232],[50,232]],"#d9534f");
+  s+=Q([82,170],[99,170],[97,238],[84,238],P)+Q([101,170],[118,170],[116,238],[103,238],shade(P,-.14));
+  s+=Q([81,236],[98,236],[99,245],[76,245],F)+Q([102,236],[119,236],[124,245],[101,245],F);
+  s+=Q([70,102],[82,108],[74,152],[62,148],SH)+Q([62,148],[74,152],[71,184],[60,182],shade(SH,-.06))+T([[60,182],[71,184],[69,194],[59,191]],S);
+  s+=Q([118,108],[130,102],[138,148],[126,152],shade(SH,-.1))+Q([126,152],[138,148],[140,182],[129,184],shade(SH,-.16))+T([[129,184],[140,182],[141,191],[131,194]],shade(S,-.08));
+  s+=T([[70,102],[100,104],[80,172]],shade(SH,.12))+T([[100,104],[100,172],[80,172]],SH)+T([[100,104],[130,102],[120,172]],shade(SH,-.08))+T([[100,104],[120,172],[100,172]],shade(SH,-.18));
+  s+=Q([93,90],[107,90],[106,106],[94,106],shade(S,-.15));
+  if(a.includes("chain")) s+=`<polyline points="86,103 100,120 114,103" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/>`+T([[97,119],[103,119],[100,126]],"#f2c14e");
+  s+=T([[77,62],[69,70],[77,80]],shade(S,-.05))+T([[123,62],[131,70],[123,80]],shade(S,-.15));
+  const c=[100,68],hp=[[100,36],[122,45],[125,70],[115,93],[100,99],[85,93],[75,70],[78,45]],hs=[.1,.02,-.08,-.14,-.1,0,.08,.14];
+  hp.forEach((p,i)=>{ s+=T([c,p,hp[(i+1)%8]],shade(S,hs[i])); });
+  s+=T([[78,45],[100,31],[100,48]],shade(H,.12))+T([[100,31],[122,45],[100,48]],H)+T([[78,45],[100,48],[75,60]],shade(H,-.04))+T([[122,45],[125,60],[100,48]],shade(H,-.16));
+  if(a.includes("dogears")) s+=T([[79,44],[66,48],[60,86]],shade(H,-.05))+T([[79,44],[60,86],[73,77]],shade(H,-.2))+T([[121,44],[134,48],[140,86]],shade(H,-.15))+T([[121,44],[140,86],[127,77]],shade(H,-.28));
+  if(a.includes("hearteyes")) s+=heart(90,68,.42,"#e53950")+heart(110,68,.42,"#e53950");
+  else if(a.includes("spiral")) s+=`<circle cx="90" cy="68" r="4.5" fill="#fff" stroke="${ink}" stroke-width="1.4"/><circle cx="90" cy="68" r="2.2" fill="none" stroke="${ink}" stroke-width="1.2"/><circle cx="110" cy="68" r="4.5" fill="#fff" stroke="${ink}" stroke-width="1.4"/><circle cx="110" cy="68" r="2.2" fill="none" stroke="${ink}" stroke-width="1.2"/>`;
+  else s+=`<rect x="87" y="66" width="6" height="4" rx="1" fill="${ink}"/><rect x="107" y="66" width="6" height="4" rx="1" fill="${ink}"/>`;
+  if(a.includes("tired")) s+=`<path d="M86,73.5 L93,74.5 M107,74.5 L114,73.5" stroke="#8f6fa6" stroke-width="1.6" stroke-linecap="round"/>`;
+  if(a.includes("brows")) s+=`<path d="M85,60 L95,63.5 M115,60 L105,63.5" stroke="${H}" stroke-width="2.8" stroke-linecap="round"/>`;
+  const m=o.mood||"smile";
+  if(m==="smile") s+=`<path d="M92,82 Q100,89 108,82" fill="none" stroke="${lip}" stroke-width="2.4" stroke-linecap="round"/>`;
+  if(m==="grin") s+=`<path d="M90,80 L110,80 Q100,94 90,80 Z" fill="${lip}"/><path d="M92,80.6 L108,80.6 L106.5,83 L93.5,83 Z" fill="#fff"/>`;
+  if(m==="smirk") s+=`<path d="M93,85 Q103,86 110,80" fill="none" stroke="${lip}" stroke-width="2.4" stroke-linecap="round"/>`;
+  if(m==="neutral") s+=`<path d="M94,84 L106,84" stroke="${lip}" stroke-width="2.4" stroke-linecap="round"/>`;
+  if(m==="sad") s+=`<path d="M93,87 Q100,80.5 107,87" fill="none" stroke="${lip}" stroke-width="2.4" stroke-linecap="round"/><path d="M86,62.5 L93,60.5 M107,60.5 L114,62.5" stroke="${H}" stroke-width="2.2" stroke-linecap="round"/>`;
+  if(a.includes("bandage")) s+=`<g transform="rotate(-20 112 50)"><rect x="103" y="47" width="18" height="6" rx="2" fill="#f3d9b1"/><rect x="109" y="41" width="6" height="18" rx="2" fill="#f3d9b1"/><rect x="110" y="48" width="4" height="4" fill="#e2c194"/></g>`;
+  if(a.includes("sweat")) s+=T([[126,54],[122,63],[126,66],[130,63]],"#7fc4ec")+T([[126,54],[126,66],[130,63]],"#5aaee0");
+  if(a.includes("cracked")) s+=`<rect x="128" y="168" width="14" height="24" rx="2.5" fill="#1f2228"/><rect x="130" y="171" width="10" height="17" rx="1" fill="#9fb3c2"/><path d="M131,173 L135,179 L132,182 L138,187 M135,179 L139,176" fill="none" stroke="#fff" stroke-width="1"/>`;
+  if(a.includes("nose")) s+=T([[99,72],[99,80],[140,78]],shade(S,-.06))+T([[99,72],[140,78],[100,76]],shade(S,.08));
+  if(a.includes("sunglasses")) s+=T([[83,62],[97,62],[96,72],[85,72]],"#15151c")+T([[103,62],[117,62],[115,72],[104,72]],"#15151c")+`<path d="M97,65 L103,65" stroke="#15151c" stroke-width="2.2"/><path d="M86,64 L90,64 M106,64 L110,64" stroke="#5b6b85" stroke-width="1.4"/>`;
+  if(a.includes("cap")) s+=T([[76,52],[100,27],[100,52]],"#2a2f3a")+T([[100,27],[124,52],[100,52]],"#1c2029")+T([[74,51],[126,51],[132,58]],"#151820")+T([[74,51],[132,58],[68,58]],"#232733");
+  if(a.includes("headset")) s+=`<path d="M73,66 C71,22 129,22 127,66" fill="none" stroke="#2b2b33" stroke-width="5"/><rect x="65" y="58" width="11" height="19" rx="3" fill="#2b2b33"/><rect x="124" y="58" width="11" height="19" rx="3" fill="#2b2b33"/><path d="M70,76 Q73,91 91,88" fill="none" stroke="#2b2b33" stroke-width="2.6"/><circle cx="92" cy="88" r="2.6" fill="#2b2b33"/>`;
+  if(a.includes("cig")) s+=`<path d="M106,84 L119,88" stroke="#f3f3f3" stroke-width="3"/><circle cx="119.5" cy="88" r="1.8" fill="#ff7043"/><path d="M121,84 q4,-6 0,-10 q-4,-5 1,-10" fill="none" stroke="#b9bec8" stroke-width="1.6" opacity=".8"/>`;
+  if(a.includes("fries")) s+=`<path d="M130,175 L132,162 M134,175 L135,159 M138,175 L139,161 M142,175 L143,164" stroke="#f2c14e" stroke-width="3.4" stroke-linecap="round"/>`+T([[127,175],[146,175],[143,197]],"#c9362d")+T([[127,175],[143,197],[130,197]],"#e04a3f");
+  if(a.includes("rose")) s+=`<path d="M134,190 L150,158" stroke="#2e7d32" stroke-width="3"/>`+T([[142,174],[150,170],[145,166]],"#43a047")+T([[144,150],[151,143],[159,149],[156,158],[147,159]],"#d81b60")+T([[151,143],[159,149],[151,151]],"#ad1457");
+  if(a.includes("phone")) s+=`<rect x="128" y="168" width="14" height="24" rx="2.5" fill="#1f2228"/><rect x="130" y="171" width="10" height="17" rx="1" fill="#7fd1ff"/>`;
+  if(a.includes("moneybag")) s+=T([[126,183],[146,183],[153,208]],"#8a6430")+T([[126,183],[153,208],[119,208]],"#a0783c")+T([[131,178],[141,178],[139,185],[133,185]],"#6d4c22")+`<text x="136" y="203" text-anchor="middle" font-size="13" font-weight="800" fill="#f5e3b3" font-family="system-ui,sans-serif">€</text>`;
+  if(a.includes("dumbbell")) s+=`<path d="M121,188 L151,188" stroke="#555b66" stroke-width="4"/><rect x="117" y="179" width="7" height="18" rx="1.5" fill="#2d3038"/><rect x="148" y="179" width="7" height="18" rx="1.5" fill="#2d3038"/>`;
+  if(a.includes("heart")) s+=heart(100,17,1,"#f25e62");
+  return s+"</svg>";
+}
+function monkey(){
+  const B="#8b4a2b",D="#6e3920",Lt="#a65a33",K="#e8c39e",Kd="#d4a57c",Lip="#8e3b2b";
+  let s=`<svg viewBox="0 0 200 260" aria-hidden="true"><ellipse cx="106" cy="245" rx="60" ry="8" fill="#000" opacity=".11"/>`;
+  s+=`<polyline points="80,198 54,204 38,192 34,170 40,152 52,142" fill="none" stroke="${D}" stroke-width="9" stroke-linejoin="bevel" stroke-linecap="round"/>`;
+  s+=Q([78,186],[98,184],[96,230],[80,230],D)+T([[76,230],[98,230],[100,240],[72,240]],Kd);
+  s+=Q([110,184],[128,188],[126,230],[110,230],B)+T([[108,230],[128,230],[132,240],[106,240]],K);
+  s+=T([[92,110],[128,112],[110,150]],Lt)+T([[92,110],[110,150],[72,142]],B)+T([[72,142],[110,150],[78,192]],D)+T([[110,150],[128,112],[132,160]],B)+T([[110,150],[132,160],[128,192]],D)+T([[110,150],[128,192],[78,192]],B);
+  s+=T([[100,142],[122,152],[110,182]],K)+T([[100,142],[110,182],[92,170]],Kd);
+  s+=Q([94,118],[108,124],[100,206],[88,204],D)+T([[86,204],[102,206],[101,217],[84,214]],K);
+  s+=Q([122,120],[136,126],[144,206],[131,208],B)+T([[129,206],[145,204],[148,216],[131,218]],K);
+  s+=T([[84,62],[62,66],[62,92]],B)+T([[84,62],[62,92],[82,92]],D)+T([[80,68],[68,71],[69,88],[80,87]],Kd);
+  s+=T([[136,62],[158,66],[158,92]],D)+T([[136,62],[158,92],[138,92]],B)+T([[140,68],[152,71],[151,88],[140,87]],Kd);
+  const c=[110,80],P=[[110,40],[136,48],[144,78],[134,106],[110,116],[86,106],[76,78],[84,48]],sh=[.1,0,-.1,-.15,-.1,0,.08,.12];
+  P.forEach((p,i)=>{ s+=T([c,p,P[(i+1)%8]],shade(B,sh[i])); });
+  const fc=[110,86],Fp=[[92,62],[128,62],[136,84],[126,108],[110,114],[94,108],[84,84]],fs=[.05,-.02,-.08,-.12,-.04,.06,.1];
+  Fp.forEach((p,i)=>{ s+=T([fc,p,Fp[(i+1)%7]],shade(K,fs[i])); });
+  s+=T([[90,64],[130,64],[127,73]],Kd)+T([[90,64],[127,73],[93,73]],shade(Kd,-.06));
+  s+=T([[94,75],[107,76],[106,80]],shade(Kd,-.04))+T([[113,76],[126,75],[114,80]],shade(Kd,-.1));
+  s+=`<path d="M95,79.5 L106,81" stroke="#3b2418" stroke-width="3" stroke-linecap="round"/><path d="M114,81 L125,79.5" stroke="#3b2418" stroke-width="3" stroke-linecap="round"/>`;
+  s+=T([[106,88],[114,88],[110,94]],"#5a3020");
+  s+=T([[97,105],[110,99],[123,105],[119,109],[110,106],[101,109]],Lip);
+  return s+"</svg>";
+}
+const FIG_CACHE={};
+function fig(code){ if(!FIG_CACHE[code]) FIG_CACHE[code]=TYPES[code].fig==="monkey"?monkey():figure(TYPES[code].fig); return FIG_CACHE[code]; }
+
+/* =====================================================================
+   ÉTAT
+   ===================================================================== */
+const KEY="seize_debilites_v1";
+const app=document.getElementById("app");
+let st=load()||fresh();
+let prevView=null;
+function fresh(){ return {answers:QS.map(()=>null),page:0,result:null}; }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); return s&&Array.isArray(s.answers)&&s.answers.length===QS.length?s:null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+
+function compute(){
+  const sum={},cnt={}; KEYS.forEach(k=>{sum[k]=0;cnt[k]=0;});
+  QS.forEach((q,i)=>{ const v=st.answers[i]; if(v===null) return; sum[q.ax]+=v*q.dir; cnt[q.ax]++; });
+  const pct={}; KEYS.forEach(k=>{ pct[k]=cnt[k]?Math.round(50+50*sum[k]/(3*cnt[k])):50; });
+  const key=(pct.L>=50?"C":"M")+(pct.Y>=50?"L":"T")+(pct.C>=50?"S":"G")+(pct.V>=50?"A":"E");
+  const code=pct.F>=FLOP_MIN?"FLCK":ORDER.find(c=>TYPES[c].key===key);
+  return {pct,code,suf:pct.I>=50?"A":"H"};
+}
+const fullCode=r=>r.code==="SINJ"?"SINJ":`${r.code}-${r.suf}`;
+const cleanTag=s=>s.replace(/^[«\s]+|[»\s]+$/g,"");
+let cur="test";
+
+/* =====================================================================
+   VUE : TEST
+   ===================================================================== */
+function renderTest(scrollToTest){
+  cur="test"; prevView=null;
+  const p=st.page, from=p*PER_PAGE, to=Math.min(QS.length,from+PER_PAGE);
+  const steps=[["#88619a","Réponds au test","Sois honnête, même quand la question te met mal à l'aise."],["#33a474","Découvre ton type","16 profils (et un 17e, secret), du Rizzler au Gros Fils De Pute."],["#e4ae3a","Assume","Ou supprime tes réponses et change de pays."]];
+  let h=`
+  <section class="hero">
+    <h1>Test de personnalité (pas du tout) scientifique</h1>
+    <p>C'est tellement incroyable d'être enfin compris. Même par un singe.</p>
+    <div class="hero-figs">${fig("PRDT")}${fig("PKIE")}${fig("SINJ")}${fig("FRRO")}${fig("GFDP")}</div>
+  </section>
+  <div class="steps">${steps.map((s,i)=>`<div class="step"><span class="n" style="background:${s[0]}">${i+1}</span><div><h3>${s[1]}</h3><p>${s[2]}</p></div></div>`).join("")}</div>
+  <p class="intro-line">Sois toi-même et réponds honnêtement pour découvrir ton type. Personne ne verra tes réponses (sauf si tu montres ton écran).</p>
+  <div class="progress-wrap" id="testTop"><div class="progress"><span>Page ${p+1} / ${PAGES}</span><span class="bar"><i id="pbar"></i></span><span id="ppct">0 %</span></div></div>
+  <section class="qs">`;
+  for(let i=from;i<to;i++){
+    const v=st.answers[i];
+    h+=`<div class="q${v!==null?" done":""}" id="q${i}"><p class="q-t">${QS[i].t}</p>
+      <div class="scale"><span class="lab yes">Oui</span><div class="dots">${[3,2,1,0,-1,-2,-3].map((val,j)=>`<button class="dot s${j}${v===val?" on":""}" data-i="${i}" data-v="${val}" aria-label="${["Oui, totalement","Oui","Plutôt oui","Neutre","Plutôt non","Non","Non, jamais"][j]}"></button>`).join("")}</div><span class="lab no">Non</span></div></div>`;
+  }
+  h+=`</section>
+  <div class="nav-btns">${p>0?`<button class="btn ghost" id="prev">Précédent</button>`:""}<button class="btn" id="next" disabled>${p===PAGES-1?"Voir mon résultat":"Suivant"}</button></div>
+  ${typesGrid()}`;
+  app.innerHTML=h;
+  updateProgress();
+  app.querySelectorAll(".dot").forEach(b=>b.onclick=()=>answer(+b.dataset.i,+b.dataset.v));
+  const pv=document.getElementById("prev"); if(pv) pv.onclick=()=>{ st.page--; save(); renderTest(true); };
+  document.getElementById("next").onclick=()=>{
+    if(st.page<PAGES-1){ st.page++; save(); renderTest(true); }
+    else { st.result=compute(); save(); renderResult(); window.scrollTo({top:0}); }
+  };
+  bindGrid();
+  if(scrollToTest) requestAnimationFrame(()=>{ const el=document.getElementById(`q${from}`); window.scrollTo({top:el.getBoundingClientRect().top+scrollY-150,behavior:"auto"}); });
+}
+function updateProgress(){
+  const done=st.answers.filter(v=>v!==null).length, pc=Math.round(done/QS.length*100);
+  const b=document.getElementById("pbar"); if(b) b.style.width=pc+"%";
+  const t=document.getElementById("ppct"); if(t) t.textContent=pc+" %";
+  const from=st.page*PER_PAGE, to=Math.min(QS.length,from+PER_PAGE);
+  const ok=st.answers.slice(from,to).every(v=>v!==null);
+  const n=document.getElementById("next"); if(n) n.disabled=!ok;
+}
+function answer(i,v){
+  st.answers[i]=v; save();
+  const blk=document.getElementById(`q${i}`);
+  blk.querySelectorAll(".dot").forEach(d=>d.classList.toggle("on",+d.dataset.v===v));
+  blk.classList.add("done");
+  updateProgress();
+  const from=st.page*PER_PAGE, to=Math.min(QS.length,from+PER_PAGE);
+  let nxt=-1; for(let k=i+1;k<to;k++) if(st.answers[k]===null){nxt=k;break;}
+  if(nxt<0) for(let k=from;k<to;k++) if(st.answers[k]===null){nxt=k;break;}
+  const target=nxt>=0?document.getElementById(`q${nxt}`):document.getElementById("next");
+  setTimeout(()=>{ const r=target.getBoundingClientRect(); window.scrollTo({top:r.top+scrollY-(innerHeight/2)+r.height/2,behavior:"smooth"}); },120);
+}
+
+/* =====================================================================
+   VUE : RÉSULTAT / FICHE D'UN TYPE
+   ===================================================================== */
+function typePage(code,res){
+  const t=TYPES[code], G=GROUPS[t.g], col=G.c;
+  let h="";
+  if(!res) h+=`<button class="back" id="back">← Retour</button>`;
+  h+=`<section class="res-head fade">
+    ${code==="FLCK"?`<p class="secret">${res?"Type secret débloqué":"Type secret"}</p>`:""}
+    <p class="th-pre">${res?"Ton type de personnalité est :":"Type de personnalité :"}</p>
+    <div class="th-code">${res?fullCode(res):code}</div>
+    <div class="th-name" style="color:${col}">${t.n}</div>
+    <div class="th-fig">${fig(code)}</div>
+    <p class="th-tag">« ${cleanTag(t.tag)} »</p>
+  </section>
+  <div class="tp">
+    <p class="lead">${t.d}</p>`;
+  if(res){
+    h+=`<section class="sec"><h2>Tes traits</h2><p class="sub">Ton profil sur les 5 axes du test. Oui, c'est très sérieux.</p>`;
+    AX.forEach(a=>{
+      const pa=res.pct[a.k], first=pa>=50, dom=first?pa:100-pa;
+      h+=`<div class="tr"><div class="tr-top"><span class="tr-name">${a.name}</span><span class="tr-val" style="color:${a.col}">${dom} % ${first?a.a:a.b}</span></div>
+        <div class="tr-bar"><span class="trk" style="background:${a.col}"></span><span class="pin" style="border-color:${a.col};left:50%" data-l="${100-pa}"></span></div>
+        <div class="tr-poles"><span>${a.a}</span><span>${a.b}</span></div><p class="tr-desc">${a.d}</p></div>`;
+    });
+    h+=`</section>`;
+  }
+  h+=`<section class="sec"><h2>Forces et faiblesses</h2><div class="two">
+      <div class="box"><h3 style="color:#33a474">Forces</h3><ul>${t.f.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+      <div class="box"><h3 style="color:#f25e62">Faiblesses</h3><ul>${t.w.map(x=>`<li>${x}</li>`).join("")}</ul></div></div></section>
+    <section class="sec"><h2>Dans la vraie vie</h2><div class="three">
+      <div class="box"><h3 style="color:${col}">En couple</h3><p>${t.couple}</p></div>
+      <div class="box"><h3 style="color:${col}">Avec les potes</h3><p>${t.potes}</p></div>
+      <div class="box"><h3 style="color:${col}">Métier idéal</h3><p>${t.job}</p></div></div></section>
+    <section class="sec"><h2>Ils partagent ${res?"ton":"ce"} type</h2><ul class="celebs">${t.celebs.map(x=>`<li style="border-color:${col}">${x}</li>`).join("")}</ul></section>
+    <section class="sec"><h2>Compatibilité</h2><div class="two">
+      ${miniCard(t.best,"Âme sœur")}${miniCard(t.worst,"À fuir absolument")}</div></section>`;
+  if(res) h+=`<div class="actions"><button class="btn" id="copy">Copier mon résultat</button><button class="btn ghost" id="retake">Refaire le test</button></div>`;
+  h+=`</div>${typesGrid(res?res.code:null)}`;
+  app.innerHTML=h;
+  if(res) requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    app.querySelectorAll(".pin").forEach(p=>p.style.left=p.dataset.l+"%");
+  }));
+  app.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>openType(b.dataset.type));
+  bindGrid();
+  const bk=document.getElementById("back"); if(bk) bk.onclick=goBack;
+  const cp=document.getElementById("copy"); if(cp) cp.onclick=()=>copy(summary(res));
+  const rt=document.getElementById("retake"); if(rt) rt.onclick=()=>{ st=fresh(); save(); renderTest(); window.scrollTo({top:0}); };
+}
+function miniCard(code,label){
+  const t=TYPES[code],col=GROUPS[t.g].c;
+  return `<div><div class="lbl">${label}</div><button class="mini" data-type="${code}" style="color:${col}">${fig(code)}<span><span class="k">${code}</span><br><span class="nm">${t.n}</span></span></button></div>`;
+}
+function renderResult(){ cur="result"; prevView=null; typePage(st.result.code,st.result); }
+function openType(code){
+  if(cur!=="type") prevView=cur;
+  cur="type"; typePage(code,null); window.scrollTo({top:0});
+}
+function goBack(){
+  const v=prevView||(st.result?"result":"test"); prevView=null;
+  if(v==="result"&&st.result){ renderResult(); window.scrollTo({top:0}); }
+  else renderTest(true);
+}
+
+/* =====================================================================
+   GRILLE DES 16 TYPES
+   ===================================================================== */
+function typesGrid(mine){
+  let h=`<section class="types" id="types"><h2>Les 16 personnalités</h2><p>Clique sur un type pour lire sa fiche complète.</p>`;
+  Object.entries(GROUPS).forEach(([gk,G])=>{
+    h+=`<div class="grp"><div class="grp-h" style="border-color:${G.c}"><h3 style="color:${G.c}">${G.n}</h3><span>${G.d}</span></div><div class="cards">`;
+    ORDER.filter(c=>TYPES[c].g===gk).forEach(c=>{
+      const t=TYPES[c], locked=c==="FLCK"&&mine!=="FLCK";
+      h+=locked
+        ?`<button class="tcard locked" data-card="${c}" style="color:${G.c}"><div class="fw" style="background:${tint(G.c,.13)}">${fig(c)}</div><div class="nm">Le 17e type</div><div class="cd">????</div><div class="tg">Clique si tu oses te spoiler.</div></button>`
+        :`<button class="tcard${c===mine?" me":""}" data-card="${c}" style="color:${G.c}"><div class="fw" style="background:${tint(G.c,.13)}">${fig(c)}</div><div class="nm">${t.n}</div><div class="cd">${c}</div><div class="tg">${c===mine?"C'est toi.":t.tag}</div></button>`;
+    });
+    h+=`</div></div>`;
+  });
+  return h+`</section>`;
+}
+function bindGrid(){ app.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>openType(b.dataset.card)); }
+
+/* =====================================================================
+   DIVERS
+   ===================================================================== */
+function summary(r){
+  const t=TYPES[r.code];
+  return `Mon type de personnalité : ${fullCode(r)}, ${t.n}.\n« ${cleanTag(t.tag)} »\n`+
+    AX.map(a=>{ const p=r.pct[a.k]; return `${a.name} : ${p>=50?p:100-p} % ${p>=50?a.a:a.b}`; }).join(" · ")+
+    `\n\nFais le test 16débilités et viens me dire ton type.`;
+}
+function copy(text){
+  const ok=()=>toast("Résultat copié. Balance-le dans le groupe.");
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(text).then(ok,fb); else fb();
+  function fb(){ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");ok();}catch(e){toast("Copie impossible");} ta.remove(); }
+}
+function toast(m){ const el=document.getElementById("toast"); el.textContent=m; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2000); }
+
+document.getElementById("logo").onclick=()=>{ prevView=null; if(st.result) renderResult(); else renderTest(); window.scrollTo({top:0}); };
+document.getElementById("navTest").onclick=()=>{ prevView=null; if(st.result) renderResult(); else renderTest(true); if(st.result) window.scrollTo({top:0}); };
+document.getElementById("navTypes").onclick=()=>{ const el=document.getElementById("types"); if(el) el.scrollIntoView({behavior:"smooth"}); };
+
+if(st.result) renderResult(); else renderTest(false);
+</script>
+<a href="../" class="back-home" style="position:fixed;left:12px;bottom:12px;z-index:9999;font:600 13px/1 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 13px;border-radius:999px;background:rgba(10,10,20,.72);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">&larr; Tous les tests</a>
+</body>
+</html>

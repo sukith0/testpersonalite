@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Grand Test de Personnalité</title>
+<style>
+:root{
+  --bg:#f4f3f0; --surface:#fcfcfb; --surface-2:#f0efec; --border:#dedcd6;
+  --text:#0b0b0b; --text-2:#52514e; --muted:#76756f;
+  --accent:#6250d6; --accent-soft:rgba(98,80,214,.12); --on-accent:#ffffff;
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111019; --surface:#1a1a22; --surface-2:#24232e; --border:#363441;
+    --text:#f0efec; --text-2:#c3c2b7; --muted:#8d8c86;
+    --accent:#9085e9; --accent-soft:rgba(144,133,233,.16); --on-accent:#13111c;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:780px;margin:0 auto;padding:28px 16px 64px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:var(--shadow);margin-bottom:16px}
+h1{font-size:clamp(30px,5.4vw,44px);line-height:1.08;margin:.25em 0 .4em;letter-spacing:-.025em}
+h2{font-size:20px;margin:0 0 14px;letter-spacing:-.01em}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.lead{color:var(--text-2);font-size:17px;margin:0}
+.field{display:block;margin:22px 0 0}
+.field>span{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
+input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{text-align:left;font:inherit;color:inherit;background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:14px;cursor:pointer}
+.mode:hover{border-color:var(--border)}
+.mode[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.mode small{display:block;color:var(--text-2);margin-top:4px;font-size:13.5px;line-height:1.4}
+.btn{font:inherit;font-weight:600;padding:12px 18px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;transition:filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.4;cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;padding:6px 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border)}
+.disclaimer{font-size:13px;color:var(--muted);text-align:center;margin:22px auto 0;max-width:620px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;color:var(--text-2);font-size:14px}
+.stats b{color:var(--text)}
+
+/* Quiz */
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--text-2);margin-bottom:10px;gap:10px}
+.progress{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-bottom:22px}
+.progress>i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.sec-tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 9px;border-radius:6px}
+.q-text{font-size:clamp(20px,3.4vw,25px);font-weight:650;line-height:1.3;margin:12px 0 20px;letter-spacing:-.01em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--accent)}
+.opt.selected,.tile.selected{border-color:var(--accent);background:var(--accent-soft)}
+kbd{font:600 12px/1 ui-monospace,Consolas,monospace;min-width:24px;height:24px;display:inline-grid;place-items:center;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--text-2);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:inherit;color:inherit;background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:16px 10px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.tile:hover{border-color:var(--accent)}
+.tile kbd{position:absolute;top:8px;left:8px}
+.tile-img{height:100px;display:grid;place-items:center;width:100%;color:var(--text)}
+.tile-img svg{height:100%;max-width:100%}
+.tile-img svg.wide{height:auto;width:100%;max-height:100px}
+.glyph{font-size:68px;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}
+.emo{font-size:58px;line-height:1}
+.tile-label{font-weight:650;line-height:1.25}
+.tile-sub{font-size:13px;color:var(--text-2);line-height:1.3}
+.hero-img{margin:0 auto 20px;max-width:300px;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.hero-img svg{display:block;width:100%;height:auto}
+.q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap}
+.hint{font-size:12.5px;color:var(--muted)}
+.mood-line{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.mood-mid{stroke:var(--border);stroke-width:1;stroke-dasharray:3 3}
+.fade-in{animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Analyse */
+.analyse{text-align:center;padding:40px 24px}
+.spinner{width:54px;height:54px;border-radius:50%;border:5px solid var(--surface-2);border-top-color:var(--accent);margin:0 auto 18px;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{list-style:none;padding:0;margin:18px auto 0;max-width:380px;text-align:left}
+.steps li{padding:6px 0 6px 28px;position:relative;color:var(--muted);transition:color .2s}
+.steps li::before{content:"";position:absolute;left:4px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--surface-2)}
+.steps li.on{color:var(--text)}
+.steps li.on::before{background:var(--accent)}
+.steps li.done::before{content:"✓";background:none;color:var(--good);top:5px;left:2px;width:auto;height:auto;font-weight:800}
+
+/* Résultats */
+.report-head{position:relative;padding-right:130px}
+.stamp{position:absolute;top:20px;right:20px;transform:rotate(7deg);border:2.5px solid var(--critical);color:var(--critical);font-weight:800;letter-spacing:.14em;padding:5px 10px;border-radius:6px;font-size:12px;opacity:.85}
+.meta{color:var(--text-2);font-size:14px;margin:0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.duo>.card{margin:0}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-2);margin:0 0 6px}
+.gauge{position:relative;max-width:260px;margin:6px auto 0}
+.gauge svg{display:block;width:100%;height:auto}
+.g-track{fill:none;stroke:var(--surface-2);stroke-width:16;stroke-linecap:round}
+.g-val{fill:none;stroke-width:16;stroke-linecap:round;transition:stroke-dasharray 1.5s cubic-bezier(.2,.8,.2,1)}
+.g-tick{stroke:var(--surface);stroke-width:2}
+.g-num{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:50px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.g-num small{font-size:24px;font-weight:700;margin-left:2px}
+.g-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);max-width:260px;margin:4px auto 0;padding:0 6px}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-top:14px}
+.status i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:13px;font-weight:900}
+.center{text-align:center}
+.verdict{color:var(--text-2);font-size:14.5px;margin:8px 0 0}
+.dom{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center}
+.dom-emoji{font-size:66px;line-height:1.1}
+.dom-name{font-size:25px;font-weight:780;letter-spacing:-.015em;margin-top:6px}
+.dom-tag{color:var(--text-2);font-size:14.5px}
+.dom-pct{font-size:15px;margin-top:10px}
+.dom-pct b{font-size:22px;font-variant-numeric:tabular-nums}
+.dom-sec{font-size:13.5px;color:var(--text-2);margin-top:10px}
+.detail h2{display:flex;align-items:center;gap:10px}
+.detail .tagline{color:var(--text-2);margin:-8px 0 12px;font-size:14.5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.cols h3{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-2);margin:0 0 6px}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin-bottom:4px}
+.note{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:13.5px;color:var(--text-2)}
+.bars{display:grid;gap:2px}
+.bar-row{display:grid;grid-template-columns:minmax(170px,230px) 1fr 48px;align-items:center;gap:12px;font:inherit;color:inherit;background:none;border:0;padding:7px 8px;border-radius:8px;cursor:pointer;text-align:left}
+.bar-row:hover,.bar-row.active{background:var(--surface-2)}
+.bar-label{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row.dom .bar-label{font-weight:700}
+.bar-track{height:12px;border-left:1.5px solid var(--border);display:block}
+.bar-fill{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--accent);opacity:.5;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.bar-row.dom .bar-fill{opacity:1}
+.bar-val{font-variant-numeric:tabular-nums;text-align:right;font-weight:600;font-size:14.5px;color:var(--text-2)}
+.bar-row.dom .bar-val{color:var(--text)}
+.bars-hint{font-size:13px;color:var(--muted);margin:-6px 0 12px}
+.reveal{list-style:none;margin:0;padding:0}
+.reveal li{padding:10px 0;border-top:1px solid var(--border)}
+.reveal li:first-child{border-top:0;padding-top:0}
+.reveal small{display:block;color:var(--text-2);font-size:13px}
+.tip{position:fixed;pointer-events:none;background:var(--text);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;max-width:260px;opacity:0;transition:opacity .12s;z-index:10}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media (max-width:640px){
+  .modes,.duo,.cols{grid-template-columns:1fr}
+  .report-head{padding-right:24px}
+  .stamp{position:static;display:inline-block;margin-bottom:10px}
+  .bar-row{grid-template-columns:1fr 44px;row-gap:4px}
+  .bar-label{grid-column:1/-1}
+  .card{padding:18px}
+}
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   PROFILS (15 résultats possibles)
+   ============================================================ */
+const P = {
+  manip:{n:"Le Manipulateur",e:"🎭",tag:"Machiavélique",
+    d:"{N} sait exactement sur quels boutons appuyer. Flatterie intéressée, culpabilisation, demi-vérités, retournements de situation : tout est bon pour obtenir ce qui est voulu, souvent sans que les autres s'en rendent compte.",
+    s:["Culpabilise les autres pour obtenir quelque chose","Flatte uniquement quand il y a un intérêt","Retourne les disputes à son avantage","Change de visage selon la personne en face"],
+    a:"Pose des limites claires, ne te justifie pas trop et juge sur les actes plutôt que sur les paroles. Un « non » n'a pas besoin d'explication."},
+  pn:{n:"Le Pervers Narcissique",e:"🐍",tag:"Souffle le chaud et le froid",
+    d:"Charme intense au début, puis piques, dénigrement et silences punitifs. {N} alterne idéalisation et dévalorisation, se pose en victime et peut éloigner les gens de leur entourage.",
+    s:["Alterne compliments et humiliations","Fait douter les autres de leur propre mémoire","Inverse les rôles : fautif qui se dit victime","Crée des tensions entre les gens"],
+    a:"Garde des traces écrites, parle à des proches de confiance et n'hésite pas à prendre de la distance. Ce n'est pas à toi de « réparer » cette personne.",
+    note:"« Pervers narcissique » est une expression populaire en France, ce n'est pas un diagnostic médical officiel."},
+  narc:{n:"Le Narcissique",e:"👑",tag:"Le centre du monde",
+    d:"{N} a besoin d'admiration, supporte mal la critique et aime se sentir supérieur. Les réussites des autres ? Pas très intéressantes… sauf si ça ramène la conversation à soi.",
+    s:["Ramène tout à soi","Vexation énorme à la moindre critique","Impression d'être au-dessus des règles","Minimise les réussites des autres"],
+    a:"Évite les guerres d'ego, ne cherche pas à « gagner » chaque échange et valorise ce qui est sincère, pas ce qui brille."},
+  socio:{n:"Le Sociopathe",e:"🔥",tag:"Traits antisociaux",
+    d:"Impulsivité, mépris des règles, colère facile et peu de remords. {N} agit d'abord et réfléchit (peut-être) après, quitte à blesser ou à se mettre en danger.",
+    s:["Colère explosive et impulsive","Peu de culpabilité après avoir blessé","Problèmes avec les règles ou l'autorité","Recherche de sensations et de risques"],
+    a:"Ne te mets jamais en danger pour suivre. Si la violence entre en jeu, ta sécurité passe avant l'amitié.",
+    note:"Le vrai trouble (personnalité antisociale) ne peut être diagnostiqué que par un psychiatre."},
+  psycho:{n:"Le Psychopathe",e:"🧊",tag:"Froid et calculateur",
+    d:"Charme de surface, calme olympien, empathie aux abonnés absents. {N} peut imiter les émotions attendues sans vraiment les ressentir et garde toujours un coup d'avance.",
+    s:["Calme anormal face au stress ou au danger","Empathie qui semble « jouée »","Aucune gêne quand un mensonge est découvert","Indifférence envers ceux qui ne servent à rien"],
+    a:"Juge sur les comportements répétés, pas sur le charme. Garde tes informations sensibles pour toi.",
+    note:"La psychopathie est un concept clinique qui ne se mesure qu'avec des outils professionnels (ex. PCL-R)."},
+  bipo:{n:"Le Bipolaire",e:"🎢",tag:"Montagnes russes",
+    d:"Des phases « à fond » (énergie débordante, peu de sommeil, projets démesurés, dépenses) suivies de phases de déprime profonde. Ce n'est pas un défaut de caractère : c'est une vraie maladie, qui se soigne très bien.",
+    s:["Phases d'euphorie puis de déprime (jours ou semaines)","Très peu de sommeil sans fatigue par moments","Promesses et projets démesurés","Image de soi qui passe de génie à « bon à rien »"],
+    a:"Si ces signes sont réels et marqués, encourage avec bienveillance à consulter un médecin. Pas de moqueries : c'est une maladie, pas une insulte.",
+    note:"Seul un médecin ou un psychiatre peut diagnostiquer un trouble bipolaire."},
+  border:{n:"Le Borderline",e:"🌪️",tag:"Émotions XXL",
+    d:"Des émotions très intenses et changeantes, une forte peur d'être abandonné et des relations qui passent vite de l'idéalisation au rejet. Avec {N}, tout est vécu puissance 10.",
+    s:["Passe de l'amour à la haine très vite","Panique quand on ne répond pas","Crises disproportionnées","Relations intenses mais instables"],
+    a:"Reste stable et rassurant sans tout accepter : des limites claires aident beaucoup. Une thérapie peut vraiment changer les choses.",
+    note:"Le trouble de la personnalité borderline se diagnostique uniquement par un professionnel."},
+  mytho:{n:"Le Mythomane",e:"🤥",tag:"Menteur compulsif",
+    d:"Histoires incroyables, versions qui changent, mensonges même quand ça ne sert à rien… Chez {N}, la vérité semble être une option.",
+    s:["Histoires improbables ou invérifiables","Versions différentes selon l'auditoire","Un nouveau mensonge pour couvrir l'ancien","Ment même sur des détails sans importance"],
+    a:"Vérifie avant de croire et ne prends pas de décision importante sur sa seule parole."},
+  parano:{n:"Le Paranoïaque",e:"👁️",tag:"Méfiance maximale",
+    d:"{N} voit des complots un peu partout, soupçonne des intentions cachées et a beaucoup de mal à faire confiance. Les rancunes durent longtemps.",
+    s:["Pense qu'on parle dans son dos","Interprète des choses neutres comme des attaques","Surveille, vérifie, soupçonne","Rancunes tenaces"],
+    a:"Sois transparent et constant, évite les blagues ambiguës et les cachotteries inutiles."},
+  histrio:{n:"La Drama Queen",e:"🎬",tag:"Histrionique",
+    d:"Besoin d'être au centre de l'attention, émotions théâtrales, exagérations : avec {N}, chaque journée ressemble à un épisode de série.",
+    s:["Dramatise en public","Exagère toutes les histoires","Mal à l'aise quand l'attention est ailleurs","Émotions intenses mais qui changent vite"],
+    a:"Donne de l'attention pendant les moments calmes plutôt que pendant les crises : ça casse le cercle."},
+  passag:{n:"Le Passif-Agressif",e:"😒",tag:"L'art du sous-entendu",
+    d:"Plutôt que de dire les choses, {N} boude, lance des piques déguisées en blagues ou « oublie » comme par hasard ce qui était prévu.",
+    s:["Silences punitifs","Piques et sous-entendus","Engagements annulés au dernier moment","« Non non, tout va bien » (alors que non)"],
+    a:"Pose la question directement et calmement : « Est-ce que quelque chose te dérange ? Dis-le-moi clairement. »"},
+  profit:{n:"Le Profiteur",e:"🧛",tag:"Relation à sens unique",
+    d:"Toujours présent quand il y a quelque chose à gagner, introuvable quand c'est à {N} de donner. L'amitié fonctionne surtout dans un sens.",
+    s:["Contacte surtout en cas de besoin","« Oublie » de rembourser","Disparaît au moment de payer","Se rapproche des gens utiles"],
+    a:"Arrête de dépanner sans retour et observe qui reste quand tu n'as rien à offrir."},
+  depend:{n:"Le Dépendant Affectif",e:"🥺",tag:"Peur de déplaire",
+    d:"{N} a énormément besoin d'approbation, s'efface pour faire plaisir et vit très mal la distance ou le silence.",
+    s:["Dit oui à tout","Messages en rafale","Faible estime de soi","Panique à l'idée d'être rejeté"],
+    a:"Rassure sans tout porter sur tes épaules, et encourage son autonomie et ses propres projets."},
+  anx:{n:"L'Anxieux",e:"😰",tag:"Cerveau en surchauffe",
+    d:"Inquiétudes permanentes, scénarios catastrophes, culpabilité facile : {N} réfléchit beaucoup… parfois beaucoup trop.",
+    s:["Rumine longtemps","Panique sous le stress","Peur d'avoir mal fait ou mal dit","Imagine le pire"],
+    a:"Sois patient, rassure avec du concret. Si l'anxiété gâche la vie au quotidien, un psy peut énormément aider."},
+  sain:{n:"L'Ami en Or",e:"💛",tag:"Sain, honnête et fiable",
+    d:"Honnête, empathique, capable de s'excuser et de respecter les limites des autres : {N} a tout d'une personne équilibrée et de confiance. Une amitié à garder précieusement.",
+    s:["S'excuse quand il y a une erreur","Respecte les « non »","Content pour les autres","Même personne avec tout le monde"],
+    a:"Rien à surveiller ici, à part lui rendre la pareille."}
+};
+const ORDER = ["manip","pn","narc","socio","psycho","bipo","border","mytho","parano","histrio","passag","profit","depend","anx","sain"];
+
+const SEC = {conf:"Conflits & disputes",rel:"Relations & amitié",hum:"Humeur & émotions",ver:"Vérité & mensonges",arg:"Argent & services",mor:"Règles, morale & ego",vis:"Test visuel"};
+
+/* ============================================================
+   QUESTIONS — o : version « je réponds à sa place »
+                s : version « la personne répond elle-même »
+   Option : [texte | {o,s}, poids, image?, sous-titre?]
+   ============================================================ */
+const QS = [
+  /* ---------- Conflits ---------- */
+  {sec:"conf",o:"Quand {N} a clairement tort dans une dispute, sa réaction typique :",s:"Quand tu as clairement tort dans une dispute, ta réaction typique :",opts:[
+    ["Reconnaître son erreur et s'excuser sincèrement",{sain:3}],
+    ["Retourner la situation pour que ce soit l'autre qui finisse par s'excuser",{manip:3,pn:2}],
+    ["Nier en bloc, même face aux preuves",{mytho:2,narc:2}],
+    ["Bouder et lancer des piques pendant des jours",{passag:3}],
+    ["Exploser de colère, voire casser quelque chose",{socio:2,border:2}]]},
+  {sec:"conf",o:"Si quelqu'un critique {N} devant d'autres personnes :",s:"Si quelqu'un te critique devant d'autres personnes :",opts:[
+    ["Écouter, et répondre calmement si c'est justifié",{sain:3}],
+    ["Le vivre comme une humiliation et contre-attaquer violemment",{narc:3,pn:1}],
+    ["Sourire, ne rien dire… et se venger plus tard",{psycho:2,passag:2,manip:1}],
+    ["Se sentir détruit et ruminer pendant des jours",{anx:2,depend:2,border:1}],
+    ["Penser que c'est un coup monté, que les autres se sont ligués",{parano:3}]]},
+  {sec:"conf",o:"Après une dispute, qui fait le premier pas ?",s:"Après une dispute, qui fait le premier pas ?",opts:[
+    [{o:"{N}, sans problème",s:"Moi, sans problème"},{sain:2,depend:1}],
+    [{o:"Jamais {N} : c'est toujours aux autres de revenir",s:"Jamais moi : c'est aux autres de revenir"},{narc:3,pn:1}],
+    ["Personne : on fait comme si rien ne s'était passé",{passag:2}],
+    ["Un retour tout gentil… mais seulement quand il y a besoin d'un service",{profit:3,manip:2}],
+    ["Des messages en boucle jusqu'à la réconciliation, par peur de perdre l'autre",{depend:3,border:2}]]},
+  {sec:"conf",fixed:true,o:"Pendant un conflit, {N} sort des phrases comme « Tu es trop sensible », « Tu inventes », « Ça ne s'est jamais passé comme ça » :",s:"Pendant un conflit, il t'arrive de dire « Tu es trop sensible », « Tu inventes », « Ça ne s'est jamais passé comme ça » :",opts:[
+    ["Jamais",{sain:2}],
+    ["Rarement",{manip:1}],
+    ["Souvent",{manip:3,pn:2}],
+    ["Tout le temps, au point que l'autre doute de sa propre mémoire",{manip:3,pn:3,psycho:1}]]},
+  {sec:"conf",o:"Quand {N} est en colère :",s:"Quand tu es en colère :",opts:[
+    ["Le dire calmement, avec des mots",{sain:3}],
+    ["Devenir impulsif : insultes, coups dans le mur, menaces",{socio:3}],
+    ["Rester glacial, aucune émotion visible, mais calculer sa réponse",{psycho:3}],
+    ["Ne rien dire mais tout faire pour que ça se sente (silence, portes qui claquent)",{passag:3}],
+    ["Passer de la rage aux larmes en quelques minutes",{border:3,histrio:1}]]},
+  {sec:"vis",kind:"hero",img:"rubin",o:"Montre cette image à {N} sans rien dire (ou devine) : qu'est-ce qui est vu en premier ?",s:"Regarde cette image sans réfléchir : que vois-tu en premier ?",opts:[
+    ["Un vase (ou une coupe)",{sain:1,psycho:1}],
+    ["Deux visages face à face",{sain:1,depend:1}],
+    ["Deux visages qui se disputent",{parano:1,border:1,socio:1}],
+    ["Deux visages sur le point de s'embrasser",{depend:1,histrio:1}],
+    ["Les deux immédiatement",{manip:2,psycho:1}]]},
+
+  /* ---------- Relations ---------- */
+  {sec:"rel",o:"Comment {N} parle de ses ex ou de ses anciens amis ?",s:"Comment parles-tu de tes ex ou de tes anciens amis ?",opts:[
+    ["Avec respect, ou pas du tout",{sain:3}],
+    ["Ce sont tous des « fous », des « toxiques », des « jaloux »",{pn:3,narc:1}],
+    ["Avec plein de détails dramatiques, comme une série Netflix",{histrio:3,mytho:1}],
+    ["Avec la conviction qu'ils complotaient en secret",{parano:3}],
+    ["En les adorant un jour et en les détestant le lendemain",{border:3,bipo:1}]]},
+  {sec:"rel",o:"Au début d'une relation (amitié ou couple), {N} est plutôt :",s:"Au début d'une relation (amitié ou couple), tu es plutôt :",opts:[
+    ["Normal : on apprend à se connaître tranquillement",{sain:3}],
+    ["Ultra charmeur, compliments à gogo, « âme sœur » en 2 semaines… puis froid",{pn:3,manip:2,psycho:1}],
+    ["Collant : besoin de nouvelles toutes les heures",{depend:3,border:1}],
+    ["Méfiant : il faut des mois pour gagner sa confiance",{parano:2,anx:1}],
+    ["Fasciné au début, puis totalement déçu",{border:2,narc:1}]]},
+  {sec:"rel",o:"Quand un ami de {N} réussit quelque chose (promotion, couple, diplôme) :",s:"Quand un ami réussit quelque chose (promotion, couple, diplôme) :",opts:[
+    ["Être sincèrement content pour lui",{sain:3}],
+    ["Minimiser : « Bof, c'est de la chance »",{narc:2,passag:2}],
+    ["Ramener aussitôt la conversation sur ses propres exploits",{narc:3,histrio:1}],
+    ["Se rapprocher de lui pour profiter de la situation",{profit:3,manip:1}],
+    ["Se demander s'il a triché ou écrasé quelqu'un",{parano:2}]]},
+  {sec:"rel",fixed:true,o:"Est-ce que {N} fait circuler des infos entre les gens (« Tu sais ce que X a dit sur toi ? ») ?",s:"Est-ce que tu fais circuler des infos entre les gens (« Tu sais ce que X a dit sur toi ? ») ?",opts:[
+    ["Jamais",{sain:2}],
+    ["Parfois, sans mauvaise intention",{histrio:1}],
+    ["Souvent, et les embrouilles qui suivent finissent toujours par l'arranger",{manip:3,pn:2}],
+    ["Oui, et en inventant une partie des propos",{mytho:3,manip:2}]]},
+  {sec:"rel",o:"Quand on dit « non » à {N} :",s:"Quand quelqu'un te dit « non » :",opts:[
+    ["L'accepter sans problème",{sain:3}],
+    ["Insister encore et encore jusqu'à obtenir un oui",{manip:2,profit:2}],
+    ["Culpabiliser l'autre : « Après tout ce que j'ai fait pour toi… »",{manip:3,pn:2}],
+    ["Le vivre comme un rejet total, avec une grosse crise",{border:3,depend:1}],
+    ["Faire la tête et le faire payer plus tard",{passag:3}]]},
+  {sec:"rel",o:"Est-ce que {N} change de personnalité selon la personne en face ?",s:"Est-ce que tu changes de personnalité selon la personne en face ?",opts:[
+    ["Non, toujours la même personne",{sain:3}],
+    ["Un peu, comme tout le monde",{sain:1}],
+    ["Beaucoup : un vrai caméléon qui dit à chacun ce qu'il veut entendre",{manip:3,psycho:2}],
+    ["Oui, surtout selon qui peut être utile",{profit:3,manip:2}]]},
+  {sec:"rel",o:"Les amis de {N} finissent souvent par :",s:"Tes amis finissent souvent par :",opts:[
+    ["Rester sur le long terme",{sain:3}],
+    ["S'éloigner les uns des autres (isolés, brouillés entre eux)",{pn:3,manip:2}],
+    ["Ne plus croire à ses histoires",{mytho:3}],
+    ["Être épuisés par les montagnes russes émotionnelles",{border:2,bipo:2}],
+    ["Couper les ponts parce qu'ils donnent sans jamais recevoir",{profit:3}]]},
+  {sec:"vis",kind:"grid",o:"Si {N} devait ouvrir une seule de ces portes, laquelle ?",s:"Tu dois ouvrir une seule de ces portes. Laquelle ?",opts:[
+    ["La porte dorée",{narc:2,histrio:1},"svg:doorGold"],
+    ["La porte entrouverte",{sain:2},"svg:doorAjar"],
+    ["La porte aux cadenas",{parano:2,anx:1},"svg:doorLocks"],
+    ["La porte cachée dans le mur",{manip:2,psycho:1},"svg:doorSecret"],
+    ["La porte défoncée",{socio:2,border:1},"svg:doorBroken"]]},
+
+  /* ---------- Humeur ---------- */
+  {sec:"hum",kind:"grid",o:"L'humeur de {N} sur un mois, ça ressemble plutôt à :",s:"Ton humeur sur un mois, ça ressemble plutôt à :",opts:[
+    ["Plutôt stable",{sain:3},"svg:moodStable","Des hauts et des bas normaux"],
+    ["Des semaines au top, puis des semaines au fond",{bipo:3},"svg:moodBipo","Grandes phases"],
+    ["Ça change plusieurs fois par jour",{border:3,histrio:1},"svg:moodRapid","Instable en permanence"],
+    ["Souvent bas, inquiet",{anx:3,depend:1},"svg:moodLow","Rarement au top"]]},
+  {sec:"hum",fixed:true,o:"Est-ce que {N} traverse des périodes où 3-4 h de sommeil suffisent, avec une parole très rapide et 10 projets lancés en même temps ?",s:"Est-ce que tu traverses des périodes où 3-4 h de sommeil te suffisent, où tu parles très vite et lances 10 projets en même temps ?",opts:[
+    ["Jamais",{sain:2}],
+    ["Rarement, juste quand il y a un truc excitant",{sain:1}],
+    ["Oui, plusieurs fois par an",{bipo:3}],
+    ["Oui, et ensuite viennent des périodes où sortir du lit devient impossible",{bipo:3,border:1}]]},
+  {sec:"hum",o:"Quand quelque chose de triste arrive à quelqu'un d'autre, {N} a tendance à :",s:"Quand quelque chose de triste arrive à quelqu'un d'autre, tu as tendance à :",opts:[
+    ["Être vraiment touché et proposer son aide",{sain:3}],
+    ["Faire semblant d'être touché parce que c'est ce qu'on attend",{psycho:3,manip:1}],
+    ["S'en moquer complètement, et le montrer",{socio:3}],
+    ["Ramener la situation à sa propre souffrance",{narc:2,histrio:2}],
+    ["Angoisser à l'idée que ça arrive aussi",{anx:3}]]},
+  {sec:"hum",o:"Face à une situation dangereuse ou très stressante, {N} :",s:"Face à une situation dangereuse ou très stressante, tu :",opts:[
+    [{o:"Stresse normalement mais gère",s:"Stresses normalement mais gères"},{sain:2}],
+    [{o:"Reste d'un calme anormal, presque glaçant",s:"Restes d'un calme anormal, presque glaçant"},{psycho:3}],
+    [{o:"Panique complètement",s:"Paniques complètement"},{anx:3}],
+    [{o:"Adore ça : l'adrénaline, toujours plus de risques",s:"Adores ça : l'adrénaline, toujours plus de risques"},{socio:2,bipo:1}],
+    [{o:"Fait tout un spectacle pour que tout le monde le remarque",s:"Fais tout un spectacle pour que tout le monde le remarque"},{histrio:3}]]},
+  {sec:"hum",o:"Quand {N} reste sans réponse à un message pendant quelques heures :",s:"Quand tu restes sans réponse à un message pendant quelques heures :",opts:[
+    ["Aucun souci",{sain:3}],
+    ["Spammer de messages et d'appels",{depend:2,border:2}],
+    ["Penser qu'il y a un truc louche derrière",{parano:3}],
+    ["Faire le mort à son tour pendant des jours pour « punir »",{pn:2,passag:2,manip:1}],
+    ["Angoisser : « J'ai dit un truc de travers ? »",{anx:3,depend:1}]]},
+  {sec:"hum",fixed:true,o:"Est-ce que {N} pleure, crie ou dramatise en public pour obtenir de l'attention ?",s:"Est-ce que tu pleures, cries ou dramatises en public pour obtenir de l'attention ?",opts:[
+    ["Jamais",{sain:2}],
+    ["Rarement",{histrio:1}],
+    ["Souvent",{histrio:3,border:1}],
+    ["Oui, et c'est une technique qui marche à tous les coups",{histrio:2,manip:3}]]},
+  {sec:"vis",kind:"grid",o:"Quel visage représente le mieux {N} au quotidien ?",s:"Quel visage te représente le mieux au quotidien ?",opts:[
+    ["Serein",{sain:2},"🙂"],
+    ["Malin",{manip:2,narc:1},"😏"],
+    ["Diabolique",{socio:1,pn:1,psycho:1},"😈"],
+    ["Change tout le temps",{bipo:2,border:1},"🎭"],
+    ["Stressé",{anx:2,depend:1},"😰"],
+    ["Toujours dans l'excès",{histrio:2,bipo:1},"🤩"],
+    ["Impassible",{psycho:2},"😐"]]},
+
+  /* ---------- Vérité ---------- */
+  {sec:"ver",fixed:true,o:"À quelle fréquence {N} ment ?",s:"À quelle fréquence mens-tu ?",opts:[
+    ["Presque jamais",{sain:3}],
+    ["Petits mensonges de politesse, comme tout le monde",{sain:1}],
+    ["Souvent, quand ça arrange",{manip:3}],
+    ["Tout le temps, même pour des détails sans importance",{mytho:3}]]},
+  {sec:"ver",o:"Les histoires que raconte {N} :",s:"Les histoires que tu racontes :",opts:[
+    ["Sont vraies et vérifiables",{sain:3}],
+    ["Sont un peu embellies pour faire rire",{histrio:1}],
+    ["Changent de version selon à qui elles sont racontées",{mytho:2,manip:2}],
+    ["Sont incroyables : connaissances célèbres, exploits, drames improbables",{mytho:3,narc:1}]]},
+  {sec:"ver",o:"Quand {N} est pris en flagrant délit de mensonge :",s:"Quand tu es pris en flagrant délit de mensonge :",opts:[
+    ["Avouer et s'excuser",{sain:3}],
+    ["Inventer un nouveau mensonge pour couvrir le premier",{mytho:3}],
+    ["Accuser l'autre d'avoir mal compris ou de « faire une fixette »",{manip:3,pn:2}],
+    ["Ne montrer aucune gêne, comme si de rien n'était",{psycho:3,socio:1}],
+    ["Se victimiser : « Personne ne me fait confiance… »",{histrio:2,border:1,manip:1}]]},
+  {sec:"ver",o:"Les secrets confiés à {N} :",s:"Les secrets qu'on te confie :",opts:[
+    ["Sont gardés jusqu'à la tombe",{sain:3}],
+    ["Finissent par fuiter, par maladresse",{histrio:1}],
+    ["Ressortent pendant les disputes, comme une arme",{pn:3,manip:2}],
+    ["Servent à obtenir quelque chose",{manip:3,profit:1}]]},
+  {sec:"vis",kind:"hero",img:"inkblot",o:"Montre cette tache d'encre à {N} (ou devine) : qu'est-ce qui est vu en premier ?",s:"Regarde cette tache d'encre : que vois-tu en premier ?",opts:[
+    ["Un papillon",{sain:2}],
+    ["Un masque",{manip:2,psycho:1}],
+    ["Un monstre, une créature menaçante",{parano:2,socio:1}],
+    ["Deux personnes qui se battent",{socio:1,border:1}],
+    ["Une chauve-souris qui fonce droit sur moi",{anx:2}],
+    ["Rien du tout, c'est juste une tache",{psycho:2}]]},
+
+  /* ---------- Argent ---------- */
+  {sec:"arg",o:"Quand {N} emprunte de l'argent :",s:"Quand tu empruntes de l'argent :",opts:[
+    ["Rembourser rapidement, sans qu'on ait à demander",{sain:3}],
+    ["« Oublier » de rembourser jusqu'à ce qu'on relance 10 fois",{profit:3}],
+    ["Raconter une histoire triste pour ne jamais avoir à rembourser",{manip:3,mytho:2}],
+    ["S'énerver si on ose réclamer",{narc:2,socio:2}],
+    ["Ne jamais emprunter, par peur de devoir quelque chose",{anx:1,parano:1}]]},
+  {sec:"arg",o:"{N} prend contact surtout :",s:"Tu contactes tes amis surtout :",opts:[
+    ["Pour prendre des nouvelles, sans raison particulière",{sain:3}],
+    ["Quand il y a besoin d'un service",{profit:3}],
+    ["Pour raconter ses problèmes et ses drames",{histrio:2,border:1}],
+    ["Tout le temps, plusieurs fois par jour",{depend:3}]]},
+  {sec:"arg",o:"Quand {N} rend un service, ensuite :",s:"Quand tu rends un service, ensuite :",opts:[
+    ["N'y plus penser",{sain:3}],
+    ["Le rappeler régulièrement : « Tu me dois bien ça »",{manip:3,pn:1}],
+    ["Attendre en silence qu'on le remarque, et être vexé sinon",{passag:2,depend:1}],
+    ["Il y a toujours un calcul derrière",{profit:2,psycho:1,manip:1}]]},
+  {sec:"arg",o:"Au resto entre amis, au moment de l'addition, {N} a tendance à :",s:"Au resto entre amis, au moment de l'addition, tu as tendance à :",opts:[
+    ["Payer sa part normalement",{sain:3}],
+    ["Aller aux toilettes pile à ce moment-là",{profit:3}],
+    ["Insister pour tout payer… et le rappeler pendant des mois",{narc:2,manip:2}],
+    ["Avoir commandé le plus cher puis proposer de « partager équitablement »",{profit:2,manip:2}],
+    ["Payer pour tout le monde sans en avoir les moyens, pour être aimé",{depend:3,bipo:1}]]},
+
+  /* ---------- Morale ---------- */
+  {sec:"mor",o:"Le rapport de {N} aux règles et à la loi :",s:"Ton rapport aux règles et à la loi :",opts:[
+    ["Les respecter, globalement",{sain:3}],
+    ["Les contourner discrètement quand ça arrange",{manip:2,psycho:1}],
+    ["S'en moquer complètement : vols, bagarres, embrouilles avec la police",{socio:3}],
+    ["Penser que les règles sont pour les autres, pas pour soi",{narc:3,psycho:1}],
+    ["Penser que les règles sont faites pour piéger les gens comme soi",{parano:2}]]},
+  {sec:"mor",o:"Après avoir blessé quelqu'un, {N} ressent plutôt :",s:"Après avoir blessé quelqu'un, tu ressens plutôt :",opts:[
+    ["De la culpabilité et l'envie de réparer",{sain:3}],
+    ["Rien du tout",{psycho:3,socio:2}],
+    ["Que l'autre l'a bien cherché",{pn:3,narc:1,socio:1}],
+    ["Une culpabilité énorme, disproportionnée",{anx:2,depend:2}]]},
+  {sec:"mor",o:"Comment {N} se voit par rapport aux autres ?",s:"Comment te vois-tu par rapport aux autres ?",opts:[
+    ["Comme quelqu'un de normal, avec qualités et défauts",{sain:3}],
+    ["Comme quelqu'un de clairement supérieur, incompris par les médiocres",{narc:3}],
+    ["Comme une victime permanente de la vie et des gens",{pn:2,parano:1,histrio:1}],
+    ["Comme quelqu'un de nul, qui ne mérite pas qu'on l'aime",{depend:3,anx:1}],
+    ["Ça dépend des jours : génie absolu ou bon à rien",{bipo:3,border:1}]]},
+  {sec:"mor",o:"Quand {N} veut convaincre quelqu'un, la technique préférée :",s:"Quand tu veux convaincre quelqu'un, ta technique préférée :",opts:[
+    ["Des arguments honnêtes",{sain:3}],
+    ["La flatterie : « Toi qui es si intelligent… »",{manip:3}],
+    ["La culpabilité ou la pitié",{manip:2,histrio:1,pn:1}],
+    ["La pression, l'intimidation",{socio:2,narc:1,pn:1}],
+    ["Quelques mensonges bien placés",{mytho:2,manip:2}]]},
+  {sec:"mor",o:"Comment {N} traite les personnes « qui ne servent à rien » (serveurs, inconnus, personnes âgées) ?",s:"Comment traites-tu les personnes « qui ne servent à rien » (serveurs, inconnus, personnes âgées) ?",opts:[
+    ["Avec gentillesse, comme tout le monde",{sain:3}],
+    ["Avec une indifférence totale",{psycho:2,profit:1}],
+    ["Avec mépris ou méchanceté",{socio:2,narc:2}],
+    ["Super gentiment… seulement quand il y a du monde pour regarder",{manip:2,histrio:1,narc:1}]]},
+  {sec:"mor",fixed:true,o:"Est-ce que {N} pense qu'on parle dans son dos ou qu'on lui veut du mal ?",s:"Est-ce que tu penses qu'on parle dans ton dos ou qu'on te veut du mal ?",opts:[
+    ["Non, pas particulièrement",{sain:2}],
+    ["Parfois, comme tout le monde",{anx:1}],
+    ["Souvent, au point de fouiller les téléphones ou les messages des autres",{parano:3,border:1}],
+    ["Tout le temps : la confiance n'existe pas",{parano:3}]]},
+  {sec:"mor",o:"Les promesses de {N} :",s:"Tes promesses :",opts:[
+    ["Sont tenues",{sain:3}],
+    ["Pleuvent pour obtenir quelque chose, puis sont oubliées",{manip:3,profit:1}],
+    ["Sont énormes, faites dans un élan d'euphorie, impossibles à tenir ensuite",{bipo:3}],
+    ["Sont souvent annulées au dernier moment",{passag:2,anx:1}]]},
+  {sec:"mor",o:"Dans un groupe, {N} est plutôt :",s:"Dans un groupe, tu es plutôt :",opts:[
+    ["Agréable et fiable",{sain:3}],
+    ["Au centre de l'attention, sinon c'est la crise",{histrio:3,narc:1}],
+    ["Le stratège qui tire les ficelles en coulisse",{manip:3,psycho:1}],
+    ["Discret, toujours d'accord avec tout le monde",{depend:3}],
+    ["Sur ses gardes, à observer qui est contre qui",{parano:3}]]},
+  {sec:"mor",o:"Quand {N} perd à un jeu (foot, jeux vidéo, cartes) :",s:"Quand tu perds à un jeu (foot, jeux vidéo, cartes) :",opts:[
+    ["Rigoler et féliciter l'autre",{sain:3}],
+    ["Accuser l'autre de triche",{parano:2,narc:1}],
+    ["Rager : manette cassée, insultes",{socio:2,border:1}],
+    ["Trouver une excuse : lag, fatigue, « j'ai fait exprès de te laisser gagner »",{narc:2,mytho:2}],
+    ["Ça n'arrive pas : la triche est prévue d'avance",{manip:2,socio:1,psycho:1}]]},
+  {sec:"vis",kind:"grid",o:"Si {N} était une pièce d'échecs ?",s:"Si tu étais une pièce d'échecs ?",opts:[
+    ["Le Roi",{narc:2},"♚︎","Tout tourne autour de lui"],
+    ["La Dame",{manip:1,narc:1},"♛︎","Puissante, va partout"],
+    ["Le Cavalier",{bipo:1,socio:1},"♞︎","Imprévisible"],
+    ["Le Fou",{manip:2,mytho:1},"♝︎","Avance en biais"],
+    ["La Tour",{sain:1,parano:1},"♜︎","Solide et protectrice"],
+    ["Le Pion",{depend:2},"♟︎","Se sacrifie pour les autres"]]}
+];
+
+/* ============================================================
+   IMAGES (SVG dessinés en code)
+   ============================================================ */
+function smooth(pts){
+  const f=n=>n.toFixed(1);
+  let d=`M${f(pts[0][0])},${f(pts[0][1])}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6];
+    const c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(p2[0])},${f(p2[1])}`;
+  }
+  return d;
+}
+function mood(pts){
+  return `<svg class="wide" viewBox="0 0 160 70" aria-hidden="true"><line x1="0" y1="35" x2="160" y2="35" class="mood-mid"/><text x="2" y="11" font-size="10">😊</text><text x="2" y="68" font-size="10">😞</text><path d="${smooth(pts)}" class="mood-line" transform="translate(0,3)"/></svg>`;
+}
+function padlock(x,y,s){
+  return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-5,-1 v-5 a5,5 0 0 1 10,0 v5" fill="none" stroke="#c9c7bd" stroke-width="2.2"/><rect x="-7" y="-2" width="14" height="11" rx="2" fill="#c9c7bd"/><circle cx="0" cy="3" r="1.6" fill="#23222b"/></g>`;
+}
+const GROUND = `<rect x="4" y="104" width="72" height="3" rx="1.5" fill="currentColor" opacity=".22"/>`;
+const IMG = {
+  rubin(){
+    const L=[[48,0],[56,22],[60,40],[64,55],[58,68],[68,80],[80,92],[66,102],[72,112],[65,120],[71,128],[62,138],[70,152],[56,170],[52,190],[58,212],[72,228],[76,240]];
+    const R=L.map(([x,y])=>[200-x,y]).reverse();
+    return `<svg viewBox="0 0 200 240" role="img" aria-label="Image ambiguë"><rect width="200" height="240" fill="#14131b"/><path d="${smooth(L.concat(R))} Z" fill="#f6f2e7"/></svg>`;
+  },
+  inkblot(){
+    return `<svg viewBox="0 0 200 160" role="img" aria-label="Tache d'encre symétrique"><defs><filter id="inkf" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+    <rect width="200" height="160" fill="#f6f2e7"/>
+    <g id="halfink" filter="url(#inkf)" fill="#1d1b2b">
+      <ellipse cx="100" cy="82" rx="12" ry="56"/>
+      <ellipse cx="64" cy="60" rx="36" ry="25" transform="rotate(-25 64 60)"/>
+      <ellipse cx="68" cy="108" rx="28" ry="19" transform="rotate(30 68 108)"/>
+      <ellipse cx="30" cy="40" rx="13" ry="8" transform="rotate(-40 30 40)"/>
+      <ellipse cx="86" cy="22" rx="6" ry="16" transform="rotate(-25 86 22)"/>
+      <ellipse cx="90" cy="136" rx="9" ry="14"/>
+      <circle cx="20" cy="95" r="4.5"/><circle cx="34" cy="136" r="3"/><circle cx="12" cy="62" r="2.5"/><circle cx="50" cy="142" r="5"/><circle cx="44" cy="20" r="3"/>
+      <ellipse cx="80" cy="70" rx="7" ry="4" fill="#f6f2e7" transform="rotate(-15 80 70)"/>
+      <ellipse cx="74" cy="104" rx="5" ry="3" fill="#f6f2e7"/>
+    </g>
+    <use href="#halfink" transform="translate(200,0) scale(-1,1)"/></svg>`;
+  },
+  moodStable(){return mood([[0,32],[20,27],[40,35],[60,28],[80,34],[100,27],[120,34],[140,29],[160,31]]);},
+  moodBipo(){return mood([[0,34],[12,8],[46,6],[60,58],[94,60],[108,8],[146,6],[160,30]]);},
+  moodRapid(){return mood([[0,30],[9,6],[17,56],[26,12],[35,60],[44,14],[53,52],[62,4],[71,48],[80,16],[89,60],[98,8],[107,50],[116,12],[125,58],[134,6],[143,46],[152,18],[160,52]]);},
+  moodLow(){return mood([[0,48],[20,54],[40,50],[60,58],[80,52],[100,56],[120,49],[140,57],[160,52]]);},
+  doorGold(){
+    return `<svg viewBox="0 0 80 110" aria-hidden="true"><defs><linearGradient id="gdG" x1="0" x2="1"><stop offset="0" stop-color="#f7d774"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs>${GROUND}
+    <path d="M14,104 V42 A26,26 0 0 1 66,42 V104 Z" fill="url(#gdG)" stroke="#8a6508" stroke-width="2"/>
+    <path d="M21,98 V45 A19,19 0 0 1 59,45 V98 Z" fill="none" stroke="#8a6508" stroke-width="1.4" opacity=".7"/>
+    <line x1="40" y1="26" x2="40" y2="98" stroke="#8a6508" stroke-width="1.2" opacity=".6"/>
+    <circle cx="50" cy="70" r="3" fill="#fff6c8" stroke="#8a6508"/><circle cx="30" cy="70" r="3" fill="#fff6c8" stroke="#8a6508"/>
+    <path d="M33,1 l3,6 l4,-5 l4,5 l3,-6 l-1,9 h-12 z" fill="#f7d774" stroke="#8a6508" stroke-width="1"/></svg>`;
+  },
+  doorAjar(){
+    return `<svg viewBox="0 0 80 110" aria-hidden="true"><defs><radialGradient id="ltA" cx=".7" cy=".5" r=".8"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#f3c969"/></radialGradient></defs>${GROUND}
+    <path d="M40,104 L74,110 L80,110 L63,104 Z" fill="#f3c969" opacity=".45"/>
+    <rect x="14" y="22" width="52" height="82" fill="#3a2a1a"/>
+    <rect x="17" y="25" width="46" height="79" fill="url(#ltA)"/>
+    <path d="M17,25 L40,31 L40,99 L17,104 Z" fill="#a0703f" stroke="#6b4423" stroke-width="1.5"/>
+    <path d="M21,34 L36,38 L36,60 L21,58 Z M21,66 L36,67 L36,93 L21,97 Z" fill="none" stroke="#6b4423" stroke-width="1"/>
+    <circle cx="35" cy="64" r="2.2" fill="#3a2a1a"/></svg>`;
+  },
+  doorLocks(){
+    return `<svg viewBox="0 0 80 110" aria-hidden="true">${GROUND}
+    <rect x="14" y="22" width="52" height="82" rx="2" fill="#23222b" stroke="#55535f" stroke-width="2"/>
+    <line x1="16" y1="28" x2="64" y2="98" stroke="#8d8c86" stroke-width="2.6" stroke-dasharray="5 2"/>
+    <line x1="64" y1="28" x2="16" y2="98" stroke="#8d8c86" stroke-width="2.6" stroke-dasharray="5 2"/>
+    ${padlock(40,61,1.1)}${padlock(25,38,.75)}${padlock(55,86,.75)}${padlock(55,38,.65)}</svg>`;
+  },
+  doorSecret(){
+    let b="";
+    for(let r=0;r<10;r++){
+      const y=14+r*9.2; b+=`<line x1="2" y1="${y.toFixed(1)}" x2="78" y2="${y.toFixed(1)}" stroke="#7e7163" stroke-width="1"/>`;
+      for(let x=(r%2?10:2);x<78;x+=16){ b+=`<line x1="${x}" y1="${y.toFixed(1)}" x2="${x}" y2="${(y+9.2).toFixed(1)}" stroke="#7e7163" stroke-width="1"/>`; }
+    }
+    return `<svg viewBox="0 0 80 110" aria-hidden="true"><rect x="2" y="14" width="76" height="92" fill="#a59684"/>${b}
+    <rect x="25" y="42" width="30" height="62" fill="none" stroke="#4d443b" stroke-width="1.1" stroke-dasharray="2 2"/>
+    <circle cx="50" cy="73" r="1.7" fill="#2a241f"/><rect x="49.4" y="73" width="1.2" height="3.4" fill="#2a241f"/>${GROUND}</svg>`;
+  },
+  doorBroken(){
+    return `<svg viewBox="0 0 80 110" aria-hidden="true">${GROUND}
+    <rect x="12" y="22" width="56" height="82" fill="#2b1512"/>
+    <g transform="rotate(7 40 64)"><rect x="16" y="24" width="48" height="78" fill="#c0392b" stroke="#7b1f16" stroke-width="2"/>
+    <polyline points="30,24 36,44 28,58 40,70 34,90" fill="none" stroke="#2a0d09" stroke-width="2"/>
+    <polyline points="64,48 52,55 56,66 46,72" fill="none" stroke="#2a0d09" stroke-width="1.6"/>
+    <circle cx="56" cy="64" r="2.3" fill="#2a0d09"/></g>
+    <path d="M6,104 l5,-5 l3,5 l5,-4 l2,4 M60,104 l4,-4 l2,4 l6,-6 l2,6" fill="none" stroke="#7b1f16" stroke-width="1.6"/></svg>`;
+  }
+};
+function renderImg(key){
+  if(key.startsWith("svg:")) return IMG[key.slice(4)]();
+  return /[♔-♟]/.test(key) ? `<span class="glyph">${key}</span>` : `<span class="emo">${key}</span>`;
+}
+
+/* ============================================================
+   ÉTAT
+   ============================================================ */
+const KEY="grand_test_personnalite_v1";
+const app=document.getElementById("app");
+let st=null;
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function nm(){ return esc((st&&st.name)||"Nadir"); }
+function fmt(t){ return t.replace(/\{N\}/g,nm()); }
+function stem(q){ return fmt(st.mode==="self"?q.s:q.o); }
+function optText(o){ const t=o[0]; return fmt(typeof t==="string"?t:(st.mode==="self"?t.s:t.o)); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function newState(name,mode){
+  return {name,mode,i:0,screen:"quiz",answers:QS.map(()=>null),perm:QS.map(q=>{const idx=q.opts.map((_,k)=>k);return q.fixed?idx:shuffle(idx);}),date:new Date().toISOString()};
+}
+
+/* ============================================================
+   ÉCRAN D'ACCUEIL
+   ============================================================ */
+function renderStart(){
+  const saved=load();
+  const canResume=saved&&saved.screen==="quiz"&&saved.answers&&saved.answers.some(a=>a!==null);
+  const hasResult=saved&&saved.screen==="result";
+  let mode=(saved&&saved.mode)||"obs";
+  app.innerHTML=`
+  <section class="card fade-in">
+    <div class="eyebrow">Test de personnalité · ${QS.length} questions · ~8 min</div>
+    <h1>Le Grand Test de Personnalité</h1>
+    <p class="lead">Manipulateur ? Sociopathe ? Bipolaire ? Pervers narcissique ? Ou ami en or ? Réponds honnêtement et découvre le profil dominant… et l'indice de manipulation en pourcentage.</p>
+    <label class="field"><span>Prénom de la personne testée</span><input type="text" id="name" maxlength="30" value="${esc((saved&&saved.name)||"Nadir")}" autocomplete="off"></label>
+    <div class="field"><span>Qui répond aux questions ?</span>
+      <div class="modes">
+        <button class="mode" data-mode="obs" aria-pressed="${mode==="obs"}"><b>👀 Je réponds à sa place</b><small>Tu réponds selon ce que tu as observé. Un bouton « Je ne sais pas » est disponible.</small></button>
+        <button class="mode" data-mode="self" aria-pressed="${mode==="self"}"><b>🙋 La personne passe le test</b><small>Elle répond elle-même aux questions (le plus fiable… si c'est honnête 😏).</small></button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="go">Commencer le test →</button>
+      ${canResume?`<button class="btn" id="resume">Reprendre (${saved.answers.filter(a=>a!==null).length}/${QS.length} répondues)</button>`:""}
+      ${hasResult?`<button class="btn" id="last">Voir le dernier résultat</button>`:""}
+    </div>
+    <div class="stats"><span><b>${QS.length}</b> questions</span><span><b>15</b> profils possibles</span><span><b>6</b> tests visuels</span></div>
+  </section>
+  <section class="card fade-in">
+    <h2>Les 15 résultats possibles</h2>
+    <div class="chips">${ORDER.map(k=>`<span class="chip">${P[k].e} ${P[k].n}</span>`).join("")}</div>
+  </section>
+  <p class="disclaimer">⚠️ Test pour s'amuser entre amis. Aucun quiz en ligne ne peut diagnostiquer un trouble (bipolarité, psychopathie, borderline…) : seul un psychiatre ou un psychologue le peut. À ne pas utiliser pour humilier quelqu'un.</p>`;
+  app.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{
+    mode=b.dataset.mode;
+    app.querySelectorAll(".mode").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  });
+  document.getElementById("go").onclick=()=>{
+    const name=document.getElementById("name").value.trim()||"Nadir";
+    st=newState(name,mode); save(); renderQuiz();
+  };
+  const r=document.getElementById("resume"); if(r) r.onclick=()=>{ st=saved; renderQuiz(); };
+  const l=document.getElementById("last"); if(l) l.onclick=()=>{ st=saved; renderResult(); };
+  document.getElementById("name").addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("go").click(); });
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+function renderQuiz(){
+  st.screen="quiz"; save();
+  const i=st.i,q=QS[i],kind=q.kind||"list";
+  const done=st.answers.filter(a=>a!==null).length;
+  let opts=st.perm[i].map((oi,pos)=>{
+    const o=q.opts[oi], sel=st.answers[i]===oi?" selected":"";
+    if(kind==="grid") return `<button class="tile${sel}" data-oi="${oi}"><kbd>${pos+1}</kbd><span class="tile-img">${renderImg(o[2])}</span><span class="tile-label">${optText(o)}</span>${o[3]?`<span class="tile-sub">${o[3]}</span>`:""}</button>`;
+    return `<button class="opt${sel}" data-oi="${oi}"><kbd>${pos+1}</kbd><span>${optText(o)}</span></button>`;
+  }).join("");
+  app.innerHTML=`
+  <div class="topbar"><span class="sec-tag">${SEC[q.sec]}</span><span>Question <b>${i+1}</b> / ${QS.length}</span></div>
+  <div class="progress" aria-hidden="true"><i style="width:${(done/QS.length*100).toFixed(1)}%"></i></div>
+  <section class="card fade-in">
+    <div class="q-text">${stem(q)}</div>
+    ${kind==="hero"?`<figure class="hero-img">${IMG[q.img]()}</figure>`:""}
+    <div class="${kind==="grid"?"grid":"opts"}">${opts}</div>
+    <div class="q-foot">
+      <button class="btn ghost" id="prev" ${i===0?"disabled":""}>← Précédent</button>
+      <span class="hint">Astuce : touches 1 à ${q.opts.length} pour répondre</span>
+      ${st.mode==="obs"?`<button class="btn${st.answers[i]===-1?" primary":""}" id="idk">Je ne sais pas</button>`:(st.answers[i]!==null&&i<QS.length-1?`<button class="btn" id="nextq">Suivant →</button>`:"<span></span>")}
+    </div>
+  </section>
+  <p class="disclaimer no-print"><a href="#" id="quit" style="color:inherit">Quitter et revenir à l'accueil</a> (ta progression est sauvegardée)</p>`;
+  app.querySelectorAll("[data-oi]").forEach(b=>b.onclick=()=>answer(+b.dataset.oi,b));
+  document.getElementById("prev").onclick=()=>{ if(st.i>0){ st.i--; renderQuiz(); } };
+  const idk=document.getElementById("idk"); if(idk) idk.onclick=()=>answer(-1,idk);
+  const nx=document.getElementById("nextq"); if(nx) nx.onclick=()=>{ st.i++; renderQuiz(); };
+  document.getElementById("quit").onclick=e=>{ e.preventDefault(); save(); renderStart(); };
+}
+let busy=false;
+function answer(oi,el){
+  if(busy) return; busy=true;
+  st.answers[st.i]=oi;
+  app.querySelectorAll(".selected").forEach(x=>x.classList.remove("selected"));
+  if(el&&oi>=0) el.classList.add("selected");
+  save();
+  setTimeout(()=>{
+    busy=false;
+    if(st.i<QS.length-1){ st.i++; renderQuiz(); window.scrollTo({top:0,behavior:"smooth"}); }
+    else renderAnalyse();
+  },240);
+}
+document.addEventListener("keydown",e=>{
+  if(!st||st.screen!=="quiz"||e.target.tagName==="INPUT") return;
+  const n=parseInt(e.key,10);
+  if(n>=1&&n<=QS[st.i].opts.length){ const oi=st.perm[st.i][n-1]; answer(oi,app.querySelector(`[data-oi="${oi}"]`)); }
+  else if((e.key==="Backspace"||e.key==="ArrowLeft")&&st.i>0){ st.i--; renderQuiz(); }
+  else if((e.key==="0"||e.key==="?")&&st.mode==="obs"){ answer(-1,null); }
+});
+
+/* ============================================================
+   ANALYSE
+   ============================================================ */
+function renderAnalyse(){
+  st.screen="analyse"; save();
+  const steps=[`Lecture des ${QS.length} réponses`,"Détection des schémas de manipulation","Analyse des tests visuels","Comparaison avec 15 profils psychologiques","Rédaction du rapport"];
+  app.innerHTML=`<section class="card analyse fade-in"><div class="spinner"></div><h2>Analyse du profil de ${nm()}…</h2><ul class="steps">${steps.map(s=>`<li>${s}</li>`).join("")}</ul></section>`;
+  const lis=[...app.querySelectorAll(".steps li")]; let n=0;
+  const t=setInterval(()=>{
+    if(n>0){ lis[n-1].classList.remove("on"); lis[n-1].classList.add("done"); }
+    if(n<lis.length){ lis[n].classList.add("on"); n++; }
+    else{ clearInterval(t); st.screen="result"; save(); renderResult(); window.scrollTo({top:0}); }
+  },600);
+}
+
+/* ============================================================
+   CALCUL
+   ============================================================ */
+function compute(){
+  const raw={},max={}; ORDER.forEach(k=>{raw[k]=0;max[k]=0;});
+  let answered=0; const contrib=[];
+  QS.forEach((q,i)=>{
+    const a=st.answers[i]; if(a===null||a===undefined||a<0) return;
+    answered++;
+    ORDER.forEach(k=>{ max[k]+=Math.max(0,...q.opts.map(o=>o[1][k]||0)); });
+    const w=q.opts[a][1]; for(const k in w) raw[k]+=w[k];
+    contrib.push({i,a,w});
+  });
+  const pct={}; ORDER.forEach(k=>{ pct[k]=max[k]?Math.round(raw[k]/max[k]*100):0; });
+  const manipIdx=Math.min(100,Math.round(.6*pct.manip+.2*pct.pn+.1*pct.psycho+.1*pct.mytho));
+  const others=ORDER.filter(k=>k!=="sain").sort((a,b)=>pct[b]-pct[a]);
+  const dom=pct.sain>=pct[others[0]]?"sain":others[0];
+  const cand=dom==="sain"?others[0]:others[1];
+  const sec=pct[cand]>=25?cand:null;
+  const ranking=ORDER.slice().sort((a,b)=>pct[b]-pct[a]);
+  return {pct,manipIdx,dom,sec,answered,contrib,ranking};
+}
+function level(v){
+  if(v<20) return {c:"var(--good)",i:"✓",l:"Aucune manipulation",t:"{N} joue cartes sur table : aucune stratégie tordue détectée."};
+  if(v<40) return {c:"var(--warning)",i:"!",l:"Petites ruses",t:"Quelques petites ruses de temps en temps, comme beaucoup de monde. Rien d'alarmant."};
+  if(v<65) return {c:"var(--serious)",i:"!",l:"Manipulation fréquente",t:"Culpabilisation, flatterie intéressée, retournements : les techniques de manipulation reviennent souvent. Vigilance."};
+  return {c:"var(--critical)",i:"✕",l:"Manipulation extrême",t:"Mensonges stratégiques, inversion des rôles, culpabilisation : {N} maîtrise l'art de la manipulation."};
+}
+
+/* ============================================================
+   RÉSULTATS
+   ============================================================ */
+function renderResult(){
+  const R=compute();
+  if(R.answered<10){
+    app.innerHTML=`<section class="card fade-in center"><h2>Pas assez de réponses 🤷</h2><p class="lead">Seulement ${R.answered} question(s) répondue(s) sur ${QS.length}. Il en faut au moins 10 pour un résultat fiable.</p><div class="actions" style="justify-content:center"><button class="btn primary" id="again">Recommencer</button></div></section>`;
+    document.getElementById("again").onclick=restart; return;
+  }
+  const L=level(R.manipIdx), D=P[R.dom];
+  const dossier=String(Math.abs([...st.name].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7))%9000+1000);
+  const date=new Date(st.date||Date.now()).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+  const fiab=Math.round(R.answered/QS.length*100);
+  app.innerHTML=`
+  <section class="card report-head fade-in">
+    <div class="stamp">CONFIDENTIEL</div>
+    <div class="eyebrow">Dossier n° ${dossier}</div>
+    <h1 style="margin-bottom:.25em">Rapport de personnalité : ${nm()}</h1>
+    <p class="meta">${date} · ${st.mode==="self"?"Auto-évaluation":"Évaluation par un proche"} · Fiabilité : ${R.answered}/${QS.length} réponses (${fiab} %)</p>
+  </section>
+
+  <div class="duo">
+    <section class="card center fade-in">
+      <p class="kicker">Indice de manipulation</p>
+      <div class="gauge">
+        <svg viewBox="0 0 200 112" aria-hidden="true">
+          <path d="M20,100 A80,80 0 0 1 180,100" class="g-track"/>
+          <path id="gval" d="M20,100 A80,80 0 0 1 180,100" pathLength="100" class="g-val" stroke="${L.c}" stroke-dasharray="0 100" ${R.manipIdx===0?'style="display:none"':""}/>
+        </svg>
+        <div class="g-num"><span id="gnum">0</span><small>%</small></div>
+      </div>
+      <div class="g-scale"><span>0</span><span>50</span><span>100</span></div>
+      <div class="status"><i style="background:${L.c}">${L.i}</i>${L.l}</div>
+      <p class="verdict">${fmt(L.t)}</p>
+    </section>
+    <section class="card dom fade-in">
+      <p class="kicker">Profil dominant</p>
+      <div class="dom-emoji">${D.e}</div>
+      <div class="dom-name">${D.n}</div>
+      <div class="dom-tag">${D.tag}</div>
+      <div class="dom-pct">Correspondance : <b>${R.pct[R.dom]} %</b></div>
+      ${R.sec?`<div class="dom-sec">Profil secondaire : ${P[R.sec].e} ${P[R.sec].n} (${R.pct[R.sec]} %)</div>`:""}
+    </section>
+  </div>
+
+  <section class="card detail fade-in" id="detail"></section>
+
+  <section class="card fade-in">
+    <h2>Correspondance avec les 15 profils</h2>
+    <p class="bars-hint">Clique sur un profil pour afficher sa fiche complète.</p>
+    <div class="bars" id="bars">${R.ranking.map(k=>`
+      <button class="bar-row${k===R.dom?" dom active":""}" data-k="${k}">
+        <span class="bar-label">${P[k].e} ${P[k].n}</span>
+        <span class="bar-track"><span class="bar-fill" data-w="${R.pct[k]}"></span></span>
+        <span class="bar-val">${R.pct[k]} %</span>
+      </button>`).join("")}
+    </div>
+  </section>
+
+  <section class="card fade-in" id="revealCard"></section>
+
+  <div class="actions no-print" style="justify-content:center">
+    <button class="btn primary" id="copy">📋 Copier le résultat</button>
+    <button class="btn" id="print">🖨️ Imprimer / PDF</button>
+    <button class="btn" id="review">✏️ Modifier mes réponses</button>
+    <button class="btn" id="again">🔄 Nouveau test</button>
+  </div>
+  <p class="disclaimer">⚠️ Résultat pour s'amuser, basé uniquement sur des réponses à un quiz. Ce n'est en aucun cas un diagnostic médical ou psychologique. Les troubles comme la bipolarité ou le trouble borderline sont de vraies maladies qui se soignent : on ne s'en sert pas comme d'une insulte.</p>`;
+
+  showProfile(R.dom,R);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const g=document.getElementById("gval"); if(g) g.setAttribute("stroke-dasharray",`${R.manipIdx} 100`);
+    app.querySelectorAll(".bar-fill").forEach(b=>b.style.width=b.dataset.w+"%");
+    countUp(document.getElementById("gnum"),R.manipIdx,1400);
+  }));
+
+  const tip=document.getElementById("tip");
+  app.querySelectorAll(".bar-row").forEach(b=>{
+    const k=b.dataset.k;
+    b.onclick=()=>{ app.querySelectorAll(".bar-row").forEach(x=>x.classList.toggle("active",x===b)); showProfile(k,R); document.getElementById("detail").scrollIntoView({behavior:"smooth",block:"start"}); };
+    b.onmousemove=e=>{ tip.innerHTML=`<b>${P[k].e} ${P[k].n} — ${R.pct[k]} %</b><br>${P[k].tag}`; tip.style.opacity=1; tip.style.left=Math.min(e.clientX+14,innerWidth-270)+"px"; tip.style.top=(e.clientY+16)+"px"; };
+    b.onmouseleave=()=>{ tip.style.opacity=0; };
+  });
+  document.getElementById("copy").onclick=()=>copyText(summary(R));
+  document.getElementById("print").onclick=()=>window.print();
+  document.getElementById("again").onclick=restart;
+  document.getElementById("review").onclick=()=>{ st.i=0; renderQuiz(); };
+}
+function showProfile(k,R){
+  const p=P[k], isDom=k===R.dom;
+  const rev=R.contrib.filter(c=>(c.w[k]||0)>0).sort((a,b)=>(b.w[k]||0)-(a.w[k]||0)).slice(0,4);
+  document.getElementById("detail").innerHTML=`
+    <h2><span style="font-size:30px">${p.e}</span> ${p.n} <span style="color:var(--text-2);font-weight:600">· ${R.pct[k]} %</span></h2>
+    <p class="tagline">${isDom?"Profil dominant · ":""}${p.tag}</p>
+    <p style="margin:0">${fmt(p.d)}</p>
+    <div class="cols">
+      <div><h3>Signes typiques</h3><ul>${p.s.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+      <div><h3>Comment réagir</h3><p style="margin:0">${fmt(p.a)}</p></div>
+    </div>
+    ${p.note?`<div class="note">ℹ️ ${p.note}</div>`:""}`;
+  document.getElementById("revealCard").innerHTML=`
+    <h2>Réponses qui pointent vers « ${p.n} »</h2>
+    ${rev.length?`<ul class="reveal">${rev.map(c=>`<li><small>${stripTags(stem(QS[c.i]))}</small><b>${optText(QS[c.i].opts[c.a])}</b></li>`).join("")}</ul>`:`<p class="meta">Aucune réponse ne correspond à ce profil. 👍</p>`}`;
+}
+function stripTags(s){ const d=document.createElement("div"); d.innerHTML=s; return d.textContent; }
+function countUp(el,to,ms){
+  const t0=performance.now();
+  (function f(t){ const p=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-p,3); el.textContent=Math.round(to*e); if(p<1) requestAnimationFrame(f); })(t0);
+}
+function summary(R){
+  const name=st.name;
+  return `🧠 Le Grand Test de Personnalité — ${name}\n`+
+    `Indice de manipulation : ${R.manipIdx} % (${level(R.manipIdx).l})\n`+
+    `Profil dominant : ${P[R.dom].e} ${P[R.dom].n} (${R.pct[R.dom]} %)\n`+
+    (R.sec?`Profil secondaire : ${P[R.sec].e} ${P[R.sec].n} (${R.pct[R.sec]} %)\n`:"")+
+    `Top 5 : ${R.ranking.slice(0,5).map(k=>`${P[k].n} ${R.pct[k]} %`).join(" · ")}\n`+
+    `(Test pour s'amuser, pas un diagnostic 😉)`;
+}
+function copyText(t){
+  const ok=()=>toast("Résultat copié ✔");
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,()=>fallback()); } else fallback();
+  function fallback(){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); ok();}catch(e){ toast("Copie impossible"); } ta.remove(); }
+}
+function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),1800); }
+function restart(){ try{localStorage.removeItem(KEY);}catch(e){} st=null; renderStart(); window.scrollTo({top:0}); }
+
+/* ============================================================
+   DÉMARRAGE
+   ============================================================ */
+(function init(){
+  const saved=load();
+  if(saved&&saved.screen==="result"&&Array.isArray(saved.answers)&&saved.answers.length===QS.length){ st=saved; renderResult(); }
+  else if(saved&&saved.screen==="analyse"&&Array.isArray(saved.answers)&&saved.answers.length===QS.length){ st=saved; st.screen="result"; save(); renderResult(); }
+  else renderStart();
+})();
+</script>
+<a href="../" class="back-home" style="position:fixed;left:12px;bottom:12px;z-index:9999;font:600 13px/1 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 13px;border-radius:999px;background:rgba(10,10,20,.72);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">&larr; Tous les tests</a>
+</body>
+</html>

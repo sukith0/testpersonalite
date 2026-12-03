@@ -1,10 +1,19 @@
-# Le Grand Test de Personnalité
+# Le Labo à Tests
 
-Quiz pour s'amuser entre amis : manipulateur, sociopathe, bipolaire, pervers narcissique… ou ami en or ?
+Six tests débiles et étonnamment précis, à faire seul ou entre potes. Ouvre `index.html` pour la page d'accueil.
 
-- 40 questions (dont 6 tests visuels : image ambiguë, tache d'encre, portes, courbes d'humeur, visages, pièces d'échecs)
-- 15 profils possibles + un indice de manipulation en %
-- Deux modes : on répond à la place de la personne, ou la personne passe le test elle-même
-- Fonctionne hors ligne : il suffit d'ouvrir `index.html` dans un navigateur
+| Test | Dossier | Questions |
+|---|---|---|
+| Quel est ton main LoL ? (173 champions) | `main-lol/` | 17 |
+| Ton jeu idéal (672 jeux) | `jeu-ideal/` | 22 |
+| Quel pouvoir dort en toi ? (61 pouvoirs) | `pouvoir/` | 24 |
+| 16débilités (17 types, dont un secret) | `16debilites/` | 48 |
+| Qui est le plus gros kiffeur ? (1 à 10 joueurs) | `kiffeur/` | 20 |
+| Le Grand Test de Personnalité (15 profils) | `personnalite/` | 40 |
 
-> ⚠️ Test pour s'amuser. Aucun quiz ne peut diagnostiquer un trouble (bipolarité, psychopathie, borderline…) : seul un professionnel de santé le peut.
+Tout fonctionne hors ligne : chaque test est un simple fichier HTML. Le test LoL a besoin de son dossier `icons/` (s'il manque, les icônes sont récupérées sur les serveurs de Riot).
+
+Déploiement Netlify : aucune commande de build, dossier de publication = racine du dépôt.
+
+> Tests pour s'amuser, sans aucune valeur scientifique ni médicale.
+> Le test LoL n'est pas approuvé par Riot Games. League of Legends et ses champions sont des marques de Riot Games, Inc. Icônes et textes des champions : Data Dragon de Riot Games.

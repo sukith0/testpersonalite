@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qui est le plus gros kiffeur ? 🍑</title>
+<style>
+:root{
+  --bg:#1a1024; --bg-2:#241433; --card:#2b1a3d; --card-2:#352349; --line:#46305e;
+  --text:#fff6f2; --text-2:#d9c6d6; --muted:#a58fa6;
+  --peach:#ff9a76; --pink:#ff5e8a; --gold:#ffc94d; --silver:#cfd3dc; --bronze:#d9925b;
+  --grad:linear-gradient(135deg,#ffb38a 0%,#ff5e8a 100%);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1200px 600px at 10% -10%,#3b1840 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1a2c 0%,transparent 55%),var(--bg);-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.center{text-align:center}
+h1{font-size:clamp(32px,6.5vw,50px);line-height:1.05;margin:.1em 0 .35em;letter-spacing:-.03em}
+h1 .g,.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
+.lead{color:var(--text-2);font-size:17px;margin:0}
+.big-emoji{font-size:64px;line-height:1;display:block;margin-bottom:6px}
+.btn{font:inherit;font-weight:700;padding:13px 20px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--text);cursor:pointer;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--grad);border:0;color:#2a0f1f}
+.btn.ghost{background:transparent}
+.btn.small{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.35;cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.actions.c{justify-content:center}
+.players{display:grid;gap:8px;margin-top:16px}
+.prow{display:flex;gap:8px;align-items:center}
+.prow span{width:28px;text-align:center;font-weight:800;color:var(--muted)}
+.prow input{flex:1;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text)}
+.prow input:focus{outline:2px solid var(--peach);outline-offset:1px}
+.prow button{width:42px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--muted);font-size:20px;cursor:pointer}
+.prow button:hover{color:var(--pink)}
+.label{font-weight:700;font-size:14px;color:var(--text-2);margin-top:20px}
+.tiny{font-size:13px;color:var(--muted)}
+.disclaimer{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--text-2);margin-bottom:10px;gap:8px}
+.who{display:inline-flex;align-items:center;gap:6px;background:var(--card-2);border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-weight:700;color:var(--text)}
+.progress{height:8px;border-radius:4px;background:var(--card-2);overflow:hidden;margin-bottom:20px}
+.progress>i{display:block;height:100%;background:var(--grad);border-radius:4px;transition:width .35s}
+.q-text{font-size:clamp(21px,3.8vw,26px);font-weight:750;line-height:1.28;margin:0 0 20px;letter-spacing:-.01em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;font-size:16.5px;color:inherit;background:var(--card-2);border:2px solid transparent;border-radius:16px;padding:15px 16px;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover{border-color:var(--peach)}
+.opt:active{transform:scale(.985)}
+.opt.sel,.tile.sel{border-color:var(--pink);background:rgba(255,94,138,.16)}
+kbd{font:700 12px/1 ui-monospace,Consolas,monospace;min-width:24px;height:24px;display:inline-grid;place-items:center;border-radius:7px;background:var(--bg-2);border:1px solid var(--line);color:var(--muted);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:inherit;background:var(--card-2);border:2px solid transparent;border-radius:16px;padding:16px 10px 14px;cursor:pointer;text-align:center;transition:border-color .15s,transform .1s}
+.tile:hover{border-color:var(--peach)}
+.tile kbd{position:absolute;top:8px;left:8px}
+.tile .emo{font-size:52px;line-height:1.1}
+.tile b{font-size:15px}
+.tile small{font-size:13px;color:var(--text-2);line-height:1.3}
+.hero-img{max-width:280px;margin:0 auto 20px;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.hero-img svg{display:block;width:100%;height:auto}
+.q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px}
+.fade{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wobble{display:inline-block;animation:wob 1.2s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+
+/* vote */
+.vrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card-2);margin-bottom:8px}
+.vrow .n{flex:1;font-weight:700;font-size:17px}
+.vrow .c{min-width:34px;text-align:center;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.vrow button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font-size:20px;font-weight:700;cursor:pointer}
+.vrow button:disabled{opacity:.3;cursor:default}
+
+/* drum */
+.drum{font-size:90px;display:inline-block;animation:drum .25s ease-in-out infinite alternate}
+@keyframes drum{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-8px) rotate(6deg)}}
+
+/* résultats */
+.winner{padding:30px 22px}
+.winner .crown{font-size:56px;display:block;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+.winner .name{font-size:clamp(34px,7vw,52px);font-weight:850;letter-spacing:-.03em;line-height:1.05;margin:4px 0}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:26px 0 6px}
+.pod{flex:1;max-width:170px;text-align:center}
+.pod .pn{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .ps{font-size:14px;color:var(--text-2);margin-bottom:6px}
+.pod .blk{border-radius:14px 14px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-size:30px;font-weight:900;color:#2a0f1f;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.p1 .blk{height:150px;background:linear-gradient(180deg,#ffe08a,var(--gold))}
+.p2 .blk{height:110px;background:linear-gradient(180deg,#eef0f4,var(--silver));animation-delay:.15s}
+.p3 .blk{height:80px;background:linear-gradient(180deg,#f0b07f,var(--bronze));animation-delay:.3s}
+.rank{display:grid;gap:4px;margin-top:10px}
+.rrow{display:grid;grid-template-columns:30px minmax(90px,150px) 1fr 54px;gap:10px;align-items:center;padding:6px 4px}
+.rrow .rn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .rk{color:var(--muted);font-weight:800;text-align:center}
+.rrow .bt{height:12px;border-left:1.5px solid var(--line)}
+.rrow .bf{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--grad);width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.rrow .rv{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.pcard{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center}
+.ring{position:relative;width:120px;height:120px}
+.ring svg{width:120px;height:120px;transform:rotate(-90deg)}
+.ring .tr{fill:none;stroke:var(--card-2);stroke-width:11}
+.ring .vl{fill:none;stroke:url(#rg);stroke-width:11;stroke-linecap:round;transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:850;font-variant-numeric:tabular-nums}
+.ring .num small{font-size:15px}
+.ptitle{font-size:22px;font-weight:800;line-height:1.2}
+.pname{font-size:14px;font-weight:700;color:var(--peach);text-transform:uppercase;letter-spacing:.05em}
+.pdesc{color:var(--text-2);margin:6px 0 0}
+.hot{margin:14px 0 0;padding:0;list-style:none}
+.hot li{font-size:14.5px;padding:7px 0;border-top:1px solid var(--line)}
+.hot li small{display:block;color:var(--muted);font-size:12.5px}
+.bonus{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;background:rgba(255,201,77,.14);color:var(--gold);padding:3px 10px;border-radius:999px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-40px;font-style:normal;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (max-width:560px){
+  .pcard{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .rrow{grid-template-columns:26px 1fr 50px}
+  .rrow .bt{grid-column:2/3;grid-row:2}
+  .card{padding:20px}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ffb38a"/><stop offset="1" stop-color="#ff5e8a"/></linearGradient></defs></svg>
+
+<script>
+"use strict";
+
+/* ============================================================
+   QUESTIONS — chaque option vaut de 0 (sage) à 3 (gros kiffeur)
+   ============================================================ */
+const QS = [
+  {q:"Une personne canon passe à côté de toi dans la rue. Tu fais quoi ?",o:[
+    ["Rien, je continue ma vie",0],["Petit regard discret, l'air de rien",1],["Je me retourne carrément 👀",2],["Torticolis direct, j'ai failli me manger un poteau",3]]},
+  {q:"Quelqu'un dit « c'est dur » ou « c'est trop long ». Toi :",o:[
+    ["Je compatis, c'est vrai que c'est dur",0],["Je souris intérieurement",1],["Petit regard complice aux potes 😏",2],["« C'est ce qu'elle a dit ! » Impossible de me retenir",3]]},
+  {q:"Ton emoji préféré dans les conversations ?",grid:true,o:[
+    ["Le sourire",0,"🙂"],["L'ange",0,"😇"],["Le mort de rire",1,"😂"],["Le flamme",2,"🔥"],["Le petit sourire en coin",2,"😏"],["La pêche",3,"🍑"]]},
+  {q:"Regarde bien cette image. Tu vois quoi ?",img:"peach",o:[
+    ["Une pêche. Un fruit. Point.",0],["Un abricot ?",0],["Une pêche… bien mûre 😏",2],["Tu sais très bien ce que je vois",3]]},
+  {q:"Quelqu'un attrape ton téléphone et commence à fouiller :",o:[
+    ["Aucun souci, rien à cacher",0],["Petite gêne, y a des mèmes douteux",1],["Je lui arrache des mains en mode ninja",2],["Je jette le téléphone dans un lac et je change d'identité",3]]},
+  {q:"Dans une soirée entre potes, combien de temps avant que TU ramènes la conversation sur le cul ?",fixed:true,o:[
+    ["Jamais, c'est pas mon délire",0],["Seulement si quelqu'un d'autre commence",1],["Une petite heure, le temps de chauffer",2],["Trois minutes, montre en main ⏱️",3]]},
+  {q:"À la plage, tu regardes surtout :",o:[
+    ["La mer, le soleil, les mouettes",0],["Un peu les gens, comme tout le monde",1],["Le beach-volley… pour le sport, évidemment",2],["Tout le monde. Lunettes de soleil = mode espion activé 🕶️",3]]},
+  {q:"Scène chaude dans un film… pendant que tu regardes avec ta famille :",o:[
+    ["Je zappe ou je vais chercher à boire",0],["Silence de mort, je fixe le plafond",1],["Je sors une blague pour casser le malaise",2],["Je monte le son",3]]},
+  {q:"Que vois-tu dans ce magnifique paysage ?",img:"dunes",o:[
+    ["Deux jolies collines au coucher du soleil",0],["Un fond d'écran Windows",0],["Des collines… bien rondes 😏",2],["Arrête, c'est clairement un cul 🍑",3]]},
+  {q:"Le compliment que tu fais le plus souvent :",o:[
+    ["« T'as un beau sourire »",0],["« T'as de beaux yeux »",1],["« T'as un beau… dos »",2],["« Ce jean te va trop bien… surtout de dos »",3]]},
+  {q:"Action ou vérité, tu choisis :",o:[
+    ["Je regarde, je joue pas",0],["Vérité… mais je mens",1],["Action, tranquille",2],["Je propose direct des gages plus épicés 🌶️",3]]},
+  {q:"À la salle de sport, ton programme :",o:[
+    ["Je vais pas à la salle, j'ai Netflix",0],["Cardio tranquille, écouteurs dans les oreilles",1],["Squats tous les jours, priorité fessiers 🍑",2],["J'y vais surtout pour admirer les squats des autres",3]]},
+  {q:"Tu vois quoi sur cette image ?",img:"heart",o:[
+    ["Un cœur à l'envers",0],["Un cœur qui s'est cassé la figure",1],["Une fraise un peu bizarre ?",0],["Tu sais très bien ce que c'est 🍑",3]]},
+  {q:"Tes potes te surnomment plutôt :",o:[
+    ["L'ange du groupe 😇",0],["Le/la discret(e)",1],["Le/la coquin(e) 😏",2],["L'obsédé(e) de service, et c'est mérité",3]]},
+  {q:"Sur les réseaux, ton pouce like surtout :",o:[
+    ["Des chats, des mèmes et de la bouffe",0],["Les photos de mes potes",1],["Des photos de plage… pour le paysage",2],["Tout ce qui est en maillot. Le pouce est fatigué 👍",3]]},
+  {q:"Combien de fois par jour tu penses au cul ? (sois honnête)",fixed:true,o:[
+    ["Jamais, j'ai d'autres soucis dans la vie",0],["Une ou deux fois, max",1],["J'ai arrêté de compter",2],["Là, maintenant, pendant ce test",3]]},
+  {q:"Quelqu'un te parle de « pêche », de « melon » ou d'« aubergine » :",o:[
+    ["Je pense à faire une salade de fruits",0],["Je souris bêtement",1],["Je pense direct aux emojis, désolé",2],["Je ne pourrai plus jamais faire les courses normalement",3]]},
+  {q:"Ta technique de drague :",o:[
+    ["Je drague pas, je suis trop timide",0],["Le regard, le sourire, la patience",1],["Les blagues un peu coquines",2],["Au bout de 5 minutes je parle déjà de « venir boire un verre chez moi »",3]]},
+  {q:"Si tu étais un fruit, tu serais :",grid:true,o:[
+    ["La pomme",0,"🍎","Sage et classique"],["La fraise",1,"🍓","Mignon(ne)"],["La noix de coco",0,"🥥","Dur(e) à cuire"],["Les cerises",2,"🍒","Toujours par deux 😏"],["La banane",2,"🍌","Sans commentaire"],["La pêche",3,"🍑","Évidemment"]]},
+  {q:"Dernière question : t'as répondu honnêtement ?",fixed:true,o:[
+    ["Oui, à 100 %",0],["Globalement oui",1],["J'ai un peu minimisé…",2],["J'ai menti partout, je suis bien pire que ça",3]]}
+];
+
+const LEVELS = [
+  {max:15, t:"Moine Shaolin",e:"🧘",d:"Le cul ? Connais pas. {N} pense à ses impôts et à la météo. Respect… ou inquiétude ?"},
+  {max:35, t:"Ange innocent",e:"😇",d:"Un petit regard de temps en temps, mais {N} rougit tout de suite après. Trop mignon."},
+  {max:55, t:"Curieux assumé",e:"😏",d:"Ni saint ni obsédé : {N} regarde, rigole et assume. L'équilibre parfait."},
+  {max:75, t:"Chaud lapin",e:"🐰",d:"Blagues coquines, regards appuyés… {N} a clairement la tête ailleurs une bonne partie de la journée."},
+  {max:90, t:"Obsédé certifié",e:"🔥",d:"Diplôme officiel délivré. {N} ramène tout au même sujet et voit des fesses dans les nuages."},
+  {max:101,t:"Kiffeur de cul légendaire",e:"🍑👑",d:"Niveau maximum atteint. {N} ne regarde plus les gens dans les yeux depuis des années. Une légende vivante."}
+];
+const VOTE_BONUS = 5;
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+const IMG = {
+  peach:()=>`<svg viewBox="0 0 200 200" role="img" aria-label="Une pêche"><defs>
+    <radialGradient id="pg" cx=".38" cy=".38" r=".75"><stop offset="0" stop-color="#ffd0a8"/><stop offset=".55" stop-color="#ff9a76"/><stop offset="1" stop-color="#ef5f6e"/></radialGradient></defs>
+    <rect width="200" height="200" fill="#2e1c40"/>
+    <path d="M100,52 C55,34 22,72 28,118 C34,162 70,186 100,180 C130,186 166,162 172,118 C178,72 145,34 100,52 Z" fill="url(#pg)"/>
+    <path d="M100,55 C86,90 88,140 100,178" fill="none" stroke="#c9485a" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+    <ellipse cx="66" cy="92" rx="14" ry="22" fill="#fff" opacity=".18" transform="rotate(-20 66 92)"/>
+    <path d="M100,52 C98,40 100,32 104,26" fill="none" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/>
+    <path d="M103,40 C114,18 146,12 162,22 C148,40 124,48 103,40 Z" fill="#5fbf5a"/>
+    <path d="M106,39 C124,32 140,26 156,23" fill="none" stroke="#3c8f3a" stroke-width="2"/></svg>`,
+  dunes:()=>`<svg viewBox="0 0 200 200" role="img" aria-label="Deux collines au coucher du soleil"><defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1d5a"/><stop offset=".55" stop-color="#ff6f7d"/><stop offset="1" stop-color="#ffc58a"/></linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b07e"/><stop offset="1" stop-color="#c76f55"/></linearGradient></defs>
+    <rect width="200" height="200" fill="url(#sky)"/>
+    <circle cx="100" cy="92" r="30" fill="#ffe3a3" opacity=".95"/>
+    <circle cx="40" cy="40" r="1.4" fill="#fff" opacity=".8"/><circle cx="160" cy="30" r="1.2" fill="#fff" opacity=".7"/><circle cx="130" cy="55" r="1" fill="#fff" opacity=".6"/>
+    <path d="M0,200 L0,160 C15,92 92,86 100,146 C108,86 185,92 200,160 L200,200 Z" fill="url(#sand)"/>
+    <path d="M24,150 C40,118 70,112 84,130" fill="none" stroke="#fff" stroke-width="3" opacity=".22" stroke-linecap="round"/>
+    <path d="M116,130 C130,112 160,118 176,150" fill="none" stroke="#fff" stroke-width="3" opacity=".22" stroke-linecap="round"/></svg>`,
+  heart:()=>`<svg viewBox="0 0 200 200" role="img" aria-label="Un cœur à l'envers"><defs>
+    <radialGradient id="hg" cx=".4" cy=".6" r=".8"><stop offset="0" stop-color="#ff9db5"/><stop offset="1" stop-color="#e2335f"/></radialGradient></defs>
+    <rect width="200" height="200" fill="#2e1c40"/>
+    <g transform="rotate(180 100 108)"><path d="M100,172 C40,124 18,88 42,62 C62,40 92,46 100,72 C108,46 138,40 158,62 C182,88 160,124 100,172 Z" fill="url(#hg)"/></g>
+    <ellipse cx="68" cy="118" rx="12" ry="18" fill="#fff" opacity=".18" transform="rotate(25 68 118)"/></svg>`
+};
+
+/* ============================================================
+   ÉTAT
+   ============================================================ */
+const KEY="test_kiffeur_v1";
+const app=document.getElementById("app");
+let st=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newPlayer(name){return {name,answers:QS.map(()=>null),perm:QS.map(q=>{const idx=q.o.map((_,k)=>k);return q.fixed?idx:shuffle(idx);})};}
+const P=()=>st.players[st.cur];
+
+function score(p){
+  const pts=p.answers.reduce((s,a,i)=>s+(a===null?0:QS[i].o[a][1]),0);
+  return Math.round(pts/(QS.length*3)*100);
+}
+function finalScore(p){ return Math.min(100,score(p)+(st.votes[p.name]||0)*VOTE_BONUS); }
+function levelOf(v){ return LEVELS.find(l=>v<l.max); }
+
+/* ============================================================
+   ACCUEIL
+   ============================================================ */
+function renderStart(prefill){
+  const saved=load();
+  const names=prefill||(saved&&saved.players?saved.players.map(p=>p.name):["Nadir",""]);
+  const resumable=saved&&saved.screen&&saved.screen!=="start"&&saved.screen!=="result";
+  app.innerHTML=`
+  <section class="card fade center">
+    <span class="big-emoji wobble">🍑</span>
+    <h1>Qui est le plus gros <span class="g">kiffeur de cul</span> ?</h1>
+    <p class="lead">Le test ultime à faire entre potes. 20 questions, zéro filtre (ou presque), un seul gagnant. Chacun répond à son tour, et à la fin… le classement tombe. 😏</p>
+  </section>
+  <section class="card fade">
+    <h2>👥 Les joueurs</h2>
+    <p class="tiny" style="margin:0">Ajoute tous ceux qui jouent (de 1 à 10). Vous vous passez le téléphone ou l'ordi à tour de rôle.</p>
+    <div class="players" id="plist"></div>
+    <div class="actions">
+      <button class="btn small" id="add">+ Ajouter un joueur</button>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="go">C'est parti 🔥</button>
+      ${resumable?`<button class="btn" id="resume">Reprendre la partie en cours</button>`:""}
+      ${saved&&saved.screen==="result"?`<button class="btn" id="last">Voir le dernier classement</button>`:""}
+    </div>
+  </section>
+  <p class="disclaimer">Test 100 % pour rigoler, à faire entre potes majeurs et consentants (à répondre, hein 😇). Les résultats n'ont aucune valeur scientifique.</p>`;
+  const list=document.getElementById("plist");
+  const draw=()=>{
+    list.innerHTML=names.map((n,i)=>`<div class="prow"><span>${i+1}</span><input type="text" maxlength="20" placeholder="Prénom du joueur ${i+1}" value="${esc(n)}" data-i="${i}">${names.length>1?`<button title="Retirer" data-del="${i}">×</button>`:""}</div>`).join("");
+    list.querySelectorAll("input").forEach(inp=>{
+      inp.oninput=()=>names[+inp.dataset.i]=inp.value;
+      inp.onkeydown=e=>{ if(e.key==="Enter") document.getElementById("go").click(); };
+    });
+    list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{names.splice(+b.dataset.del,1);draw();});
+    document.getElementById("add").disabled=names.length>=10;
+  };
+  draw();
+  document.getElementById("add").onclick=()=>{ if(names.length<10){names.push("");draw();list.querySelector(`[data-i="${names.length-1}"]`).focus();} };
+  document.getElementById("go").onclick=()=>{
+    let clean=names.map(n=>n.trim()).filter(Boolean);
+    if(!clean.length){ toast("Mets au moins un prénom 😅"); return; }
+    // éviter les doublons de prénom
+    const seen={}; clean=clean.map(n=>{ seen[n]=(seen[n]||0)+1; return seen[n]>1?`${n} ${seen[n]}`:n; });
+    st={players:clean.map(newPlayer),cur:0,q:0,screen:"handoff",votes:{}};
+    save(); renderHandoff();
+  };
+  const r=document.getElementById("resume"); if(r) r.onclick=()=>{ st=saved; route(); };
+  const l=document.getElementById("last"); if(l) l.onclick=()=>{ st=saved; renderResult(); };
+}
+
+/* ============================================================
+   PASSAGE DE TÉLÉPHONE
+   ============================================================ */
+function renderHandoff(){
+  st.screen="handoff"; save();
+  const n=st.players.length, p=P();
+  app.innerHTML=`
+  <section class="card center fade" style="padding:40px 24px">
+    <span class="big-emoji">${n>1?"📱":"🍑"}</span>
+    ${n>1?`<p class="tiny" style="margin:0">Joueur ${st.cur+1} sur ${n}</p>`:""}
+    <h1 style="font-size:clamp(28px,6vw,42px)">${n>1?"Passe le téléphone à":"À toi de jouer,"}<br><span class="g">${esc(p.name)}</span></h1>
+    <p class="lead">${n>1?"Les autres, on regarde ailleurs 🙈 Pas de pression, pas de triche.":"Réponds honnêtement… personne ne regarde. Enfin, normalement. 👀"}</p>
+    <div class="actions c"><button class="btn primary" id="go">C'est moi, go ! 🚀</button></div>
+  </section>`;
+  document.getElementById("go").onclick=()=>{ st.q=0; renderQuiz(); };
+}
+
+/* ============================================================
+   QUESTIONS
+   ============================================================ */
+function renderQuiz(){
+  st.screen="quiz"; save();
+  const p=P(), i=st.q, q=QS[i];
+  const opts=p.perm[i].map((oi,pos)=>{
+    const o=q.o[oi], sel=p.answers[i]===oi?" sel":"";
+    if(q.grid) return `<button class="tile${sel}" data-oi="${oi}"><kbd>${pos+1}</kbd><span class="emo">${o[2]}</span><b>${o[0]}</b>${o[3]?`<small>${o[3]}</small>`:""}</button>`;
+    return `<button class="opt${sel}" data-oi="${oi}"><kbd>${pos+1}</kbd><span>${o[0]}</span></button>`;
+  }).join("");
+  app.innerHTML=`
+  <div class="topbar"><span class="who">🎮 ${esc(p.name)}</span><span>Question <b>${i+1}</b> / ${QS.length}</span></div>
+  <div class="progress"><i style="width:${(i/QS.length*100).toFixed(1)}%"></i></div>
+  <section class="card fade">
+    <div class="q-text">${q.q}</div>
+    ${q.img?`<figure class="hero-img" style="margin-top:0">${IMG[q.img]()}</figure>`:""}
+    <div class="${q.grid?"grid":"opts"}">${opts}</div>
+    <div class="q-foot">
+      <button class="btn ghost small" id="prev" ${i===0?"disabled":""}>← Retour</button>
+      <span class="tiny">Touches 1 à ${q.o.length}</span>
+    </div>
+  </section>
+  <p class="disclaimer"><a href="#" id="quit" style="color:inherit">Retour à l'accueil</a> (la partie est sauvegardée)</p>`;
+  app.querySelectorAll("[data-oi]").forEach(b=>b.onclick=()=>pick(+b.dataset.oi,b));
+  document.getElementById("prev").onclick=()=>{ if(st.q>0){ st.q--; renderQuiz(); } };
+  document.getElementById("quit").onclick=e=>{ e.preventDefault(); save(); renderStart(); };
+}
+let busy=false;
+function pick(oi,el){
+  if(busy) return; busy=true;
+  P().answers[st.q]=oi;
+  app.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));
+  if(el) el.classList.add("sel");
+  save();
+  setTimeout(()=>{
+    busy=false;
+    if(st.q<QS.length-1){ st.q++; renderQuiz(); window.scrollTo({top:0,behavior:"smooth"}); }
+    else playerDone();
+  },230);
+}
+document.addEventListener("keydown",e=>{
+  if(!st||st.screen!=="quiz"||e.target.tagName==="INPUT") return;
+  const n=parseInt(e.key,10), q=QS[st.q];
+  if(n>=1&&n<=q.o.length){ const oi=P().perm[st.q][n-1]; pick(oi,app.querySelector(`[data-oi="${oi}"]`)); }
+  else if((e.key==="Backspace"||e.key==="ArrowLeft")&&st.q>0){ st.q--; renderQuiz(); }
+});
+
+function playerDone(){
+  const last=st.cur>=st.players.length-1;
+  if(st.players.length===1){ st.screen="drum"; save(); renderDrum(); return; }
+  st.screen="done"; save();
+  app.innerHTML=`
+  <section class="card center fade" style="padding:40px 24px">
+    <span class="big-emoji">✅</span>
+    <h1 style="font-size:clamp(26px,5.5vw,38px)">Réponses de <span class="g">${esc(P().name)}</span> enregistrées</h1>
+    <p class="lead">Résultat gardé secret jusqu'à la fin 🤫</p>
+    <div class="actions c"><button class="btn primary" id="next">${last?"Passer au vote des potes 🗳️":"Joueur suivant →"}</button></div>
+  </section>`;
+  document.getElementById("next").onclick=()=>{
+    if(last){ renderVote(); }
+    else { st.cur++; renderHandoff(); }
+  };
+}
+
+/* ============================================================
+   VOTE DES POTES
+   ============================================================ */
+function renderVote(){
+  st.screen="vote"; save();
+  const total=st.players.length;
+  const used=()=>Object.values(st.votes).reduce((a,b)=>a+b,0);
+  let first=true;
+  const draw=()=>{
+    const left=total-used();
+    app.innerHTML=`
+    <section class="card${first?" fade":""}">
+      <div class="center"><span class="big-emoji">🗳️</span>
+      <h2 style="font-size:26px">Le vote des potes</h2>
+      <p class="lead">Avant les résultats : selon vous, <b>qui est le plus gros kiffeur</b> ? Chacun a 1 vote (on peut voter pour soi si on assume 😏).<br>Chaque vote = <b>+${VOTE_BONUS} %</b> de bonus.</p>
+      <p style="margin:14px 0 18px;font-weight:700">Votes restants : <span class="g" style="font-size:22px">${left}</span> / ${total}</p></div>
+      ${st.players.map((p,i)=>{const c=st.votes[p.name]||0;return `<div class="vrow"><span class="n">${esc(p.name)}</span><button data-m="${i}" ${c?"":"disabled"} aria-label="Retirer un vote">−</button><span class="c">${c}</span><button data-p="${i}" ${left?"":"disabled"} aria-label="Ajouter un vote">+</button></div>`;}).join("")}
+      <div class="actions c">
+        <button class="btn primary" id="reveal">Révéler le classement 🥁</button>
+        <button class="btn ghost" id="skip">Passer le vote</button>
+      </div>
+    </section>`;
+    app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const n=st.players[+b.dataset.p].name;st.votes[n]=(st.votes[n]||0)+1;save();draw();});
+    app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const n=st.players[+b.dataset.m].name;st.votes[n]=Math.max(0,(st.votes[n]||0)-1);save();draw();});
+    document.getElementById("reveal").onclick=()=>renderDrum();
+    document.getElementById("skip").onclick=()=>{ st.votes={}; renderDrum(); };
+    first=false;
+  };
+  draw();
+}
+
+/* ============================================================
+   ROULEMENT DE TAMBOUR
+   ============================================================ */
+function renderDrum(){
+  st.screen="drum"; save();
+  const msgs=["Analyse des regards insistants…","Calcul du nombre de blagues douteuses…","Vérification de l'historique (on rigole)…","Comptage des pêches 🍑…"];
+  app.innerHTML=`<section class="card center fade" style="padding:46px 24px"><span class="drum">🥁</span><h2 style="margin-top:16px;font-size:24px">Roulement de tambour…</h2><p class="lead" id="dm">${msgs[0]}</p></section>`;
+  let k=0; const t=setInterval(()=>{ k++; if(k<msgs.length){ document.getElementById("dm").textContent=msgs[k]; } else { clearInterval(t); st.screen="result"; save(); renderResult(); } },700);
+}
+
+/* ============================================================
+   RÉSULTATS
+   ============================================================ */
+function renderResult(){
+  const ranked=st.players.map(p=>({p,s:score(p),f:finalScore(p),v:st.votes[p.name]||0})).sort((a,b)=>b.f-a.f||b.s-a.s);
+  const solo=ranked.length===1, W=ranked[0], WL=levelOf(W.f);
+  const tie=!solo&&ranked[1].f===W.f;
+  const medals=["🥇","🥈","🥉"];
+  let html=`
+  <section class="card center winner fade">
+    <span class="crown">${solo?WL.e:"👑"}</span>
+    <p class="tiny" style="margin:0;text-transform:uppercase;letter-spacing:.08em;font-weight:700">${solo?"Verdict officiel":(tie?"Égalité au sommet !":"Le plus gros kiffeur de cul est…")}</p>
+    <div class="name g">${tie?ranked.filter(r=>r.f===W.f).map(r=>esc(r.p.name)).join(" & "):esc(W.p.name)}</div>
+    <p class="lead">${solo?`<b>${W.f} %</b> · ${WL.t}`:`avec <b>${W.f} %</b> · ${WL.e} ${WL.t}`}</p>
+    ${!solo?podium(ranked):""}
+  </section>`;
+  if(ranked.length>3){
+    html+=`<section class="card fade"><h2>📊 Classement complet</h2><div class="rank">${ranked.map((r,i)=>`
+      <div class="rrow"><span class="rk">${medals[i]||i+1}</span><span class="rn">${esc(r.p.name)}</span><span class="bt"><span class="bf" data-w="${r.f}"></span></span><span class="rv">${r.f} %</span></div>`).join("")}</div></section>`;
+  }
+  html+=ranked.map((r,i)=>playerCard(r,i,solo)).join("");
+  html+=`
+  <div class="actions c">
+    <button class="btn primary" id="copy">📋 Copier ${solo?"le résultat":"le classement"}</button>
+    <button class="btn" id="replay">🔁 Rejouer avec les mêmes</button>
+    <button class="btn" id="new">🆕 Nouvelle partie</button>
+  </div>
+  <p class="disclaimer">Test 100 % pour rigoler, aucune valeur scientifique. On ne juge personne… enfin, un peu quand même. 😏</p>`;
+  app.innerHTML=html;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    app.querySelectorAll(".bf").forEach(b=>b.style.width=b.dataset.w+"%");
+    app.querySelectorAll(".vl").forEach(c=>c.setAttribute("stroke-dasharray",`${c.dataset.v} 100`));
+  }));
+  confetti();
+  document.getElementById("copy").onclick=()=>copy(summary(ranked));
+  document.getElementById("replay").onclick=()=>{ st={players:st.players.map(p=>newPlayer(p.name)),cur:0,q:0,screen:"handoff",votes:{}}; save(); renderHandoff(); window.scrollTo({top:0}); };
+  document.getElementById("new").onclick=()=>{ const names=st.players.map(p=>p.name); try{localStorage.removeItem(KEY);}catch(e){} st=null; renderStart(names); window.scrollTo({top:0}); };
+}
+function podium(r){
+  const slot=(x,cls,rank)=>x?`<div class="pod ${cls}"><div class="pn">${esc(x.p.name)}</div><div class="ps">${x.f} %</div><div class="blk">${rank}</div></div>`:`<div class="pod"></div>`;
+  return `<div class="podium">${slot(r[1],"p2",2)}${slot(r[0],"p1",1)}${r[2]?slot(r[2],"p3",3):""}</div>`;
+}
+function playerCard(r,i,solo){
+  const L=levelOf(r.f), p=r.p;
+  const hot=p.answers.map((a,qi)=>a===null?null:{qi,pts:QS[qi].o[a][1],txt:QS[qi].o[a][0]}).filter(x=>x&&x.pts>=2).sort((a,b)=>b.pts-a.pts).slice(0,3);
+  const medal=solo?"":(["🥇","🥈","🥉"][i]||`#${i+1}`)+" ";
+  return `
+  <section class="card fade">
+    <div class="pcard">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="tr"/><circle cx="60" cy="60" r="50" class="vl" pathLength="100" stroke-dasharray="0 100" data-v="${r.f}" ${r.f?"":'style="display:none"'}/></svg><div class="num"><span>${r.f}<small>%</small></span></div></div>
+      <div>
+        <div class="pname">${medal}${esc(p.name)}</div>
+        <div class="ptitle">${L.e} ${L.t}</div>
+        <p class="pdesc">${L.d.replace(/\{N\}/g,esc(p.name))}</p>
+        ${r.v?`<span class="bonus">🗳️ ${r.v} vote${r.v>1?"s":""} des potes (+${r.v*VOTE_BONUS} %) · score du quiz : ${r.s} %</span>`:""}
+      </div>
+    </div>
+    ${hot.length?`<ul class="hot">${hot.map(h=>`<li><small>${QS[h.qi].q}</small>🔥 ${h.txt}</li>`).join("")}</ul>`:`<ul class="hot"><li>😇 Aucune réponse chaude. Rien à signaler, circulez.</li></ul>`}
+  </section>`;
+}
+function summary(r){
+  if(r.length===1){ const L=levelOf(r[0].f); return `🍑 Test du kiffeur de cul\n${r[0].p.name} : ${r[0].f} % → ${L.e} ${L.t}`; }
+  const m=["🥇","🥈","🥉"];
+  return `🍑 Qui est le plus gros kiffeur de cul ?\n\n`+r.map((x,i)=>`${m[i]||(i+1)+"."} ${x.p.name} — ${x.f} % (${levelOf(x.f).t})`).join("\n")+`\n\n👑 Le grand gagnant : ${r[0].p.name} !`;
+}
+function confetti(){
+  const box=document.createElement("div"); box.className="confetti"; document.body.appendChild(box);
+  const set=["🍑","🔥","😏","🍑","💋","🍑","✨"];
+  for(let i=0;i<34;i++){ const e=document.createElement("i"); e.textContent=set[i%set.length]; e.style.left=Math.random()*100+"vw"; e.style.animationDuration=(2.2+Math.random()*2.2)+"s"; e.style.animationDelay=(Math.random()*.9)+"s"; e.style.fontSize=(18+Math.random()*18)+"px"; box.appendChild(e); }
+  setTimeout(()=>box.remove(),5500);
+}
+function copy(t){
+  const ok=()=>toast("Copié ✔ Balance-le dans le groupe 😏");
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb();
+  function fb(){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");ok();}catch(e){toast("Copie impossible");} ta.remove(); }
+}
+function toast(m){ const el=document.getElementById("toast"); el.textContent=m; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),1900); }
+
+/* ============================================================
+   DÉMARRAGE
+   ============================================================ */
+function route(){
+  const s=st.screen;
+  if(s==="handoff") renderHandoff();
+  else if(s==="quiz") renderQuiz();
+  else if(s==="done") playerDone();
+  else if(s==="vote") renderVote();
+  else if(s==="drum"||s==="result"){ st.screen="result"; renderResult(); }
+  else renderStart();
+}
+(function init(){
+  const saved=load();
+  if(saved&&saved.screen==="result"&&saved.players){ st=saved; renderResult(); }
+  else renderStart();
+})();
+</script>
+<a href="../" class="back-home" style="position:fixed;left:12px;bottom:12px;z-index:9999;font:600 13px/1 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 13px;border-radius:999px;background:rgba(10,10,20,.72);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">&larr; Tous les tests</a>
+</body>
+</html>
