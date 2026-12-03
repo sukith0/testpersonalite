@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel perso de South Park es-tu ?</title>
+<style>
+:root{--ink:#161616;--paper:#fffaf0;--red:#d62828;--yellow:#f2c12e;--blue:#2f5fd0;--green:#2e8b3a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;background:linear-gradient(180deg,#7cc2ec 0%,#b9e0f6 55%,#eef6fb 100%) fixed}
+button{font:inherit;color:inherit}
+#scene{position:fixed;left:0;right:0;bottom:0;height:42vh;pointer-events:none;z-index:0}
+#scene svg{width:100%;height:100%;display:block}
+#app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:26px 16px 80px}
+.paper{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 rgba(0,0,0,.85)}
+.tilt-l{transform:rotate(-1deg)}.tilt-r{transform:rotate(.8deg)}
+.btn{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;font-size:17px;padding:14px 26px;border:3px solid var(--ink);border-radius:12px;background:var(--yellow);box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s;color:var(--ink)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff}.btn.white{background:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.fade{animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.94) rotate(-1deg)}to{opacity:1;transform:none}}
+.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.title{text-align:center;padding:8px 0 4px}
+.title h1{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;font-size:clamp(34px,7vw,64px);line-height:1;margin:8px 0;color:#fff;
+  -webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink)}
+.title h1 span{color:var(--yellow)}
+.title p{max-width:600px;margin:10px auto 22px;font-size:18px}
+.lineup{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:640px;margin:10px auto 6px}
+.lineup svg{width:100%;height:auto;display:block}
+
+.hud{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-family:"Arial Black",Impact,sans-serif;font-size:14px}
+.prog{flex:1;height:18px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
+.prog i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--red) 0 10px,#e94c4c 10px 20px);transition:width .35s}
+.qcard{padding:26px 22px}
+.qtag{display:inline-block;font-family:"Arial Black",Impact,sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:#fff;padding:4px 10px;border-radius:6px}
+.qt{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;font-size:clamp(21px,3.4vw,28px);line-height:1.2;margin:12px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 16px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;font-size:17px;font-weight:600;transition:transform .08s,background .12s}
+.opt:hover{background:#fff3c4;transform:translate(-1px,-1px)}
+.opt.sel{background:var(--yellow)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:"Arial Black",Impact,sans-serif;font-size:13px;background:#f4f7fb}
+.hats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.hat{background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;padding:10px 6px 12px;font-weight:700;font-size:14px;line-height:1.25;text-align:center;transition:transform .08s,background .12s}
+.hat:hover{background:#fff3c4;transform:translate(-1px,-1px)}
+.hat.sel{background:var(--yellow)}
+.hat svg{width:78%;height:auto;display:block;margin:0 auto 6px}
+.qfoot{display:flex;justify-content:space-between;margin-top:18px}
+.link{background:none;border:0;cursor:pointer;font-weight:800;text-decoration:underline;padding:6px}
+.link:disabled{opacity:.3;cursor:default;text-decoration:none}
+
+.reveal{text-align:center;padding:24px 20px 26px;position:relative;overflow:hidden}
+.reveal .kick{font-family:"Arial Black",Impact,sans-serif;font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+.stage{position:relative;max-width:340px;margin:10px auto 0;padding-top:4px}
+.stage .bg{position:absolute;inset:auto 0 0 0;height:58%;border-radius:12px;overflow:hidden;border:3px solid var(--ink)}
+.stage .bg svg{width:100%;height:100%;display:block}
+.stage .who{position:relative;width:64%;margin:0 auto 18px}
+.stage .who svg{width:100%;height:auto;display:block}
+.pname{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;font-size:clamp(32px,6.5vw,54px);line-height:1;margin:16px 0 4px;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink)}
+.ptag{font-weight:800;font-size:18px}
+.pct{display:inline-block;margin:14px 0 6px;font-family:"Arial Black",Impact,sans-serif;font-size:22px;background:var(--yellow);border:3px solid var(--ink);border-radius:999px;padding:6px 18px;box-shadow:3px 3px 0 var(--ink)}
+.pdesc{max-width:620px;margin:12px auto 0;font-size:18px}
+.sec{padding:22px;margin-top:22px}
+.sec h2{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;font-size:22px;margin:0 0 4px}
+.sec .hint{margin:0 0 14px;color:#555}
+.why{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.why li{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px 10px 40px;position:relative;font-weight:600}
+.why li::before{content:"✔";position:absolute;left:12px;top:9px;color:var(--green);font-weight:900}
+.duo{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.alts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mini{background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:10px 6px;cursor:pointer;text-align:center;transition:transform .08s}
+.mini:hover{transform:translate(-1px,-1px) rotate(-1deg)}
+.mini svg{width:78%;height:auto;display:block;margin:0 auto 6px}
+.mini b{display:block;font-size:13.5px;line-height:1.15}
+.mini small{display:block;font-weight:800;color:var(--red)}
+.mini.me{background:#fff3c4}
+.enemy{display:flex;gap:14px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:12px;cursor:pointer;width:100%;text-align:left;box-shadow:3px 3px 0 var(--ink)}
+.enemy svg{width:84px;height:auto;flex:none}
+.enemy b{font-family:"Arial Black",Impact,sans-serif;font-size:19px;display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,20,30,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 14px}
+.modal .paper{width:min(560px,100%)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--yellow);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:900;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;z-index:60;pointer-events:none}
+.toast.show{opacity:1}
+footer{position:relative;z-index:1;text-align:center;font-size:12.5px;color:#333;max-width:760px;margin:0 auto 22px;padding:10px 16px;background:rgba(255,255,255,.88);border:2px solid var(--ink);border-radius:10px}
+@media (max-width:700px){.duo{grid-template-columns:1fr}.hats{grid-template-columns:repeat(2,1fr)}.alts{grid-template-columns:repeat(2,1fr)}.lineup{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<main id="app"></main>
+<footer>Fan-test non officiel, fait pour rigoler. South Park et ses personnages appartiennent à Comedy Central et Paramount. Les illustrations du test sont des créations originales, pas les personnages de la série.</footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* =====================================================================
+   ILLUSTRATIONS ORIGINALES : un badge en papier découpé par personnalité
+   ===================================================================== */
+const INK="#161616";
+const S=`stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+const SYM={
+  stan:`<circle cx="100" cy="100" r="42" fill="#fff" ${S}/><polygon points="100,62 112,100 100,138 88,100" fill="#d62828" ${S}/><polygon points="100,100 112,100 100,138" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="100" cy="100" r="6" fill="${INK}"/>`,
+  kyle:`<path d="M100,52 C74,52 62,74 66,92 C69,106 82,112 84,126 L116,126 C118,112 131,106 134,92 C138,74 126,52 100,52 Z" fill="#fff6a5" ${S}/><rect x="84" y="126" width="32" height="22" rx="5" fill="#bdbdbd" ${S}/><path d="M100,8 V26 M48,34 L60,46 M152,34 L140,46" ${S} fill="none"/>`,
+  cartman:`<path d="M54,132 L60,72 L84,96 L100,60 L116,96 L140,72 L146,132 Z" fill="#f2c12e" ${S}/><rect x="52" y="132" width="96" height="16" rx="4" fill="#f2c12e" ${S}/><circle cx="100" cy="110" r="8" fill="#d62828" stroke="${INK}" stroke-width="3"/>`,
+  kenny:`<ellipse cx="100" cy="56" rx="34" ry="10" fill="none" stroke="#f2c12e" stroke-width="8"/><ellipse cx="100" cy="56" rx="34" ry="10" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M68,150 L68,104 C68,82 84,70 100,70 C116,70 132,82 132,104 L132,150 L120,140 L110,150 L100,140 L90,150 L80,140 Z" fill="#fff" ${S}/><circle cx="88" cy="104" r="5" fill="${INK}"/><circle cx="112" cy="104" r="5" fill="${INK}"/>`,
+  butters:`<path d="M100,148 C60,120 48,98 56,80 C64,62 88,60 100,80 C112,60 136,62 144,80 C152,98 140,120 100,148 Z" fill="#ff8fab" ${S}/><path d="M84,98 Q100,112 116,98" ${S} fill="none"/><circle cx="86" cy="86" r="3.5" fill="${INK}"/><circle cx="114" cy="86" r="3.5" fill="${INK}"/>`,
+  wendy:`<path d="M52,92 L120,62 L120,138 L52,108 Z" fill="#fff" ${S}/><rect x="40" y="88" width="16" height="24" rx="4" fill="#8e44ad" ${S}/><path d="M66,112 L74,140 L88,138 L84,118" fill="#fff" ${S}/><path d="M134,80 L150,70 M136,100 H156 M134,120 L150,130" ${S}/>`,
+  tweek:`<path d="M62,82 H128 V136 C128,148 118,154 108,154 H82 C72,154 62,148 62,136 Z" fill="#fff" ${S}/><path d="M128,94 C150,94 150,128 128,128" fill="none" ${S}/><path d="M70,84 Q95,96 120,84" fill="#6d4c41" stroke="${INK}" stroke-width="3"/><path d="M80,66 l6,-8 l-6,-8 l6,-8 M100,66 l6,-8 l-6,-8 l6,-8 M120,66 l6,-8 l-6,-8 l6,-8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`,
+  craig:`<path d="M40,88 H160" ${S}/><rect x="46" y="88" width="46" height="34" rx="12" fill="${INK}"/><rect x="108" y="88" width="46" height="34" rx="12" fill="${INK}"/><path d="M92,98 Q100,92 108,98" ${S} fill="none"/><path d="M58,96 L68,96" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M120,96 L130,96" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M82,146 H118" ${S}/>`,
+  token:`<circle cx="100" cy="100" r="46" fill="#f2c12e" ${S}/><circle cx="100" cy="100" r="34" fill="none" stroke="${INK}" stroke-width="3"/><text x="100" y="118" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="52" fill="${INK}">€</text>`,
+  jimmy:`<rect x="82" y="48" width="36" height="58" rx="18" fill="#cfd8dc" ${S}/><path d="M86,64 H114 M86,78 H114 M86,92 H114" stroke="${INK}" stroke-width="3"/><path d="M68,96 C68,128 132,128 132,96" fill="none" ${S}/><path d="M100,122 V148 M80,150 H120" ${S}/>`,
+  clyde:`<path d="M100,46 C100,46 62,94 62,118 C62,140 80,154 100,154 C120,154 138,140 138,118 C138,94 100,46 100,46 Z" fill="#81d4fa" ${S}/><path d="M80,120 C80,134 90,142 100,142" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,
+  randy:`<path d="M100,40 C122,58 130,86 128,122 H72 C70,86 78,58 100,40 Z" fill="#fff" ${S}/><circle cx="100" cy="84" r="12" fill="#81d4fa" ${S}/><path d="M72,104 L52,134 L74,126 Z M128,104 L148,134 L126,126 Z" fill="#d62828" ${S}/><path d="M86,124 L92,154 L100,140 L108,154 L114,124" fill="#f2c12e" ${S}/>`,
+  garrison:`<path d="M100,70 C78,58 54,70 56,100 C58,132 82,152 100,146 C118,152 142,132 144,100 C146,70 122,58 100,70 Z" fill="#d62828" ${S}/><path d="M100,70 C100,56 106,46 116,42" fill="none" ${S}/><path d="M104,58 C116,44 136,46 140,54 C128,62 112,62 104,58 Z" fill="#7cb342" ${S}/><circle cx="130" cy="112" r="12" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>`,
+  mackey:`<path d="M44,60 H156 Q164,60 164,68 V122 Q164,130 156,130 H90 L66,150 L72,130 H44 Q36,130 36,122 V68 Q36,60 44,60 Z" fill="#fff" ${S}/><circle cx="74" cy="95" r="7" fill="${INK}"/><circle cx="100" cy="95" r="7" fill="${INK}"/><circle cx="126" cy="95" r="7" fill="${INK}"/>`,
+  pc:`<rect x="70" y="92" width="60" height="16" rx="4" fill="#9e9e9e" ${S}/><rect x="44" y="70" width="18" height="60" rx="5" fill="${INK}"/><rect x="58" y="78" width="14" height="44" rx="4" fill="#616161" ${S}/><rect x="138" y="70" width="18" height="60" rx="5" fill="${INK}"/><rect x="128" y="78" width="14" height="44" rx="4" fill="#616161" ${S}/>`,
+  sheila:`<rect x="52" y="46" width="96" height="66" rx="6" fill="#fff" ${S}/><path d="M100,112 V158" ${S}/><text x="100" y="98" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="50" fill="#d62828" stroke="${INK}" stroke-width="2">!!</text>`,
+  tp:`<path d="M62,120 C46,120 44,98 60,94 C58,74 82,66 92,80 C98,62 126,64 128,84 C146,82 154,104 140,116 C150,130 134,146 120,138 C112,152 88,152 82,140 C68,146 56,134 62,120 Z" fill="#c5e1a5" ${S}/><path d="M80,108 Q92,100 104,108 M108,118 Q120,110 130,118" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`,
+  timmy:`<path d="M64,140 C48,124 56,104 74,108 L118,64 L128,74 L84,118 C88,136 70,150 64,140 Z" fill="#ff7043" ${S}/><path d="M118,64 L138,44 L150,52 L134,74 Z" fill="#5d4037" ${S}/><path d="M66,122 L82,138 M72,116 L88,132" stroke="${INK}" stroke-width="3"/><path d="M150,96 l8,-4 M152,112 l10,2 M44,72 l-8,-6" ${S}/>`
+};
+function token(id){
+  const c=BYID[id];
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="106" cy="106" r="88" fill="rgba(0,0,0,.85)"/><circle cx="100" cy="100" r="88" fill="${c.col}" ${S}/><circle cx="100" cy="100" r="72" fill="rgba(255,255,255,.35)" stroke="${INK}" stroke-width="3" stroke-dasharray="7 7"/>${SYM[id]}</svg>`;
+}
+const HATSVG=[
+  `<path d="M26,92 C26,44 58,30 80,30 C102,30 134,44 134,92 Z" fill="#43a047" ${S}/><rect x="22" y="86" width="116" height="20" rx="8" fill="#fff" ${S}/><circle cx="80" cy="24" r="13" fill="#fff" ${S}/>`,
+  `<path d="M28,96 L18,138 L40,134 L44,98 Z M132,96 L142,138 L120,134 L116,98 Z" fill="#a1887f" ${S}/><path d="M28,98 C28,48 56,32 80,32 C104,32 132,48 132,98 Z" fill="#8d6e63" ${S}/><rect x="24" y="88" width="112" height="20" rx="8" fill="#d7ccc8" ${S}/>`,
+  `<path d="M22,96 C22,40 56,28 80,28 C104,28 138,40 138,96 Z" fill="#78909c" ${S}/><rect x="18" y="88" width="124" height="22" rx="9" fill="#cfd8dc" ${S}/><circle cx="80" cy="22" r="15" fill="#cfd8dc" ${S}/><path d="M30,118 H130 V150 H30 Z" fill="#455a64" ${S}/>`,
+  `<ellipse cx="80" cy="84" rx="62" ry="58" fill="#558b2f" ${S}/><ellipse cx="80" cy="96" rx="30" ry="18" fill="#bdbdbd" ${S}/><ellipse cx="80" cy="96" rx="20" ry="10" fill="#424242"/><path d="M70,114 L66,140 M90,114 L94,140" ${S}/>`,
+  `<path d="M30,96 L22,134 L38,132 L42,98 Z M130,96 L138,134 L122,132 L118,98 Z" fill="#c62828" ${S}/><path d="M22,134 L20,154 M138,134 L140,154" ${S}/><path d="M30,98 C30,48 58,32 80,32 C102,32 130,48 130,98 Z" fill="#c62828" ${S}/><path d="M36,80 H124 M34,90 H126" stroke="#fff" stroke-width="5"/><circle cx="80" cy="26" r="11" fill="#fff" ${S}/>`,
+  `<ellipse cx="86" cy="78" rx="62" ry="22" fill="#263238" ${S} transform="rotate(-10 86 78)"/><rect x="80" y="48" width="12" height="12" rx="3" fill="#263238" ${S}/>`,
+  `<path d="M24,100 C24,48 56,36 80,36 C104,36 136,48 136,100 C120,78 104,86 96,72 C88,84 70,74 58,86 C48,76 34,84 24,100 Z" fill="#fff176" ${S}/><path d="M60,104 Q80,116 100,104" fill="none" ${S}/>`,
+  `<path d="M22,104 L28,60 L44,74 L50,38 L64,60 L76,26 L88,56 L100,30 L106,62 L122,44 L124,76 L140,66 L136,104 Z" fill="#fdd835" ${S}/><path d="M14,40 l-8,-4 M146,36 l8,-6 M12,74 l-8,2 M150,82 l8,2" ${S}/>`
+];
+const hatSvg=k=>`<svg viewBox="0 0 160 160" aria-hidden="true">${HATSVG[k]}</svg>`;
+function town(){
+  return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <polygon points="-10,150 60,40 120,110 180,30 250,120 310,50 410,140 410,200 -10,200" fill="#e9eef5" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="60,40 74,64 64,60 54,74 46,62" fill="#fff" stroke="${INK}" stroke-width="2"/>
+    <polygon points="180,30 196,58 184,52 172,66 164,52" fill="#fff" stroke="${INK}" stroke-width="2"/>
+    <polygon points="310,50 324,74 314,70 302,82 296,70" fill="#fff" stroke="${INK}" stroke-width="2"/>
+    ${[20,48,330,360,388].map((x,i)=>`<polygon points="${x},${150-(i%2)*8} ${x-14},178 ${x+14},178" fill="#2e7d32" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><rect x="${x-3}" y="178" width="6" height="8" fill="#6b4226" stroke="${INK}" stroke-width="2"/>`).join("")}
+    <path d="M-10,176 Q100,164 200,174 T410,170 V210 H-10 Z" fill="#fff" stroke="${INK}" stroke-width="3"/>
+  </svg>`;
+}
+
+/* =====================================================================
+   PERSONNAGES
+   axes : méchanceté, intelligence, chaos, anxiété, morale, leadership,
+          flegme, naïveté, humour, vulgarité, sociabilité, obsessions,
+          âge mental adulte, argent
+   ===================================================================== */
+const AX=["mal","int","chaos","anx","mor","lead","cool","naif","drole","vulg","soc","obs","adu","arg"];
+const AXI={}; AX.forEach((k,i)=>AXI[k]=i);
+const CH=[
+  {id:"stan",n:"Stan Marsh",col:"#2f5fd0",tag:"Le gars normal (enfin, presque)",ax:[1,3,1,2,3,2,3,1,2,1,2,1,0,1],
+   d:"Le plus normal de la bande… ce qui, à South Park, veut déjà dire beaucoup. Tu as un bon fond, tu vois toutes les absurdités du monde et tu soupires. Beaucoup."},
+  {id:"kyle",n:"Kyle Broflovski",col:"#2e8b3a",tag:"La voix de la raison",ax:[1,4,1,2,4,3,1,1,1,1,2,2,0,1],
+   d:"Tu t'énerves contre les injustices, tu as toujours un argument, et tu finis souvent par un petit discours où tu as appris quelque chose aujourd'hui."},
+  {id:"cartman",n:"Eric Cartman",col:"#d62828",tag:"Respectez son autorité",ax:[4,3,4,1,0,4,1,0,3,3,1,3,0,3],
+   d:"Manipulateur, égoïste et prêt à tout pour gagner. Tu as un plan pour chaque situation, et aucun n'est moral. Il faut reconnaître que tu es redoutablement malin."},
+  {id:"kenny",n:"Kenny McCormick",col:"#f28a1f",tag:"Mystérieux, immortel et très cru",ax:[1,2,3,1,3,1,4,1,3,4,1,1,0,0],
+   d:"On ne comprend pas toujours ce que tu dis, mais tu es bien plus profond qu'il n'y paraît. Humour ultra cru, galères en série, et tu reviens toujours. Toujours."},
+  {id:"butters",n:"Butters Stotch",col:"#f6c90e",tag:"Trop gentil pour ce monde",ax:[0,1,1,3,2,0,0,4,2,0,2,1,0,1],
+   d:"Gentil, naïf et sincère. Tout le monde profite de toi, mais tu gardes le sourire. Attention quand même : ton côté Professeur Chaos sommeille quelque part."},
+  {id:"wendy",n:"Wendy Testaburger",col:"#8e44ad",tag:"Celle qui a (souvent) raison",ax:[1,4,1,1,4,4,2,1,1,0,3,2,0,1],
+   d:"Intelligente, engagée et pas du genre à te laisser faire. Tu mènes les combats que les autres n'osent pas mener, et tu as souvent raison. Ça agace."},
+  {id:"tweek",n:"Tweek Tweak",col:"#8d6e63",tag:"Trop de pression !",ax:[0,2,2,4,2,0,0,2,1,0,1,3,0,1],
+   d:"Tout t'angoisse : les complots, les gnomes, la pression. Tu trembles un peu, mais tu as un cœur énorme… et une relation compliquée avec le café."},
+  {id:"craig",n:"Craig Tucker",col:"#546e7a",tag:"Le flegme incarné",ax:[1,2,1,0,2,2,4,1,2,2,2,1,0,1],
+   d:"Rien ne t'impressionne. Tu réponds à tout avec un haussement d'épaules. Tu as l'air de t'en ficher, mais tes potes peuvent compter sur toi."},
+  {id:"token",n:"Token Black",col:"#00897b",tag:"Le plus raisonnable de la classe",ax:[0,3,0,1,3,2,3,1,1,0,3,1,0,4],
+   d:"De l'argent, de la classe et du bon sens. Tu regardes les autres faire n'importe quoi avec une patience infinie."},
+  {id:"jimmy",n:"Jimmy Valmer",col:"#ec407a",tag:"Le comique de la bande",ax:[1,3,2,1,2,2,2,1,4,2,3,2,0,1],
+   d:"Tu transformes tout en blague, tu adores la scène et rien ne t'arrête. Quel public formidable ce soir !"},
+  {id:"timmy",n:"Timmy Burch",col:"#c0ca33",tag:"L'enthousiasme pur",ax:[0,2,2,1,3,2,1,2,3,1,3,2,0,1],
+   d:"Une énergie incroyable et un enthousiasme contagieux. Pas besoin de longs discours : un seul mot bien placé, avec la bonne intonation, et tout le monde te comprend. Et en plus, tu as monté le meilleur groupe de rock de la ville."},
+  {id:"clyde",n:"Clyde Donovan",col:"#29b6f6",tag:"Le grand sensible",ax:[1,1,1,3,1,1,1,3,2,1,3,1,0,1],
+   d:"Tu pleures facilement et tu suis le mouvement. Pas le plus malin ni le plus courageux, mais toujours partant pour la prochaine bêtise."},
+  {id:"randy",n:"Randy Marsh",col:"#ff7043",tag:"L'adulte qui ne grandira jamais",ax:[1,1,4,2,1,2,0,2,3,3,2,4,4,2],
+   d:"Chaque nouvelle mode devient ton obsession, chaque idée devient un projet démesuré. Ta famille a honte de toi. Toi, tu es fier."},
+  {id:"garrison",n:"Monsieur Garrison",col:"#7cb342",tag:"Imprévisible et capable de tout",ax:[3,2,4,2,0,3,1,1,3,3,1,3,4,1],
+   d:"Amer, imprévisible et capable du pire. Tu changes d'avis comme de chemise, et tu as un avis très tranché sur absolument tout."},
+  {id:"mackey",n:"Monsieur Mackey",col:"#b39ddb",tag:"Le conseiller, m'kay",ax:[0,2,0,2,3,1,1,2,1,0,1,1,4,1],
+   d:"Bienveillant, un peu maladroit, tu donnes des conseils à tout le monde, même quand personne n'en demande. Tu fais de ton mieux, m'kay ?"},
+  {id:"pc",n:"PC Principal",col:"#3949ab",tag:"Militant version gros bras",ax:[2,2,2,1,3,4,1,1,2,1,2,4,4,1],
+   d:"Tu défends les bonnes causes à 200 %, en hurlant, avec des muscles et des « bro ». Ton cœur est pur, ta voix est très forte."},
+  {id:"sheila",n:"Sheila Broflovski",col:"#ad1457",tag:"La croisade permanente",ax:[2,2,3,2,3,4,0,1,1,0,2,4,4,1],
+   d:"Quand une cause te tient à cœur, rien ne t'arrête : tu lances des croisades épiques et tout le monde a un peu peur de toi. Quoi ? Quoi ? QUOI ?"},
+  {id:"tp",n:"Terrance et Phillip",col:"#9ccc65",tag:"L'humour en un seul mot : prout",ax:[1,0,3,0,1,1,2,3,4,4,3,1,4,1],
+   d:"Deux Canadiens dont tout l'humour tient en un mot : prout. Simple, efficace, et ça marche à chaque fois."}
+];
+const BYID=Object.fromEntries(CH.map(c=>[c.id,c]));
+/* calibrage : petite correction pour que chaque perso ait sa chance */
+const BIAS={stan:-0.05,kyle:-0.006,cartman:0.007,kenny:-0.001,butters:0.05,wendy:0.028,tweek:0.05,craig:-0.021,token:0.05,jimmy:-0.015,timmy:0.001,clyde:0.022,randy:-0.046,garrison:-0.043,mackey:0.031,pc:-0.05,sheila:-0.035,tp:-0.009};
+
+/* =====================================================================
+   QUESTIONS
+   ===================================================================== */
+const QS=[
+  {tag:"La bande",q:"Le groupe prépare un plan complètement foireux. Ton rôle ?",opts:[
+    {t:"C'est moi qui l'ai inventé, et je compte bien en profiter.",a:{lead:4,mal:3}},
+    {t:"Je dis que c'est une mauvaise idée… puis je suis quand même.",a:{mor:3,cool:2}},
+    {t:"Je panique et je liste tout ce qui peut mal tourner.",a:{anx:4}},
+    {t:"Je suis à fond, sans trop comprendre le plan.",a:{naif:4,chaos:2}},
+    {t:"Je m'en fiche, réveillez-moi quand c'est fini.",a:{cool:4}}]},
+  {tag:"Injustice",q:"On te fait une crasse devant tout le monde :",opts:[
+    {t:"Je fais un grand discours. J'ai appris quelque chose aujourd'hui.",a:{mor:4,int:3}},
+    {t:"Je prépare une vengeance terrible et totalement disproportionnée.",a:{mal:4,lead:3}},
+    {t:"Je pleure. Beaucoup.",a:{anx:3,naif:2}},
+    {t:"Je hausse les épaules, et je passe à autre chose.",a:{cool:4}},
+    {t:"Je tourne ça en blague.",a:{drole:4}}]},
+  {tag:"Argent",q:"Ton rapport à l'argent :",opts:[
+    {t:"J'en ai beaucoup, et je ne m'en vante pas.",a:{arg:4,mor:2}},
+    {t:"Je ferais n'importe quoi pour en avoir plus.",a:{arg:3,mal:3}},
+    {t:"Je n'en ai jamais. Je me débrouille.",a:{arg:0,cool:3}},
+    {t:"Je viens de tout claquer dans un projet absurde.",a:{chaos:4,obs:3}}]},
+  {type:"hat",tag:"Look",q:"Choisis ta tenue d'hiver :"},
+  {tag:"Café",q:"Le café, pour toi :",opts:[
+    {t:"Six tasses avant midi. Mes mains tremblent.",a:{anx:4,obs:3}},
+    {t:"Un par jour, comme un adulte normal.",a:{adu:3,cool:2}},
+    {t:"Jamais. Trop d'émotions.",a:{naif:2,anx:2}},
+    {t:"Je préfère un chocolat chaud avec des petits gâteaux.",a:{naif:3,arg:1}}]},
+  {tag:"Âge mental",q:"Ton âge mental :",opts:[
+    {t:"Huit ans, et fier de l'être.",a:{adu:0,naif:3}},
+    {t:"Adulte responsable.",a:{adu:3,mor:2}},
+    {t:"Adulte qui se comporte comme un gamin.",a:{adu:4,chaos:4}},
+    {t:"Parent ultra protecteur, prêt à partir en croisade.",a:{adu:4,obs:3,lead:3}}]},
+  {tag:"Classe",q:"En classe, tu es…",opts:[
+    {t:"Le premier de la classe.",a:{int:4}},
+    {t:"Celui qui fait rire tout le monde.",a:{drole:4,soc:3}},
+    {t:"Celui qui dort au fond.",a:{cool:4}},
+    {t:"Celui qui se fait punir pour un truc qu'il n'a pas fait.",a:{naif:4,anx:2}},
+    {t:"Le prof, en fait.",a:{adu:4,lead:2}}]},
+  {tag:"Humour",q:"Ton humour :",opts:[
+    {t:"Pipi-caca-prout, et j'assume.",a:{vulg:4,naif:2}},
+    {t:"Cru. Très, très cru.",a:{vulg:4,mal:1}},
+    {t:"Absurde et pince-sans-rire.",a:{cool:3,drole:3}},
+    {t:"Je n'ai pas d'humour, je suis sérieux.",a:{drole:0,mor:2}}]},
+  {tag:"Débat",q:"Quelqu'un sort un truc vraiment déplacé :",opts:[
+    {t:"Je lui explique calmement pourquoi ce n'est pas OK.",a:{mor:4,int:3}},
+    {t:"JE LUI SAUTE DESSUS. C'EST PAS INCLUSIF, BRO.",a:{mor:3,obs:4,chaos:3}},
+    {t:"J'en rajoute, juste pour énerver tout le monde.",a:{mal:3,vulg:3}},
+    {t:"Je n'ai même pas remarqué.",a:{naif:3,cool:2}}]},
+  {tag:"Stress",q:"Ton niveau de stress au quotidien :",opts:[
+    {t:"Zéro. Rien ne m'atteint.",a:{anx:0,cool:4}},
+    {t:"Normal, comme tout le monde.",a:{anx:2}},
+    {t:"Tout m'angoisse. TOUT.",a:{anx:4}}]},
+  {tag:"Punition",q:"Tes parents te privent de sortie :",opts:[
+    {t:"Oh, sacrebleu, je suis puni ! Et j'obéis.",a:{naif:4}},
+    {t:"Je négocie, et je gagne.",a:{int:3,lead:3,mal:2}},
+    {t:"Je fais une crise jusqu'à obtenir ce que je veux.",a:{mal:3,chaos:3}},
+    {t:"Mes parents ? Ils sont pires que moi.",a:{chaos:3,cool:2}}]},
+  {tag:"Super-héros",q:"Tu deviens un super-héros. Lequel ?",opts:[
+    {t:"Le chef de la bande de héros, évidemment. C'est moi qui décide.",a:{lead:4,mal:3}},
+    {t:"Le justicier mystérieux et immortel.",a:{cool:4,mor:3}},
+    {t:"Le super-vilain qui sème le chaos, mais gentiment.",a:{naif:3,chaos:3,mal:1}},
+    {t:"Je refuse. C'est débile.",a:{cool:3,int:2}},
+    {t:"Celui qui sauve la planète pour de vrai.",a:{mor:4,lead:3}}]},
+  {tag:"La bande",q:"Dans ta bande, tu es…",opts:[
+    {t:"Le leader.",a:{lead:4}},{t:"Le pote fidèle.",a:{mor:2,soc:3}},{t:"Le souffre-douleur.",a:{naif:4,anx:2}},
+    {t:"Le plus populaire.",a:{soc:4}},{t:"L'électron libre.",a:{chaos:3,cool:2}},{t:"Celui qui met l'ambiance avec de la musique.",a:{soc:3,drole:3,mor:2}}]},
+  {tag:"Mode",q:"Une nouvelle mode débarque en ville :",opts:[
+    {t:"Je suis le premier à me jeter dessus, en faisant n'importe quoi.",a:{obs:4,chaos:3}},
+    {t:"Je la critique. Elle est absurde.",a:{int:3,mor:2}},
+    {t:"Je l'utilise pour me faire de l'argent.",a:{arg:3,mal:3}},
+    {t:"Je n'ai rien remarqué.",a:{cool:3}}]},
+  {tag:"Phrase culte",q:"La phrase que tu dis le plus souvent :",opts:[
+    {t:"« C'est moi le chef ! »",a:{lead:4,mal:3}},
+    {t:"« Tu sais, j'ai appris quelque chose aujourd'hui… »",a:{mor:4,int:2}},
+    {t:"« Oh, hamburgers ! »",a:{naif:4}},
+    {t:"« Trop de pression ! »",a:{anx:4}},
+    {t:"« M'kay. »",a:{adu:4,mor:2}},
+    {t:"« Pfff. »",a:{cool:4}}]},
+  {tag:"Peur",q:"Ta plus grande peur :",opts:[
+    {t:"Mourir… encore.",a:{cool:3,drole:2}},
+    {t:"Les gnomes qui volent les slips la nuit.",a:{anx:4,naif:2}},
+    {t:"Décevoir mes parents.",a:{naif:3,mor:2}},
+    {t:"Perdre mon argent ou mon pouvoir.",a:{arg:3,lead:3}},
+    {t:"Rien. Absolument rien.",a:{cool:4}}]},
+  {tag:"Week-end",q:"Ton week-end parfait :",opts:[
+    {t:"Jeux vidéo avec les potes.",a:{soc:3,cool:2}},
+    {t:"Un plan diabolique pour devenir riche.",a:{mal:3,arg:3,lead:3}},
+    {t:"Manifester pour une cause.",a:{mor:4,lead:3}},
+    {t:"Regarder des dessins animés débiles en rigolant.",a:{vulg:2,naif:2,drole:2}},
+    {t:"Monter sur scène : stand-up ou concert de rock.",a:{drole:4,soc:3}}]},
+  {tag:"Absurdité",q:"Un truc complètement absurde arrive en ville. Toi :",opts:[
+    {t:"Je soupire : c'est débile, et personne ne s'en rend compte.",a:{cool:3,mor:3,int:2,lead:1}},
+    {t:"Je m'énerve et j'argumente jusqu'à avoir raison.",a:{int:4,mor:4,anx:2,cool:1}},
+    {t:"J'organise une réunion et je prends la tête du mouvement.",a:{lead:4,soc:3,mor:3}},
+    {t:"J'en fais un sketch.",a:{drole:4,int:3,soc:3}},
+    {t:"Je fonce dedans avec enthousiasme !",a:{naif:2,soc:3,mor:3,cool:0}},
+    {t:"Je m'en sers à mon avantage.",a:{mal:3,lead:3,arg:2}}]},
+  {tag:"Le mot de la fin",q:"Si on devait te résumer en un mot :",opts:[
+    {t:"Gentil.",a:{mal:0,naif:3}},{t:"Malin.",a:{int:4,mal:2}},{t:"Chaotique.",a:{chaos:4}},
+    {t:"Blasé.",a:{cool:4}},{t:"Engagé.",a:{mor:4,obs:3}},{t:"Enthousiaste !",a:{soc:3,drole:2,cool:0}}]}
+];
+const HATS=["stan","kyle","cartman","kenny","craig","wendy","butters","tweek"];
+const HATL=["Bonnet à pompon","Chapka à oreillettes","Bonnet + gros manteau, je déteste le froid","Capuche serrée jusqu'aux yeux","Bonnet péruvien à ficelles","Béret","Rien, juste ma coiffure bien peignée","Pas le temps, je suis trop stressé"];
+
+/* =====================================================================
+   ÉTAT & CALCUL
+   ===================================================================== */
+const KEY="south_park_v2";
+const app=document.getElementById("app");
+let st=load()||fresh();
+function fresh(){ return {ans:QS.map(()=>null),i:0,done:false}; }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); return s&&Array.isArray(s.ans)&&s.ans.length===QS.length?s:null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hatIdx=QS.findIndex(q=>q.type==="hat");
+
+function profile(ans){
+  const s=Array(AX.length).fill(0), w=Array(AX.length).fill(0);
+  QS.forEach((q,i)=>{ const a=ans[i]; if(a===null||q.type==="hat") return; const v=q.opts[a].a; for(const k in v){ s[AXI[k]]+=v[k]; w[AXI[k]]++; } });
+  return {t:s.map((v,i)=>w[i]?v/w[i]:null),w};
+}
+function rank(ans){
+  const P=profile(ans), hat=ans[hatIdx]===null?null:HATS[ans[hatIdx]];
+  return CH.map(c=>{
+    let d=0,W=0; for(let i=0;i<AX.length;i++){ const t=P.t[i]; if(t===null) continue; const ww=Math.min(3,P.w[i]); d+=ww*(t-c.ax[i])**2; W+=ww*16; }
+    let sc=1-Math.sqrt(d/(W||1));
+    if(hat===c.id) sc+=.06;
+    sc+=BIAS[c.id]||0;
+    return {c,sc};
+  }).sort((a,b)=>b.sc-a.sc);
+}
+const pct=sc=>Math.max(1,Math.min(99,Math.round(sc*100)));
+const RS={mal:["Un bon fond, comme toi.","Un petit côté diabolique, comme toi. On ne juge pas. Enfin, un peu."],
+  int:["Pas le plus malin de la bande, et c'est pour ça qu'on t'aime.","Un cerveau qui tourne à plein régime, comme le tien."],
+  chaos:["Calme et posé, comme toi.","Un chaos ambulant, exactement comme toi."],
+  anx:["Rien ne vous stresse, ni l'un ni l'autre.","Une boule de stress, comme toi."],
+  mor:["La morale ? Une option, pour vous deux.","Un sens de la justice aussi fort que le tien."],
+  lead:["Vous préférez suivre plutôt que diriger.","Un leader né, comme toi."],
+  cool:["Toujours à fond, jamais blasé.","Un flegme à toute épreuve, comme le tien."],
+  naif:["Pas facile à berner, comme toi.","Naïf et adorable, comme toi."],
+  drole:["Sérieux, comme toi.","Le sens de la blague, comme toi."],
+  vulg:["Un humour propre sur lui.","Un humour bien cru, comme le tien."],
+  soc:["Plutôt solitaire, comme toi.","Toujours entouré, comme toi."],
+  obs:["Pas du genre à s'emballer.","Des obsessions qui prennent toute la place, comme les tiennes."],
+  adu:["Un gamin dans l'âme, comme toi.","Un adulte… enfin, techniquement."],
+  arg:["L'argent, ce n'est pas votre truc.","L'argent compte beaucoup, pour vous deux."]};
+function reasons(c,P,ans){
+  const out=[]; if(ans[hatIdx]!==null&&HATS[ans[hatIdx]]===c.id) out.push({s:9,t:"Même votre tenue d'hiver se ressemble."});
+  AX.forEach((k,i)=>{ const t=P.t[i]; if(t===null) return; const v=c.ax[i]; if(Math.abs(t-v)>1.1) return;
+    if(t>=2.8&&v>=3) out.push({s:t+v,t:RS[k][1]}); else if(t<=1.2&&v<=1) out.push({s:8-t-v-.5,t:RS[k][0]}); });
+  return out.sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.t);
+}
+
+/* =====================================================================
+   ÉCRANS
+   ===================================================================== */
+document.getElementById("scene").innerHTML=town();
+function renderIntro(){
+  const started=st.ans.some(a=>a!==null)&&!st.done;
+  const line=["cartman","kyle","kenny","tweek","butters","randy"];
+  app.innerHTML=`<section class="fade">
+    <div class="title"><h1>Quel perso de<br><span>South Park</span> es-tu ?</h1>
+      <p class="paper tilt-l" style="padding:12px 16px">${QS.length} questions pour savoir si tu es plutôt Stan, Cartman, Butters… ou Randy. ${CH.length} personnages possibles.</p></div>
+    <div class="lineup">${line.map((id,i)=>`<div class="bob" style="animation-delay:${i*.15}s">${token(id)}</div>`).join("")}</div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn red" id="go">${started?"Continuer":"C'est parti !"}</button>
+      ${started?`<button class="btn white" id="reset">Recommencer</button>`:""}
+      ${st.done?`<button class="btn" id="last">Mon résultat</button>`:""}
+    </div>
+  </section>${gallery(null)}`;
+  document.getElementById("go").onclick=()=>{ if(st.done) st=fresh(); renderQ(); scrollTo({top:0}); };
+  const r=document.getElementById("reset"); if(r) r.onclick=()=>{ st=fresh(); save(); renderQ(); };
+  const l=document.getElementById("last"); if(l) l.onclick=()=>{ renderResult(); scrollTo({top:0}); };
+  bindGallery(null);
+}
+function renderQ(){
+  const i=st.i, q=QS[i], a=st.ans[i];
+  const body=q.type==="hat"
+    ?`<div class="hats">${HATL.map((t,k)=>`<button class="hat${a===k?" sel":""}" data-k="${k}">${hatSvg(k)}${esc(t)}</button>`).join("")}</div>`
+    :`<div class="opts">${q.opts.map((o,k)=>`<button class="opt${a===k?" sel":""}" data-k="${k}"><span class="k">${k+1}</span>${esc(o.t)}</button>`).join("")}</div>`;
+  const done=st.ans.filter(x=>x!==null).length;
+  app.innerHTML=`<section class="fade">
+    <div class="hud"><span>${i+1}/${QS.length}</span><div class="prog"><i style="width:${done/QS.length*100}%"></i></div></div>
+    <div class="paper qcard ${i%2?"tilt-r":"tilt-l"}"><span class="qtag">${esc(q.tag)}</span><div class="qt">${esc(q.q)}</div>${body}
+      <div class="qfoot"><button class="link" id="prev" ${i===0?"disabled":""}>‹ Retour</button><button class="link" id="home">Quitter</button></div></div>
+  </section>`;
+  app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>pick(+b.dataset.k,b));
+  document.getElementById("prev").onclick=()=>{ if(st.i>0){ st.i--; save(); renderQ(); } };
+  document.getElementById("home").onclick=()=>{ save(); renderIntro(); };
+}
+let busy=false;
+function pick(k,el){ if(busy) return; busy=true; st.ans[st.i]=k; save(); app.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); if(el) el.classList.add("sel");
+  setTimeout(()=>{ busy=false; if(st.i<QS.length-1){ st.i++; save(); renderQ(); scrollTo({top:0,behavior:"smooth"}); } else { st.done=true; save(); renderLoad(); } },220); }
+document.addEventListener("keydown",e=>{ if(!document.querySelector(".qcard")||document.querySelector(".modal")) return; const n=parseInt(e.key,10); const b=app.querySelector(`[data-k="${n-1}"]`); if(n>=1&&b) b.click(); });
+
+function renderLoad(){
+  const lines=["Le conseil municipal délibère…","Le conseiller de l'école analyse tes réponses, m'kay…","Quelqu'un essaie de tricher sur ton résultat…"];
+  app.innerHTML=`<section class="paper qcard fade" style="text-align:center;padding:50px 20px"><div class="spin" style="max-width:130px;margin:0 auto 10px">${token("cartman")}</div><div class="qt" id="ll" style="font-size:22px">${lines[0]}</div></section>`;
+  let k=0; const t=setInterval(()=>{ k++; if(k<lines.length) document.getElementById("ll").textContent=lines[k]; else { clearInterval(t); renderResult(); scrollTo({top:0}); } },850);
+}
+function renderResult(){
+  const R=rank(st.ans), P=profile(st.ans), top=R[0], c=top.c, why=reasons(c,P,st.ans), foe=R[R.length-1].c;
+  app.innerHTML=`<section class="fade">
+    <div class="paper reveal tilt-l"><div class="kick">Tu es…</div>
+      <div class="stage"><div class="bg">${town()}</div><div class="who bob">${token(c.id)}</div></div>
+      <div class="pname">${esc(c.n)}</div><div class="ptag">${esc(c.tag)}</div>
+      <div class="pct">${pct(top.sc)} % de ressemblance</div>
+      <p class="pdesc">${esc(c.d)}</p>
+      <div class="row" style="margin-top:18px"><button class="btn" id="copy">Copier mon résultat</button><button class="btn white" id="again">Refaire le test</button></div>
+    </div>
+    <div class="duo">
+      <div class="paper sec tilt-r"><h2>Ce que vous avez en commun</h2><p class="hint">Les points où tu ressembles le plus à ${esc(c.n)}.</p><ul class="why">${why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
+      <div class="paper sec tilt-l"><h2>Ton ennemi juré</h2><p class="hint">Le perso le plus opposé à toi.</p>
+        <button class="enemy" data-c="${foe.id}">${token(foe.id)}<span><b>${esc(foe.n)}</b>${esc(foe.tag)}. Tout ce que tu n'es pas.</span></button></div>
+    </div>
+    <div class="paper sec"><h2>Tes autres personnalités</h2><p class="hint">Les persos qui te ressemblent aussi.</p>
+      <div class="alts">${R.slice(1,5).map(x=>mini(x.c,pct(x.sc)+" %")).join("")}</div></div>
+  </section>${gallery(R)}`;
+  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openChar(b.dataset.c,R));
+  document.getElementById("copy").onclick=()=>copy(`Je suis ${c.n} à ${pct(top.sc)} % (${c.tag}) !\nMon ennemi juré : ${foe.n}.\n\nFais le test et dis-moi qui tu es.`);
+  document.getElementById("again").onclick=()=>{ st=fresh(); save(); renderQ(); scrollTo({top:0}); };
+  bindGallery(R);
+}
+const mini=(c,sub,me)=>`<button class="mini${me?" me":""}" data-c="${c.id}">${token(c.id)}<b>${esc(c.n)}</b>${sub?`<small>${sub}</small>`:""}</button>`;
+function openChar(id,R){
+  const c=BYID[id], hit=R?R.find(x=>x.c.id===id):null, m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="paper reveal"><div class="stage" style="max-width:260px"><div class="bg">${town()}</div><div class="who">${token(c.id)}</div></div>
+    <div class="pname" style="font-size:36px">${esc(c.n)}</div><div class="ptag">${esc(c.tag)}</div>
+    ${hit?`<div class="pct">${pct(hit.sc)} % de ressemblance</div>`:""}<p class="pdesc">${esc(c.d)}</p>
+    <div class="row" style="margin-top:16px"><button class="btn white" id="mclose">Fermer</button></div></div>`;
+  document.body.appendChild(m);
+  const close=()=>m.remove(); m.querySelector("#mclose").onclick=close; m.onclick=e=>{ if(e.target===m) close(); };
+}
+function gallery(R){
+  return `<div class="paper sec" id="gal" style="margin-top:26px"><h2>Tous les personnages · ${CH.length}</h2><p class="hint">Clique sur un perso pour voir sa fiche${R?" et ta ressemblance avec lui":""}.</p><div class="gal" id="glist"></div></div>`;
+}
+function bindGallery(R){
+  const sc=new Map(R?R.map(x=>[x.c.id,x.sc]):[]), me=R?R[0].c.id:null;
+  const L=R?R.map(x=>x.c):CH;
+  document.getElementById("glist").innerHTML=L.map(c=>mini(c,R?pct(sc.get(c.id))+" %":"",c.id===me)).join("");
+  document.querySelectorAll("#glist [data-c]").forEach(b=>b.onclick=()=>openChar(b.dataset.c,R));
+}
+function copy(t){ const ok=()=>toast("Copié !");
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb();
+  function fb(){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");ok();}catch(e){toast("Copie impossible");} ta.remove(); } }
+function toast(m){ const e=document.getElementById("toast"); e.textContent=m; e.classList.add("show"); setTimeout(()=>e.classList.remove("show"),1800); }
+
+if(st.done) renderResult(); else renderIntro();
+</script>
+<a href="../" class="back-home" style="position:fixed;left:12px;bottom:12px;z-index:9999;font:600 13px/1 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 13px;border-radius:999px;background:rgba(10,10,20,.72);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">&larr; Tous les tests</a>
+</body>
+</html>

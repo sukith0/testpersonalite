@@ -1,6 +1,6 @@
 # Le Labo à Tests
 
-Six tests débiles et étonnamment précis, à faire seul ou entre potes. Ouvre `index.html` pour la page d'accueil.
+Sept tests débiles et étonnamment précis, à faire seul ou entre potes. Ouvre `index.html` pour la page d'accueil.
 
 | Test | Dossier | Questions |
 |---|---|---|
@@ -10,6 +10,7 @@ Six tests débiles et étonnamment précis, à faire seul ou entre potes. Ouvre 
 | 16débilités (17 types, dont un secret) | `16debilites/` | 48 |
 | Qui est le plus gros kiffeur ? (1 à 10 joueurs) | `kiffeur/` | 20 |
 | Le Grand Test de Personnalité (15 profils) | `personnalite/` | 40 |
+| Quel perso de South Park es-tu ? (18 personnages) | `south-park/` | 19 |
 
 Tout fonctionne hors ligne : chaque test est un simple fichier HTML. Le test LoL a besoin de son dossier `icons/` (s'il manque, les icônes sont récupérées sur les serveurs de Riot).
 
@@ -17,3 +18,4 @@ Déploiement Netlify : aucune commande de build, dossier de publication = racine
 
 > Tests pour s'amuser, sans aucune valeur scientifique ni médicale.
 > Le test LoL n'est pas approuvé par Riot Games. League of Legends et ses champions sont des marques de Riot Games, Inc. Icônes et textes des champions : Data Dragon de Riot Games.
+> Le test South Park est un fan-test non officiel. La série et ses personnages appartiennent à Comedy Central et Paramount ; les illustrations du test sont des créations originales.
