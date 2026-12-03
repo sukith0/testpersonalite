@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel poney de My Little Pony es-tu ?</title>
+<style>
+:root{--ink:#3b2b4f;--soft:#7a6a8f;--card:rgba(255,255,255,.88);--pink:#ff8fc8;--violet:#b085e8;--sky:#6ec6f0;--gold:#ffd86b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.55 "Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  background:linear-gradient(160deg,#ffd6ec 0%,#e2d4ff 38%,#c9ecff 72%,#fff4cc 100%) fixed}
+button{font:inherit;color:inherit}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#sky .cl{position:absolute;background:#fff;border-radius:999px;opacity:.75;filter:blur(1px);animation:drift linear infinite}
+#sky .cl::before,#sky .cl::after{content:"";position:absolute;background:#fff;border-radius:50%}
+#sky .cl::before{width:55%;height:140%;left:12%;top:-60%}#sky .cl::after{width:40%;height:110%;right:14%;top:-40%}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+#sky .sp{position:absolute;color:#fff;font-size:18px;animation:twinkle 2.4s ease-in-out infinite;text-shadow:0 0 8px #fff}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.6)}}
+#app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:28px 16px 70px}
+.card{background:var(--card);border:3px solid #fff;border-radius:28px;box-shadow:0 14px 40px -14px rgba(120,70,170,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.btn{font-weight:800;font-size:17px;padding:14px 28px;border-radius:999px;border:0;cursor:pointer;color:#fff;
+  background:linear-gradient(90deg,#ff6fae,#b085e8,#6ec6f0);box-shadow:0 8px 22px -8px rgba(176,133,232,.9);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -8px rgba(176,133,232,1)}
+.btn.soft{background:#fff;color:var(--ink);box-shadow:0 6px 16px -8px rgba(120,70,170,.6)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.fade{animation:pop .4s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.float{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.spin{animation:spin 2.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.title{text-align:center;padding:6px 0 0}
+.kick{font-weight:800;letter-spacing:.25em;text-transform:uppercase;font-size:12.5px;color:#c2489a}
+.title h1{font-size:clamp(34px,6.8vw,62px);line-height:1.02;margin:10px 0 12px;font-weight:900;letter-spacing:-.01em;
+  background:linear-gradient(90deg,#ff5c8a,#ff9f43,#ffd43b,#51cf66,#4dabf7,#9775fa);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 6px 14px rgba(150,90,200,.35))}
+.title p{max-width:600px;margin:0 auto 18px;font-size:18px;color:var(--soft)}
+.lineup{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;max-width:660px;margin:8px auto 18px}
+.lineup svg{width:100%;height:auto;display:block}
+
+.hud{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-weight:800;color:var(--soft)}
+.prog{flex:1;height:14px;border-radius:999px;background:rgba(255,255,255,.8);overflow:hidden;border:2px solid #fff}
+.prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff5c8a,#ff9f43,#ffd43b,#51cf66,#4dabf7,#9775fa);transition:width .35s}
+.q{padding:28px 24px}
+.qtag{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#ff6fae,#b085e8);padding:5px 12px;border-radius:999px}
+.qt{font-size:clamp(21px,3.4vw,28px);font-weight:900;line-height:1.22;margin:12px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 18px;background:#fff;border:3px solid #f1e6ff;border-radius:18px;cursor:pointer;font-size:17px;font-weight:600;transition:transform .12s,border-color .15s,background .15s}
+.opt:hover{border-color:#d0b3ff;transform:translateX(4px)}
+.opt.sel{border-color:#b085e8;background:#f6efff}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(135deg,#ff8fc8,#b085e8)}
+.acc{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tile{background:#fff;border:3px solid #f1e6ff;border-radius:18px;cursor:pointer;padding:10px 6px 12px;font-weight:700;font-size:13.5px;line-height:1.25;text-align:center;transition:transform .12s,border-color .15s}
+.tile:hover{border-color:#d0b3ff;transform:translateY(-3px)}
+.tile.sel{border-color:#b085e8;background:#f6efff}
+.tile svg{width:74%;height:auto;display:block;margin:0 auto 4px}
+.qfoot{display:flex;justify-content:space-between;margin-top:18px}
+.link{background:none;border:0;cursor:pointer;font-weight:800;color:var(--soft);padding:6px}
+.link:disabled{opacity:.3;cursor:default}
+
+.reveal{text-align:center;padding:26px 20px 28px;overflow:hidden;position:relative}
+.stage{position:relative;max-width:330px;margin:8px auto 0}
+.stage .bg{position:absolute;inset:18% -8% 0 -8%}
+.stage .bg svg{width:100%;height:100%;display:block}
+.stage .who{position:relative;width:70%;margin:0 auto 12px}
+.stage .who svg{width:100%;height:auto;display:block}
+.pname{font-size:clamp(32px,6.4vw,54px);font-weight:900;line-height:1.05;margin:14px 0 4px;
+  background:linear-gradient(90deg,#ff5c8a,#9775fa,#4dabf7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ptag{font-weight:800;font-size:18px;color:var(--soft)}
+.pct{display:inline-block;margin:14px 0 6px;font-weight:900;font-size:21px;color:#fff;background:linear-gradient(90deg,#ff6fae,#b085e8);padding:7px 20px;border-radius:999px;box-shadow:0 8px 20px -8px rgba(176,133,232,.9)}
+.pdesc{max-width:620px;margin:12px auto 0;font-size:18px}
+.sec{padding:22px;margin-top:22px}
+.sec h2{font-size:22px;font-weight:900;margin:0 0 4px}
+.sec .hint{margin:0 0 14px;color:var(--soft)}
+.why{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.why li{background:#fff;border:2px solid #f1e6ff;border-radius:14px;padding:10px 12px 10px 40px;position:relative;font-weight:600}
+.why li::before{content:"✦";position:absolute;left:14px;top:9px;color:#ff6fae;font-weight:900}
+.duo{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.alts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mini{background:#fff;border:3px solid #f1e6ff;border-radius:18px;padding:10px 6px;cursor:pointer;text-align:center;transition:transform .12s,border-color .15s}
+.mini:hover{transform:translateY(-3px);border-color:#d0b3ff}
+.mini svg{width:78%;height:auto;display:block;margin:0 auto 6px}
+.mini b{display:block;font-size:13.5px;line-height:1.15}
+.mini small{display:block;font-weight:800;color:#c2489a}
+.mini.me{border-color:#ff8fc8;background:#fff0f8}
+.opp{display:flex;gap:14px;align-items:center;background:#fff;border:3px solid #f1e6ff;border-radius:18px;padding:12px;cursor:pointer;width:100%;text-align:left}
+.opp svg{width:84px;height:auto;flex:none}
+.opp b{font-size:19px;font-weight:900;display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(60,30,90,.45);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 14px}
+.modal .card{width:min(560px,100%);background:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;border:3px solid #f1e6ff;color:var(--ink);font-weight:900;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;z-index:60;pointer-events:none;box-shadow:0 8px 20px -8px rgba(120,70,170,.6)}
+.toast.show{opacity:1}
+footer{position:relative;z-index:1;text-align:center;font-size:12.5px;color:var(--soft);max-width:760px;margin:0 auto 24px;padding:10px 16px;background:rgba(255,255,255,.75);border-radius:16px}
+@media (max-width:700px){.duo{grid-template-columns:1fr}.acc{grid-template-columns:repeat(2,1fr)}.alts{grid-template-columns:repeat(2,1fr)}.lineup{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<main id="app"></main>
+<footer>Fan-test non officiel, fait pour rigoler. My Little Pony et ses personnages appartiennent à Hasbro. Les illustrations du test sont des créations originales, pas les personnages ni les marques de beauté de la série.</footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* =====================================================================
+   ILLUSTRATIONS ORIGINALES : un médaillon par personnage
+   ===================================================================== */
+const INK="#3b2b4f";
+const S=`stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+const s3=`stroke="${INK}" stroke-width="3" stroke-linecap="round" fill="none"`;
+const SYM={
+  twilight:`<path d="M100,70 C82,58 58,58 44,64 V140 C58,134 82,134 100,146 C118,134 142,134 156,140 V64 C142,58 118,58 100,70 Z" fill="#fff" ${S}/><path d="M100,70 V146" ${S}/><path d="M56,82 C70,78 84,80 92,86 M56,100 C70,96 84,98 92,104 M56,118 C70,114 84,116 92,122 M108,86 C116,80 130,78 144,82 M108,104 C116,98 130,96 144,100 M108,122 C116,116 130,114 144,118" ${s3}/>`,
+  rainbow:`<path d="M72,36 L90,92 L108,92 L92,36 Z" fill="#ff6b6b" ${S}/><path d="M128,36 L110,92 L92,92 L108,36 Z" fill="#4dabf7" ${S}/><circle cx="100" cy="124" r="34" fill="#ffd43b" ${S}/><circle cx="100" cy="124" r="24" fill="none" stroke="${INK}" stroke-width="3"/><text x="100" y="137" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="34" fill="${INK}">1</text>`,
+  pinkie:`<path d="M100,42 L138,150 H62 Z" fill="#fff" ${S}/><path d="M86,82 L114,82 M78,106 L122,106 M70,130 L130,130" stroke="#ff8fc8" stroke-width="9" stroke-linecap="round"/><path d="M100,42 L138,150 H62 Z" fill="none" ${S}/><circle cx="100" cy="38" r="11" fill="#ffd43b" ${S}/><rect x="42" y="62" width="10" height="5" rx="2" fill="#51cf66" transform="rotate(30 47 64)"/><rect x="150" y="74" width="10" height="5" rx="2" fill="#4dabf7" transform="rotate(-20 155 76)"/><rect x="146" y="120" width="10" height="5" rx="2" fill="#ff6b6b" transform="rotate(50 151 122)"/><rect x="40" y="114" width="10" height="5" rx="2" fill="#9775fa" transform="rotate(-40 45 116)"/>`,
+  fluttershy:`<ellipse cx="82" cy="70" rx="13" ry="32" fill="#fff" ${S} transform="rotate(-10 82 70)"/><ellipse cx="118" cy="70" rx="13" ry="32" fill="#fff" ${S} transform="rotate(10 118 70)"/><ellipse cx="82" cy="72" rx="5" ry="19" fill="#ffc9de" transform="rotate(-10 82 72)"/><ellipse cx="118" cy="72" rx="5" ry="19" fill="#ffc9de" transform="rotate(10 118 72)"/><circle cx="100" cy="122" r="38" fill="#fff" ${S}/><circle cx="86" cy="116" r="4.5" fill="${INK}"/><circle cx="114" cy="116" r="4.5" fill="${INK}"/><ellipse cx="100" cy="128" rx="6" ry="4" fill="#ff8fc8"/><circle cx="76" cy="132" r="6" fill="#ffc9de" opacity=".8"/><circle cx="124" cy="132" r="6" fill="#ffc9de" opacity=".8"/>`,
+  rarity:`<rect x="66" y="58" width="58" height="16" rx="5" fill="#d0a77a" ${S}/><rect x="74" y="74" width="42" height="58" fill="#b197fc" ${S}/><path d="M74,86 H116 M74,98 H116 M74,110 H116 M74,122 H116" stroke="#8f6ee0" stroke-width="3"/><rect x="66" y="132" width="58" height="16" rx="5" fill="#d0a77a" ${S}/><path d="M152,44 L118,150" stroke="#adb5bd" stroke-width="7" stroke-linecap="round"/><path d="M152,44 L118,150" stroke="${INK}" stroke-width="2"/><ellipse cx="149" cy="54" rx="2.5" ry="6" fill="#fff" stroke="${INK}" stroke-width="2" transform="rotate(18 149 54)"/><path d="M116,96 C140,80 160,96 150,54" stroke="#b197fc" stroke-width="3" fill="none"/>`,
+  applejack:`<ellipse cx="100" cy="128" rx="64" ry="16" fill="#c08a4e" ${S}/><path d="M66,126 C64,96 72,68 84,68 C92,68 94,80 100,80 C106,80 108,68 116,68 C128,68 136,96 134,126 Z" fill="#c08a4e" ${S}/><path d="M68,112 C90,118 110,118 132,112" stroke="#7a4b23" stroke-width="8" fill="none"/><path d="M68,112 C90,118 110,118 132,112" ${s3}/>`,
+  spike:`<rect x="58" y="64" width="84" height="76" rx="6" fill="#fff3d6" ${S}/><ellipse cx="100" cy="64" rx="48" ry="10" fill="#f3d9a4" ${S}/><ellipse cx="100" cy="140" rx="48" ry="10" fill="#f3d9a4" ${S}/><path d="M72,86 H128 M72,100 H128 M72,114 H112" ${s3}/><path d="M92,140 L86,162 L100,154 L114,162 L108,140" fill="#e64980" ${S}/><path d="M150,40 C164,52 160,70 148,72 C152,62 140,60 142,50 C146,54 150,50 150,40 Z" fill="#69db7c" ${S}/>`,
+  discord:`<path d="M100,30 C126,30 134,52 118,58 C106,62 98,50 108,44" ${s3} stroke-width="5"/><g transform="rotate(-16 74 112)"><rect x="46" y="84" width="56" height="56" rx="10" fill="#fff" ${S}/><circle cx="60" cy="98" r="5" fill="${INK}"/><circle cx="88" cy="126" r="5" fill="${INK}"/><circle cx="74" cy="112" r="5" fill="${INK}"/></g><g transform="rotate(20 132 118)"><rect x="106" y="92" width="52" height="52" rx="10" fill="#ffe066" ${S}/><circle cx="120" cy="106" r="5" fill="${INK}"/><circle cx="144" cy="106" r="5" fill="${INK}"/><circle cx="120" cy="130" r="5" fill="${INK}"/><circle cx="144" cy="130" r="5" fill="${INK}"/></g>`,
+  celestia:`<path d="M54,130 L60,78 L82,100 L100,60 L118,100 L140,78 L146,130 Z" fill="#ffd43b" ${S}/><rect x="52" y="130" width="96" height="16" rx="5" fill="#ffd43b" ${S}/><circle cx="100" cy="112" r="8" fill="#ff8fc8" stroke="${INK}" stroke-width="3"/><circle cx="76" cy="118" r="5" fill="#4dabf7" stroke="${INK}" stroke-width="2.5"/><circle cx="124" cy="118" r="5" fill="#51cf66" stroke="${INK}" stroke-width="2.5"/>`,
+  luna:`<path d="M56,124 C40,124 38,100 56,96 C54,76 78,68 90,82 C96,62 130,64 132,86 C150,84 160,106 146,118 C150,134 128,142 116,132 C104,146 74,144 72,130 C66,132 60,130 56,124 Z" fill="#fff" ${S}/><circle cx="74" cy="152" r="7" fill="#fff" ${S}/><circle cx="62" cy="168" r="4" fill="#fff" stroke="${INK}" stroke-width="3"/><text x="100" y="116" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="26" fill="#5c7cfa">z z</text><path d="M150,46 l4,10 l10,4 l-10,4 l-4,10 l-4,-10 l-10,-4 l10,-4 Z" fill="#ffd43b" stroke="${INK}" stroke-width="2.5"/><path d="M46,52 l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 l7,-3 Z" fill="#ffd43b" stroke="${INK}" stroke-width="2.5"/>`,
+  starlight:`<ellipse cx="70" cy="104" rx="28" ry="18" fill="none" stroke="#adb5bd" stroke-width="11" transform="rotate(-20 70 104)"/><ellipse cx="70" cy="104" rx="28" ry="18" fill="none" stroke="${INK}" stroke-width="3" transform="rotate(-20 70 104)"/><path d="M118,88 C132,78 156,84 158,100 C160,116 140,126 124,120" fill="none" stroke="#adb5bd" stroke-width="11"/><path d="M118,88 C132,78 156,84 158,100 C160,116 140,126 124,120" fill="none" stroke="${INK}" stroke-width="3"/><path d="M100,74 L104,92 M88,124 L84,140 M112,120 L122,134 M96,90 L86,84" stroke="#e599f7" stroke-width="5" stroke-linecap="round"/>`,
+  trixie:`<rect x="70" y="52" width="60" height="66" rx="4" fill="#5c4d9e" ${S}/><rect x="70" y="96" width="60" height="11" fill="#e64980" stroke="${INK}" stroke-width="3"/><ellipse cx="100" cy="122" rx="48" ry="11" fill="#5c4d9e" ${S}/><path d="M128,150 L164,110" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M158,116 L164,110" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M44,60 l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 l7,-3 Z M154,54 l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 l7,-3 Z" fill="#ffd43b" stroke="${INK}" stroke-width="2.5"/>`,
+  cadance:`<circle cx="84" cy="112" r="28" fill="none" stroke="#ffd43b" stroke-width="11"/><circle cx="84" cy="112" r="28" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="116" cy="112" r="28" fill="none" stroke="#ffd43b" stroke-width="11"/><circle cx="116" cy="112" r="28" fill="none" stroke="${INK}" stroke-width="3"/><path d="M84,70 L94,82 L84,94 L74,82 Z" fill="#a5d8ff" ${S}/><path d="M100,58 C94,48 80,52 84,62 C86,68 100,74 100,74 C100,74 114,68 116,62 C120,52 106,48 100,58 Z" fill="#ff8fc8" stroke="${INK}" stroke-width="3"/>`,
+  chrysalis:`<path d="M40,98 C50,72 82,76 100,90 C118,76 150,72 160,98 C152,128 122,132 100,114 C78,132 48,128 40,98 Z" fill="#2f9e44" ${S}/><ellipse cx="74" cy="100" rx="14" ry="9" fill="#a9e34b" stroke="${INK}" stroke-width="3"/><ellipse cx="126" cy="100" rx="14" ry="9" fill="#a9e34b" stroke="${INK}" stroke-width="3"/><circle cx="56" cy="88" r="3.5" fill="${INK}"/><circle cx="144" cy="88" r="3.5" fill="${INK}"/><circle cx="100" cy="102" r="3" fill="${INK}"/><path d="M100,90 L92,62 L100,70 L108,62 Z" fill="#2f9e44" stroke="${INK}" stroke-width="3"/>`,
+  zecora:`<path d="M52,92 H148 C148,132 128,152 100,152 C72,152 52,132 52,92 Z" fill="#495057" ${S}/><ellipse cx="100" cy="92" rx="48" ry="10" fill="#8ce99a" ${S}/><circle cx="84" cy="70" r="8" fill="#b2f2bb" stroke="${INK}" stroke-width="3"/><circle cx="106" cy="56" r="11" fill="#b2f2bb" stroke="${INK}" stroke-width="3"/><circle cx="124" cy="74" r="6" fill="#b2f2bb" stroke="${INK}" stroke-width="3"/><path d="M70,160 L76,148 L82,160 M94,162 L100,150 L106,162 M118,160 L124,148 L130,160" stroke="#ff922b" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  derpy:`<path d="M66,104 H134 L124,152 H76 Z" fill="#ffc9de" ${S}/><path d="M84,104 L88,152 M100,104 V152 M116,104 L112,152" stroke="${INK}" stroke-width="3"/><path d="M58,104 C56,70 80,56 100,58 C120,56 144,70 142,104 Z" fill="#e8b07a" ${S}/><circle cx="84" cy="84" r="5" fill="#5c7cfa"/><circle cx="104" cy="74" r="5" fill="#5c7cfa"/><circle cx="122" cy="88" r="5" fill="#5c7cfa"/><circle cx="96" cy="94" r="4" fill="#5c7cfa"/>`,
+  bigmac:`<rect x="48" y="70" width="104" height="72" rx="10" fill="#ffd43b" ${S}/><path d="M60,84 L72,80 M82,96 L96,92 M110,84 L124,80 M64,120 L78,116 M100,126 L116,122 M130,108 L142,104 M86,112 L100,108" stroke="#e8a317" stroke-width="4" stroke-linecap="round"/><path d="M80,70 V142 M120,70 V142" stroke="#c0392b" stroke-width="7"/><path d="M80,70 V142 M120,70 V142" stroke="${INK}" stroke-width="2"/>`,
+  cmc:`<circle cx="88" cy="90" r="36" fill="#d0ebff" ${S}/><circle cx="88" cy="90" r="24" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="20 60"/><path d="M114,116 L150,152" stroke="#c08a4e" stroke-width="14" stroke-linecap="round"/><path d="M114,116 L150,152" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M146,48 l4,10 l10,4 l-10,4 l-4,10 l-4,-10 l-10,-4 l10,-4 Z" fill="#ffd43b" stroke="${INK}" stroke-width="2.5"/>`
+};
+function medal(id){
+  const c=BYID[id];
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="106" r="88" fill="rgba(120,70,170,.22)"/><circle cx="100" cy="100" r="88" fill="${"#ffe08a"}" stroke="${INK}" stroke-width="4"/><circle cx="100" cy="100" r="76" fill="${c.col}" stroke="${INK}" stroke-width="3"/><circle cx="100" cy="100" r="76" fill="url(#none)" stroke="#fff" stroke-width="2" stroke-dasharray="2 8" opacity=".9"/>${[[100,8],[192,100],[100,192],[8,100]].map(([x,y])=>`<path d="M${x},${y-8} l2.5,5.5 l5.5,2.5 l-5.5,2.5 l-2.5,5.5 l-2.5,-5.5 l-5.5,-2.5 l5.5,-2.5 Z" fill="#fff" stroke="${INK}" stroke-width="2"/>`).join("")}${SYM[id]}</svg>`;
+}
+const symOnly=id=>`<svg viewBox="20 20 160 160" aria-hidden="true">${SYM[id]}</svg>`;
+function rainbowBg(){
+  const cols=["#ff6b6b","#ff9f43","#ffd43b","#51cf66","#4dabf7","#9775fa"];
+  return `<svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${cols.map((c,i)=>`<path d="M${30+i*10},170 A${120-i*10},${120-i*10} 0 0 1 ${270-i*10},170" fill="none" stroke="${c}" stroke-width="10" opacity=".85"/>`).join("")}
+    <g fill="#fff"><ellipse cx="40" cy="168" rx="40" ry="20"/><ellipse cx="70" cy="160" rx="26" ry="22"/><ellipse cx="260" cy="168" rx="40" ry="20"/><ellipse cx="232" cy="158" rx="26" ry="22"/></g></svg>`;
+}
+
+/* =====================================================================
+   PERSONNAGES
+   axes : intellect, énergie, courage, gentillesse, timidité, chaos, ego,
+          honnêteté, leadership, créativité, fête, mystère, côté sombre,
+          physique, sagesse
+   ===================================================================== */
+const AX=["int","nrj","cou","gen","tim","cha","ego","hon","lea","cre","fet","mys","som","phy","sag"];
+const AXI={}; AX.forEach((k,i)=>AXI[k]=i);
+const CH=[
+  {id:"twilight",n:"Twilight Sparkle",col:"#c9a7f2",tag:"La reine des listes et des livres",ax:[4,2,3,3,2,0,1,3,4,2,2,1,0,1,3],
+   d:"Studieuse, organisée et un brin perfectionniste. Tu as toujours un livre sous le bras et une liste pour tout, et tu paniques dès qu'un plan déraille. Mais au fond, c'est toi qui tiens la bande ensemble."},
+  {id:"rainbow",n:"Rainbow Dash",col:"#8fd3f4",tag:"Rapide, cool et sûre d'elle",ax:[1,4,4,2,0,1,4,3,2,1,2,0,0,4,1],
+   d:"Tu adores les défis, tu détestes perdre, et tu serais prête à tout pour tes potes. Tu es rapide, tu le sais, et tu le dis. Au moins vingt pour cent plus cool que tout le monde."},
+  {id:"pinkie",n:"Pinkie Pie",col:"#ffb3d9",tag:"La fête, c'est maintenant",ax:[1,4,2,4,0,4,1,3,1,3,4,0,0,2,1],
+   d:"Une boule d'énergie qui organise des fêtes pour tout et n'importe quoi. Tu parles vite, tu sautes partout et tu connais l'anniversaire de toute la ville. Ta logique défie parfois les lois de la physique."},
+  {id:"fluttershy",n:"Fluttershy",col:"#fff1a8",tag:"Douceur absolue",ax:[2,0,1,4,4,0,0,3,0,2,1,1,0,1,2],
+   d:"Douce, timide et d'une gentillesse infinie. Les animaux t'adorent, les cris te font peur. Mais quand on s'en prend à ceux que tu aimes, tu peux devenir étonnamment redoutable."},
+  {id:"rarity",n:"Rarity",col:"#e5dcff",tag:"Élégance et drame",ax:[2,2,2,3,1,1,4,2,2,4,3,0,0,0,2],
+   d:"Élégante, créative et généreuse… avec un sens du drame inégalé. Tu as toujours la tenue parfaite, et tu offres tes plus belles créations à ceux que tu aimes."},
+  {id:"applejack",n:"Applejack",col:"#ffc078",tag:"Honnête et têtue",ax:[1,3,3,3,0,0,1,4,3,1,2,0,0,4,3],
+   d:"Honnête, travailleuse et têtue comme une mule. Tu dis toujours la vérité, même quand ça pique, et tu ne lâches jamais rien. Ta famille passe avant tout."},
+  {id:"spike",n:"Spike",col:"#a9e4a0",tag:"L'assistant fidèle",ax:[1,2,2,3,1,1,2,2,0,1,2,0,0,1,1],
+   d:"L'assistant qui fait tout le boulot dans l'ombre. Un peu gourmand, un peu amoureux transi, mais toujours là quand on a besoin de toi."},
+  {id:"discord",n:"Discorde",col:"#d8c3a5",tag:"Le maître du chaos",ax:[3,3,2,1,0,4,4,1,1,4,3,3,2,0,2],
+   d:"Le chaos en personne. Tu changes les règles quand ça t'amuse, tu trouves l'ordre affreusement ennuyeux et tu as un humour que personne ne comprend. Mais sous le chaos, il y a un cœur. Quelque part."},
+  {id:"celestia",n:"Princesse Celestia",col:"#fff4d6",tag:"Sagesse et sérénité",ax:[4,1,3,4,0,0,1,4,4,1,2,2,0,0,4],
+   d:"Sage, calme et bienveillante. Tout le monde vient te demander conseil et tu sais toujours quoi dire. Tu gardes ton sang-froid quoi qu'il arrive… et tu as un faible secret pour les gâteaux."},
+  {id:"luna",n:"Princesse Luna",col:"#7b8fd6",tag:"Gardienne des nuits",ax:[3,0,3,2,3,0,1,3,2,2,0,4,3,1,3],
+   d:"Mystérieuse, nocturne et parfois incomprise. Tu veilles sur les rêves des autres, tu parles parfois avec un peu trop de solennité, et tu as un côté sombre que tu as appris à apprivoiser."},
+  {id:"starlight",n:"Starlight Glimmer",col:"#f3c4f0",tag:"La repentie surpuissante",ax:[4,2,3,2,1,1,2,2,3,2,1,1,2,0,2],
+   d:"Ancienne méchante repentie, ultra puissante, en apprentissage permanent de l'amitié. Tu as fait des erreurs dans le passé, mais tu fais tout pour te rattraper."},
+  {id:"trixie",n:"Trixie",col:"#a9bdf2",tag:"La Grande et Puissante",ax:[2,3,2,1,1,2,4,1,1,3,3,1,1,0,0],
+   d:"Tu adores la scène, les tours de magie et parler de toi à la troisième personne. Derrière le spectacle, il y a quelqu'un d'un peu moins sûr de soi. Mais chut."},
+  {id:"cadance",n:"Princesse Cadance",col:"#f7a8c4",tag:"La princesse de l'amour",ax:[2,2,2,4,0,0,1,3,3,2,3,1,0,1,3],
+   d:"Tu rapproches les gens, tu calmes les disputes et tu crois profondément que l'amour règle tout. Une baby-sitter de rêve, et la meilleure des marraines."},
+  {id:"chrysalis",n:"Reine Chrysalis",col:"#8ccf9a",tag:"La reine des métamorphes",ax:[3,2,3,0,0,2,4,0,4,2,0,3,4,1,1],
+   d:"Manipulatrice, ambitieuse et affamée d'amour, tu prends l'apparence de qui tu veux pour obtenir ce que tu veux. Méchante, oui. Mais quel charisme."},
+  {id:"zecora",n:"Zecora",col:"#ced4da",tag:"Sage et mystérieuse",ax:[3,1,2,3,1,0,0,3,1,2,1,4,0,1,4],
+   d:"Tu vis à l'écart et tu as toujours la potion qu'il faut. On te trouvait étrange au début ; maintenant, tout le monde vient te consulter. Et tu parles en rimes, évidemment."},
+  {id:"derpy",n:"Derpy",col:"#d6d1ee",tag:"Maladroite et adorable",ax:[0,3,1,4,1,3,0,4,0,1,3,0,0,1,0],
+   d:"Maladroite, adorable et d'une bonne humeur à toute épreuve. Tu rates souvent tes livraisons, mais toujours avec le sourire. Et tu adores les muffins."},
+  {id:"bigmac",n:"Big McIntosh",col:"#ff8f87",tag:"Le grand costaud silencieux",ax:[1,1,3,4,3,0,0,4,1,1,1,1,0,4,3],
+   d:"Tu parles peu (« Ouaip »), tu travailles dur et tu as un cœur immense. Fiable comme un roc, timide comme pas deux."},
+  {id:"cmc",n:"Les Chercheuses de Talent",col:"#b2f2e5",tag:"À la recherche de leur talent",ax:[1,4,3,3,1,3,1,3,1,2,3,0,0,3,0],
+   d:"Trois aventurières qui essaient absolument tout pour découvrir leur talent : tyrolienne, chant, sport, catastrophe. Tu es curieux, intrépide et un peu (beaucoup) chaotique."}
+];
+const BYID=Object.fromEntries(CH.map(c=>[c.id,c]));
+/* calibrage : petite correction pour que chaque perso ait sa chance */
+const BIAS={twilight:-0.054,rainbow:0.023,pinkie:-0.011,fluttershy:0.043,rarity:-0.023,applejack:0.032,spike:0.021,discord:-0.056,celestia:0.064,luna:-0.055,starlight:-0.046,trixie:-0.032,cadance:0.011,chrysalis:0.015,zecora:0.001,derpy:0.07,bigmac:0.056,cmc:-0.021};
+
+/* =====================================================================
+   QUESTIONS
+   ===================================================================== */
+const QS=[
+  {tag:"Amitié",q:"Un ami est triste. Tu…",opts:[
+    {t:"Organises une fête surprise géante pour lui remonter le moral.",a:{fet:4,nrj:4,cha:2}},
+    {t:"Lui prépares un thé et l'écoutes en silence.",a:{gen:4,tim:2}},
+    {t:"Cherches dans un livre la meilleure solution à son problème.",a:{int:4,lea:2}},
+    {t:"Lui dis franchement ce que tu penses. Ça pique, mais ça aide.",a:{hon:4,phy:2}},
+    {t:"Lui offres un cadeau magnifique, fait main.",a:{cre:4,gen:3,ego:1}},
+    {t:"L'emmènes faire un truc à fond la caisse pour lui changer les idées.",a:{nrj:4,phy:3,cou:2}}]},
+  {tag:"Harmonie",q:"La qualité qui te définit le mieux :",opts:[
+    {t:"L'honnêteté.",a:{hon:4}},{t:"La bonté.",a:{gen:4}},{t:"Le rire.",a:{fet:4,cha:2}},
+    {t:"La générosité.",a:{cre:2,gen:3,ego:1}},{t:"La loyauté.",a:{cou:3,phy:2,hon:2}},
+    {t:"La magie de l'amitié, rien que ça.",a:{int:3,lea:3}},{t:"Le chaos, évidemment.",a:{cha:4,ego:2}}]},
+  {tag:"Week-end",q:"Ton samedi idéal :",opts:[
+    {t:"Réorganiser ma bibliothèque par ordre alphabétique.",a:{int:4,lea:1}},
+    {t:"Une sieste sur un nuage, puis une course à toute vitesse.",a:{phy:4,nrj:3,ego:2}},
+    {t:"Travailler à la ferme dès l'aube.",a:{phy:4,hon:2,sag:2}},
+    {t:"Shopping et défilé de mode.",a:{cre:4,ego:3,fet:2}},
+    {t:"Un pique-nique avec des animaux.",a:{gen:4,tim:3}},
+    {t:"Transformer la ville en chocolat, juste pour voir.",a:{cha:4,ego:2}}]},
+  {type:"acc",tag:"Accessoire",q:"Choisis ton accessoire :"},
+  {tag:"Méchant",q:"Un grand méchant menace le royaume :",opts:[
+    {t:"Je fonce. Aucune peur.",a:{cou:4,nrj:3}},
+    {t:"J'étudie ses faiblesses et je prépare un plan.",a:{int:4,lea:3}},
+    {t:"Je me cache… puis je trouve le courage au dernier moment.",a:{tim:4,gen:3,cou:2}},
+    {t:"Je discute avec lui, il a peut-être un bon fond.",a:{gen:3,sag:3}},
+    {t:"Je change de camp si l'offre est intéressante.",a:{som:3,cha:3,ego:2}},
+    {t:"Le grand méchant, c'est moi.",a:{som:4,lea:3}}]},
+  {tag:"Défaut",q:"Ton plus gros défaut :",opts:[
+    {t:"Perfectionniste : je panique si tout n'est pas parfait.",a:{int:3,tim:2,lea:2}},
+    {t:"Un peu (beaucoup) vantard.",a:{ego:4}},
+    {t:"Trop timide.",a:{tim:4}},
+    {t:"Têtu comme une mule.",a:{hon:3,phy:2}},
+    {t:"Dramatique : « C'est la pire chose qui pouvait arriver ! »",a:{ego:3,cre:2}},
+    {t:"Je ne tiens pas en place.",a:{nrj:4,cha:3}},
+    {t:"Un passé un peu sombre.",a:{som:3,int:2}}]},
+  {tag:"Façon de parler",q:"Ta façon de parler :",opts:[
+    {t:"En rimes. Toujours.",a:{mys:4,sag:3}},
+    {t:"En parlant de moi à la troisième personne.",a:{ego:4}},
+    {t:"Très peu. « Ouaip » suffit.",a:{tim:2,hon:3,phy:2}},
+    {t:"Avec beaucoup trop de mots savants.",a:{int:4}},
+    {t:"À toute vitesse, en sautant du coq à l'âne.",a:{nrj:4,cha:3,fet:3}},
+    {t:"Avec une voix solennelle et ancienne.",a:{lea:3,mys:3}},
+    {t:"Doucement, presque en chuchotant.",a:{tim:4,gen:3}}]},
+  {tag:"Jour ou nuit",q:"Tu es plutôt…",opts:[
+    {t:"Lever de soleil, plein d'énergie.",a:{sag:2,fet:2,mys:0,nrj:3}},
+    {t:"Nuit étoilée, calme et mystère.",a:{mys:4,tim:1}},
+    {t:"Grasse matinée jusqu'à midi.",a:{ego:2,phy:1,nrj:1}},
+    {t:"Aucune idée, je ne dors jamais.",a:{cha:3,nrj:4}}]},
+  {tag:"Rêve",q:"Ton plus grand rêve :",opts:[
+    {t:"Devenir le ou la meilleur(e) dans mon domaine, et être admiré(e).",a:{ego:3,phy:2,nrj:2}},
+    {t:"Tout comprendre, tout apprendre.",a:{int:4}},
+    {t:"Que tout le monde s'aime et vive en paix.",a:{gen:4,sag:2}},
+    {t:"Trouver enfin mon vrai talent.",a:{nrj:3,cou:2,fet:2}},
+    {t:"Diriger un royaume.",a:{lea:4,sag:2}},
+    {t:"Qu'on me pardonne mon passé.",a:{som:2,gen:2,int:2}},
+    {t:"Semer un joyeux désordre partout.",a:{cha:4}}]},
+  {tag:"La bande",q:"Ton rôle dans la bande :",opts:[
+    {t:"Le leader.",a:{lea:4}},{t:"Le comique.",a:{fet:4,cha:2}},{t:"Le cœur tendre.",a:{gen:4}},
+    {t:"Le sportif.",a:{phy:4,cou:3}},{t:"L'artiste.",a:{cre:4}},{t:"Le sage conseiller.",a:{sag:4,mys:2}},
+    {t:"L'assistant fidèle qui fait tout le boulot.",a:{gen:2,hon:2,lea:0}},{t:"Le maladroit attachant.",a:{cha:2,gen:3,int:0}}]},
+  {tag:"Règles",q:"Les règles, pour toi :",opts:[
+    {t:"Je les connais toutes par cœur.",a:{int:3,lea:2,cha:0}},
+    {t:"Je les respecte, c'est plus honnête.",a:{hon:3}},
+    {t:"Je les plie quand ça m'arrange.",a:{ego:2,cha:2}},
+    {t:"C'est moi qui les invente. Et qui les change.",a:{cha:4,ego:3}},
+    {t:"Je les fais respecter.",a:{lea:4,sag:2}}]},
+  {tag:"Stress",q:"Le stress, chez toi :",opts:[
+    {t:"Je panique pour un rien.",a:{tim:4}},
+    {t:"Je gère. Je suis solide.",a:{hon:2,phy:2,sag:2}},
+    {t:"Le stress ? Connais pas. Je suis trop cool.",a:{ego:3,cou:3}},
+    {t:"Je fais une liste de tout ce qui peut mal tourner.",a:{int:3,tim:2}}]},
+  {tag:"Compagnon",q:"Ton animal de compagnie idéal :",opts:[
+    {t:"Un lapin au caractère difficile.",a:{gen:3,tim:3}},
+    {t:"Une tortue, que tu finiras par faire voler.",a:{phy:2,cou:2,nrj:2}},
+    {t:"Un chat persan très élégant.",a:{cre:3,ego:2}},
+    {t:"Un chien de ferme fidèle.",a:{hon:3,phy:2}},
+    {t:"Un alligator sans dents.",a:{cha:3,fet:3}},
+    {t:"Un hibou qui m'aide à étudier.",a:{int:3,mys:2}},
+    {t:"Aucun. Les animaux me fuient.",a:{som:3,mys:2}}]},
+  {tag:"Blague",q:"On te fait une blague :",opts:[
+    {t:"Je rigole plus fort que tout le monde.",a:{fet:4}},
+    {t:"Je me venge avec une blague encore pire.",a:{cha:3,ego:2,cou:2}},
+    {t:"Je rougis et je me cache.",a:{tim:4}},
+    {t:"Je ne trouve pas ça drôle du tout.",a:{sag:2,lea:2,fet:0}},
+    {t:"Je fais semblant d'être vexé(e), avec beaucoup de drame.",a:{ego:3,cre:2}}]},
+  {tag:"Horreur",q:"Ce que tu détestes le plus :",opts:[
+    {t:"Le désordre.",a:{int:2,lea:3,cha:0}},{t:"Perdre.",a:{ego:3,phy:3}},{t:"Le mensonge.",a:{hon:4}},
+    {t:"Qu'on soit méchant avec les animaux.",a:{gen:4}},{t:"L'ennui.",a:{cha:3,fet:3,nrj:3}},{t:"Qu'on se moque de moi.",a:{ego:2,tim:2}}]},
+  {tag:"Pouvoir",q:"Le pouvoir que tu voudrais :",opts:[
+    {t:"La magie la plus puissante du royaume.",a:{int:3,lea:2}},
+    {t:"Voler plus vite que le son.",a:{phy:4,nrj:4}},
+    {t:"Parler aux animaux.",a:{gen:4,tim:2}},
+    {t:"Changer la réalité à volonté.",a:{cha:4,ego:2}},
+    {t:"Faire se lever le soleil ou la lune.",a:{lea:4,sag:3}},
+    {t:"Prendre l'apparence de n'importe qui.",a:{som:3,mys:2}},
+    {t:"Une force incroyable.",a:{phy:4,cou:2}}]},
+  {tag:"Erreur",q:"Tu as fait une grosse bêtise :",opts:[
+    {t:"Je m'excuse et j'écris une lettre sur ce que j'ai appris.",a:{int:2,hon:3,sag:2}},
+    {t:"J'avoue tout, honnêtement.",a:{hon:4}},
+    {t:"Je trouve une excuse grandiose.",a:{ego:4}},
+    {t:"Je panique pendant trois jours.",a:{tim:4}},
+    {t:"Une bêtise ? Moi ? C'était voulu.",a:{cha:3,ego:3}},
+    {t:"Je fais tout pour me racheter, même si c'est dur.",a:{som:2,gen:2,int:2}}]},
+  {tag:"En un mot",q:"Si on devait te résumer en un mot :",opts:[
+    {t:"Studieux.",a:{int:4}},{t:"Rapide.",a:{nrj:4,phy:3}},{t:"Fêtard.",a:{fet:4}},{t:"Doux.",a:{gen:4,tim:2}},
+    {t:"Élégant.",a:{cre:4,ego:2}},{t:"Fiable.",a:{hon:4}},{t:"Imprévisible.",a:{cha:4}},{t:"Majestueux.",a:{lea:3,sag:3}},{t:"Mystérieux.",a:{mys:4}}]}
+];
+const ACC=[["twilight","Un livre"],["rainbow","Une médaille d'or"],["pinkie","Un chapeau de fête"],["fluttershy","Un lapin tout doux"],["rarity","Du fil et une aiguille"],
+  ["applejack","Un chapeau de cow-boy"],["trixie","Un chapeau de magicien"],["celestia","Une couronne"],["discord","Des dés pour le chaos"],["zecora","Un chaudron"]];
+
+/* =====================================================================
+   ÉTAT & CALCUL
+   ===================================================================== */
+const KEY="mlp_v1";
+const app=document.getElementById("app");
+let st=load()||fresh();
+function fresh(){ return {ans:QS.map(()=>null),i:0,done:false}; }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); return s&&Array.isArray(s.ans)&&s.ans.length===QS.length?s:null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const accIdx=QS.findIndex(q=>q.type==="acc");
+
+function profile(ans){
+  const s=Array(AX.length).fill(0), w=Array(AX.length).fill(0);
+  QS.forEach((q,i)=>{ const a=ans[i]; if(a===null||q.type==="acc") return; const v=q.opts[a].a; for(const k in v){ s[AXI[k]]+=v[k]; w[AXI[k]]++; } });
+  return {t:s.map((v,i)=>w[i]?v/w[i]:null),w};
+}
+function rank(ans){
+  const P=profile(ans), acc=ans[accIdx]===null?null:ACC[ans[accIdx]][0];
+  return CH.map(c=>{
+    let d=0,W=0; for(let i=0;i<AX.length;i++){ const t=P.t[i]; if(t===null) continue; const ww=Math.min(3,P.w[i]); d+=ww*(t-c.ax[i])**2; W+=ww*16; }
+    let sc=1-Math.sqrt(d/(W||1));
+    if(acc===c.id) sc+=.05;
+    sc+=BIAS[c.id]||0;
+    return {c,sc};
+  }).sort((a,b)=>b.sc-a.sc);
+}
+const pct=sc=>Math.max(1,Math.min(99,Math.round(sc*100)));
+const RS={int:["Pas besoin d'être un génie pour briller, comme toi.","Une tête bien pleine, comme la tienne."],
+  nrj:["Calme et posé, comme toi.","Une énergie débordante, comme la tienne."],
+  cou:["Prudent, comme toi. Et c'est très bien.","Un courage à toute épreuve, comme le tien."],
+  gen:["Pas toujours tendre, comme toi.","Un cœur immense, comme le tien."],
+  tim:["Rien ne vous intimide, ni l'un ni l'autre.","Une timidité attachante, comme la tienne."],
+  cha:["Un amour de l'ordre, comme toi.","Un joyeux chaos, exactement comme toi."],
+  ego:["Modeste, comme toi.","Un ego bien assumé, comme le tien."],
+  hon:["L'honnêteté ? À géométrie variable, pour vous deux.","Une honnêteté sans faille, comme la tienne."],
+  lea:["Vous préférez suivre plutôt que diriger.","Un vrai leader, comme toi."],
+  cre:["Plus pratique qu'artiste, comme toi.","Une créativité débordante, comme la tienne."],
+  fet:["Plutôt calme que fêtard, comme toi.","Toujours partant pour la fête, comme toi."],
+  mys:["Un livre ouvert, comme toi.","Un côté mystérieux, comme toi."],
+  som:["Aucune part d'ombre, comme toi.","Une part d'ombre, comme toi. On ne juge pas."],
+  phy:["Plus cérébral que sportif, comme toi.","Une force et une endurance, comme les tiennes."],
+  sag:["Jeune et fougueux, comme toi.","Une grande sagesse, comme la tienne."]};
+function reasons(c,P,ans){
+  const out=[]; if(ans[accIdx]!==null&&ACC[ans[accIdx]][0]===c.id) out.push({s:9,t:"Tu as même choisi l'accessoire qui lui correspond."});
+  AX.forEach((k,i)=>{ const t=P.t[i]; if(t===null) return; const v=c.ax[i]; if(Math.abs(t-v)>1.1) return;
+    if(t>=2.8&&v>=3) out.push({s:t+v,t:RS[k][1]}); else if(t<=1.2&&v<=1) out.push({s:8-t-v-.5,t:RS[k][0]}); });
+  return out.sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.t);
+}
+
+/* =====================================================================
+   DÉCOR & ÉCRANS
+   ===================================================================== */
+(function sky(){
+  let h=""; for(let i=0;i<6;i++){ const w=90+Math.random()*120; h+=`<div class="cl" style="width:${w}px;height:${w*.35}px;top:${5+Math.random()*80}%;animation-duration:${60+Math.random()*60}s;animation-delay:-${Math.random()*60}s"></div>`; }
+  for(let i=0;i<16;i++) h+=`<span class="sp" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*2.4}s">✦</span>`;
+  document.getElementById("sky").innerHTML=h;
+})();
+function renderIntro(){
+  const started=st.ans.some(a=>a!==null)&&!st.done;
+  const line=["twilight","rainbow","pinkie","fluttershy","rarity","applejack"];
+  app.innerHTML=`<section class="fade">
+    <div class="title"><div class="kick">L'amitié, c'est magique</div><h1>Quel poney de<br>My Little Pony es-tu ?</h1>
+      <p>${QS.length} questions pour découvrir si tu es plutôt Twilight, Pinkie Pie, Discorde… ou la Reine Chrysalis. ${CH.length} personnages possibles.</p></div>
+    <div class="lineup">${line.map((id,i)=>`<div class="float" style="animation-delay:${i*.25}s">${medal(id)}</div>`).join("")}</div>
+    <div class="row">
+      <button class="btn" id="go">${started?"Continuer":"C'est parti !"}</button>
+      ${started?`<button class="btn soft" id="reset">Recommencer</button>`:""}
+      ${st.done?`<button class="btn soft" id="last">Mon résultat</button>`:""}
+    </div>
+  </section>${gallery(null)}`;
+  document.getElementById("go").onclick=()=>{ if(st.done) st=fresh(); renderQ(); scrollTo({top:0}); };
+  const r=document.getElementById("reset"); if(r) r.onclick=()=>{ st=fresh(); save(); renderQ(); };
+  const l=document.getElementById("last"); if(l) l.onclick=()=>{ renderResult(); scrollTo({top:0}); };
+  bindGallery(null);
+}
+function renderQ(){
+  const i=st.i, q=QS[i], a=st.ans[i];
+  const body=q.type==="acc"
+    ?`<div class="acc">${ACC.map(([id,t],k)=>`<button class="tile${a===k?" sel":""}" data-k="${k}">${symOnly(id)}${esc(t)}</button>`).join("")}</div>`
+    :`<div class="opts">${q.opts.map((o,k)=>`<button class="opt${a===k?" sel":""}" data-k="${k}"><span class="k">${k+1}</span>${esc(o.t)}</button>`).join("")}</div>`;
+  const done=st.ans.filter(x=>x!==null).length;
+  app.innerHTML=`<section class="fade">
+    <div class="hud"><span>${i+1} / ${QS.length}</span><div class="prog"><i style="width:${done/QS.length*100}%"></i></div></div>
+    <div class="card q"><span class="qtag">${esc(q.tag)}</span><div class="qt">${esc(q.q)}</div>${body}
+      <div class="qfoot"><button class="link" id="prev" ${i===0?"disabled":""}>‹ Retour</button><button class="link" id="home">Quitter</button></div></div>
+  </section>`;
+  app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>pick(+b.dataset.k,b));
+  document.getElementById("prev").onclick=()=>{ if(st.i>0){ st.i--; save(); renderQ(); } };
+  document.getElementById("home").onclick=()=>{ save(); renderIntro(); };
+}
+let busy=false;
+function pick(k,el){ if(busy) return; busy=true; st.ans[st.i]=k; save(); app.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); if(el) el.classList.add("sel");
+  setTimeout(()=>{ busy=false; if(st.i<QS.length-1){ st.i++; save(); renderQ(); scrollTo({top:0,behavior:"smooth"}); } else { st.done=true; save(); renderLoad(); } },220); }
+document.addEventListener("keydown",e=>{ if(!document.querySelector(".q")||document.querySelector(".modal")) return; const n=parseInt(e.key,10); const b=app.querySelector(`[data-k="${n-1}"]`); if(n>=1&&b) b.click(); });
+
+function renderLoad(){
+  const lines=["On consulte la bibliothèque du royaume…","On compte les arcs-en-ciel…","On prépare ta fête de résultat…"];
+  app.innerHTML=`<section class="card q fade" style="text-align:center;padding:50px 20px"><div class="spin" style="max-width:130px;margin:0 auto 12px">${medal("pinkie")}</div><div class="qt" id="ll" style="font-size:22px">${lines[0]}</div></section>`;
+  let k=0; const t=setInterval(()=>{ k++; if(k<lines.length) document.getElementById("ll").textContent=lines[k]; else { clearInterval(t); renderResult(); scrollTo({top:0}); } },850);
+}
+function renderResult(){
+  const R=rank(st.ans), P=profile(st.ans), top=R[0], c=top.c, why=reasons(c,P,st.ans), opp=R[R.length-1].c;
+  app.innerHTML=`<section class="fade">
+    <div class="card reveal"><div class="kick">Tu es…</div>
+      <div class="stage"><div class="bg">${rainbowBg()}</div><div class="who float">${medal(c.id)}</div></div>
+      <div class="pname">${esc(c.n)}</div><div class="ptag">${esc(c.tag)}</div>
+      <div class="pct">${pct(top.sc)} % de ressemblance</div>
+      <p class="pdesc">${esc(c.d)}</p>
+      <div class="row" style="margin-top:18px"><button class="btn" id="copy">Copier mon résultat</button><button class="btn soft" id="again">Refaire le test</button></div>
+    </div>
+    <div class="duo">
+      <div class="card sec"><h2>Ce que vous avez en commun</h2><p class="hint">Les points où tu ressembles le plus à ${esc(c.n)}.</p><ul class="why">${why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
+      <div class="card sec"><h2>Ton opposé total</h2><p class="hint">Le perso le plus éloigné de toi.</p>
+        <button class="opp" data-c="${opp.id}">${medal(opp.id)}<span><b>${esc(opp.n)}</b>${esc(opp.tag)}. Tout ce que tu n'es pas.</span></button></div>
+    </div>
+    <div class="card sec"><h2>Tes autres personnalités</h2><p class="hint">Les persos qui te ressemblent aussi.</p>
+      <div class="alts">${R.slice(1,5).map(x=>mini(x.c,pct(x.sc)+" %")).join("")}</div></div>
+  </section>${gallery(R)}`;
+  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openChar(b.dataset.c,R));
+  document.getElementById("copy").onclick=()=>copy(`Je suis ${c.n} à ${pct(top.sc)} % (${c.tag}) !\nMon opposé total : ${opp.n}.\n\nFais le test et dis-moi qui tu es.`);
+  document.getElementById("again").onclick=()=>{ st=fresh(); save(); renderQ(); scrollTo({top:0}); };
+  bindGallery(R);
+}
+const mini=(c,sub,me)=>`<button class="mini${me?" me":""}" data-c="${c.id}">${medal(c.id)}<b>${esc(c.n)}</b>${sub?`<small>${sub}</small>`:""}</button>`;
+function openChar(id,R){
+  const c=BYID[id], hit=R?R.find(x=>x.c.id===id):null, m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="card reveal"><div class="stage" style="max-width:250px"><div class="bg">${rainbowBg()}</div><div class="who">${medal(c.id)}</div></div>
+    <div class="pname" style="font-size:34px">${esc(c.n)}</div><div class="ptag">${esc(c.tag)}</div>
+    ${hit?`<div class="pct">${pct(hit.sc)} % de ressemblance</div>`:""}<p class="pdesc">${esc(c.d)}</p>
+    <div class="row" style="margin-top:16px"><button class="btn soft" id="mclose">Fermer</button></div></div>`;
+  document.body.appendChild(m);
+  const close=()=>m.remove(); m.querySelector("#mclose").onclick=close; m.onclick=e=>{ if(e.target===m) close(); };
+}
+function gallery(R){
+  return `<div class="card sec" style="margin-top:26px"><h2>Tous les personnages · ${CH.length}</h2><p class="hint">Clique sur un perso pour voir sa fiche${R?" et ta ressemblance":""}.</p><div class="gal" id="glist"></div></div>`;
+}
+function bindGallery(R){
+  const sc=new Map(R?R.map(x=>[x.c.id,x.sc]):[]), me=R?R[0].c.id:null, L=R?R.map(x=>x.c):CH;
+  document.getElementById("glist").innerHTML=L.map(c=>mini(c,R?pct(sc.get(c.id))+" %":"",c.id===me)).join("");
+  document.querySelectorAll("#glist [data-c]").forEach(b=>b.onclick=()=>openChar(b.dataset.c,R));
+}
+function copy(t){ const ok=()=>toast("Copié !");
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb();
+  function fb(){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");ok();}catch(e){toast("Copie impossible");} ta.remove(); } }
+function toast(m){ const e=document.getElementById("toast"); e.textContent=m; e.classList.add("show"); setTimeout(()=>e.classList.remove("show"),1800); }
+
+if(st.done) renderResult(); else renderIntro();
+</script>
+<a href="../" class="back-home" style="position:fixed;left:12px;bottom:12px;z-index:9999;font:600 13px/1 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 13px;border-radius:999px;background:rgba(10,10,20,.72);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)">&larr; Tous les tests</a>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Labo à Tests</title>
-<meta name="description" content="Sept tests débiles et étonnamment précis, à faire seul ou entre potes.">
+<meta name="description" content="Huit tests débiles et étonnamment précis, à faire seul ou entre potes.">
 <style>
 :root{--bg:#0c0b14;--card:#16141f;--line:#2a2638;--text:#f3f0ff;--muted:#a19cb8}
 *{box-sizing:border-box}
@@ -66,6 +66,8 @@ h1{font-size:clamp(40px,7.5vw,80px);line-height:.95;margin:12px 0 14px;letter-sp
 .dossier .pc{font-weight:900;font-size:24px;color:#d03b3b}
 .a-sp{background:linear-gradient(180deg,#7cc2ec,#d6ecf8)}
 .a-sp svg{width:100%;height:100%;display:block}
+.a-mlp{background:linear-gradient(160deg,#ffd6ec,#e2d4ff 45%,#c9ecff)}
+.a-mlp svg{width:100%;height:100%;display:block}
 .stamp{position:absolute;right:-14px;top:12px;transform:rotate(9deg);border:2px solid #d03b3b;color:#d03b3b;font-weight:900;letter-spacing:.14em;font-size:10.5px;padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.8)}
 footer{text-align:center;color:#6f6a86;font-size:12.5px;margin-top:44px;line-height:1.6}
 @media (max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -77,8 +79,8 @@ footer{text-align:center;color:#6f6a86;font-size:12.5px;margin-top:44px;line-hei
   <header>
     <div class="eyebrow">Fait entre potes</div>
     <h1>Le Labo à Tests</h1>
-    <p class="lead">Sept tests débiles et étonnamment précis. Ton main LoL, ton jeu idéal, ton perso de South Park, ton superpouvoir… et deux ou trois vérités que tu préférerais ne pas savoir.</p>
-    <div class="stats"><span class="stat"><b>7</b> tests</span><span class="stat"><b>190</b> questions</span><span class="stat"><b>173</b> champions</span><span class="stat"><b>672</b> jeux</span><span class="stat"><b>61</b> pouvoirs</span></div>
+    <p class="lead">Huit tests débiles et étonnamment précis. Ton main LoL, ton jeu idéal, ton perso de South Park, ton poney, ton superpouvoir… et deux ou trois vérités que tu préférerais ne pas savoir.</p>
+    <div class="stats"><span class="stat"><b>8</b> tests</span><span class="stat"><b>208</b> questions</span><span class="stat"><b>173</b> champions</span><span class="stat"><b>672</b> jeux</span><span class="stat"><b>61</b> pouvoirs</span></div>
     <button class="rand" id="rand">Un test au hasard</button>
   </header>
 
@@ -131,14 +133,27 @@ footer{text-align:center;color:#6f6a86;font-size:12.5px;margin-top:44px;line-hei
         <h2>Quel perso de South Park es-tu ?</h2><p>Stan, Cartman, Butters, Randy… ou Timmy ? 18 personnages, et ton ennemi juré en prime.</p>
         <div class="foot"><span>19 questions</span><span class="go">Jouer →</span></div></div>
     </a>
+    <a class="card" href="my-little-pony/" style="--c:#ff8fc8">
+      <div class="art a-mlp"><svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke-width="7" opacity=".8"><path d="M40,170 A120,120 0 0 1 280,170" stroke="#ff6b6b"/><path d="M50,170 A110,110 0 0 1 270,170" stroke="#ff9f43"/><path d="M60,170 A100,100 0 0 1 260,170" stroke="#ffd43b"/><path d="M70,170 A90,90 0 0 1 250,170" stroke="#51cf66"/><path d="M80,170 A80,80 0 0 1 240,170" stroke="#4dabf7"/><path d="M90,170 A70,70 0 0 1 230,170" stroke="#9775fa"/></g>
+        <g fill="#fff"><ellipse cx="40" cy="168" rx="44" ry="20"/><ellipse cx="74" cy="160" rx="26" ry="20"/><ellipse cx="280" cy="168" rx="44" ry="20"/><ellipse cx="248" cy="160" rx="26" ry="20"/></g>
+        <g transform="translate(52 50)"><circle cx="34" cy="34" r="33" fill="#ffe08a" stroke="#3b2b4f" stroke-width="3"/><circle cx="34" cy="34" r="27" fill="#c9a7f2" stroke="#3b2b4f" stroke-width="2.5"/><path d="M34,24 C27,19 18,19 13,21 V48 C18,46 27,46 34,50 C41,46 50,46 55,48 V21 C50,19 41,19 34,24 Z M34,24 V50" fill="#fff" stroke="#3b2b4f" stroke-width="2.5" stroke-linejoin="round"/></g>
+        <g transform="translate(126 30)"><circle cx="34" cy="34" r="33" fill="#ffe08a" stroke="#3b2b4f" stroke-width="3"/><circle cx="34" cy="34" r="27" fill="#ffb3d9" stroke="#3b2b4f" stroke-width="2.5"/><path d="M34,13 L48,52 H20 Z" fill="#fff" stroke="#3b2b4f" stroke-width="2.5" stroke-linejoin="round"/><path d="M28,30 H40 M24,41 H44" stroke="#ff8fc8" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="12" r="4" fill="#ffd43b" stroke="#3b2b4f" stroke-width="2"/></g>
+        <g transform="translate(200 50)"><circle cx="34" cy="34" r="33" fill="#ffe08a" stroke="#3b2b4f" stroke-width="3"/><circle cx="34" cy="34" r="27" fill="#ffc078" stroke="#3b2b4f" stroke-width="2.5"/><ellipse cx="34" cy="44" rx="22" ry="6" fill="#c08a4e" stroke="#3b2b4f" stroke-width="2.5"/><path d="M22,43 C21,33 24,24 28,24 C31,24 32,28 34,28 C36,28 37,24 40,24 C44,24 47,33 46,43 Z" fill="#c08a4e" stroke="#3b2b4f" stroke-width="2.5" stroke-linejoin="round"/></g>
+      </svg></div>
+      <div class="body"><div class="tags"><span class="tag">Dessins animés</span><span class="tag">Solo</span></div>
+        <h2>Quel poney de My Little Pony es-tu ?</h2><p>Twilight, Pinkie Pie, Discorde, Reine Chrysalis… 18 personnages, et ton opposé total en prime.</p>
+        <div class="foot"><span>18 questions</span><span class="go">Jouer →</span></div></div>
+    </a>
   </main>
 
   <footer>Tous ces tests sont faits pour rigoler : aucune valeur scientifique ni médicale.<br>
   Le test LoL n'est pas approuvé par Riot Games. League of Legends et ses champions sont des marques de Riot Games, Inc.<br>
-  Le test South Park est un fan-test non officiel : la série et ses personnages appartiennent à Comedy Central et Paramount, les illustrations sont des créations originales.</footer>
+  Le test South Park est un fan-test non officiel : la série et ses personnages appartiennent à Comedy Central et Paramount, les illustrations sont des créations originales.<br>
+  Le test My Little Pony est un fan-test non officiel : la série et ses personnages appartiennent à Hasbro, les illustrations sont des créations originales.</footer>
 </div>
 <script>
-const tests=["main-lol/","jeu-ideal/","pouvoir/","16debilites/","kiffeur/","personnalite/","south-park/"];
+const tests=["main-lol/","jeu-ideal/","pouvoir/","16debilites/","kiffeur/","personnalite/","south-park/","my-little-pony/"];
 document.getElementById("rand").onclick=()=>{ location.href=tests[Math.floor(Math.random()*tests.length)]; };
 </script>
 </body>
