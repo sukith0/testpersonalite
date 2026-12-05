@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Labo à Tests</title>
-<meta name="description" content="Huit tests débiles et étonnamment précis, à faire seul ou entre potes.">
+<meta name="description" content="Huit tests débiles et étonnamment précis, plus un jeu pour deviner les champions LoL, à faire seul ou entre potes.">
 <style>
 :root{--bg:#0c0b14;--card:#16141f;--line:#2a2638;--text:#f3f0ff;--muted:#a19cb8}
 *{box-sizing:border-box}
@@ -68,6 +68,15 @@ h1{font-size:clamp(40px,7.5vw,80px);line-height:.95;margin:12px 0 14px;letter-sp
 .a-sp svg{width:100%;height:100%;display:block}
 .a-mlp{background:linear-gradient(160deg,#ffd6ec,#e2d4ff 45%,#c9ecff)}
 .a-mlp svg{width:100%;height:100%;display:block}
+.a-dle{background:#0b0e1c;background-image:radial-gradient(260px 140px at 20% 0,rgba(54,226,192,.22),transparent 70%),radial-gradient(260px 160px at 100% 100%,rgba(140,92,255,.25),transparent 70%),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px);background-size:auto,auto,16px 16px}
+.dle{display:grid;grid-template-columns:repeat(5,40px);gap:5px;margin-top:-14px}
+.dle img,.dle i,.dle b{width:40px;height:40px;border-radius:9px;display:block}
+.dle img{border:1px solid rgba(255,255,255,.15)}
+.dle i{box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
+.dle .g{background:#1fb874}.dle .o{background:#ec9b25}.dle .r{background:#e0444d}
+.dle .up{background:#e0444d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4 19 12h-4.5v8h-5v-8H5z' fill='rgba(255,255,255,.55)'/%3E%3C/svg%3E") center/26px no-repeat}
+.dle b{display:grid;place-items:center;background:#141933;border:2px solid #36e2c0;color:#36e2c0;font:900 22px/1 system-ui,sans-serif}
+.a-dle .t2{position:absolute;bottom:12px;font:800 11px/1 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;background:linear-gradient(90deg,#36e2c0,#ffc94d);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stamp{position:absolute;right:-14px;top:12px;transform:rotate(9deg);border:2px solid #d03b3b;color:#d03b3b;font-weight:900;letter-spacing:.14em;font-size:10.5px;padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.8)}
 footer{text-align:center;color:#6f6a86;font-size:12.5px;margin-top:44px;line-height:1.6}
 @media (max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -79,8 +88,8 @@ footer{text-align:center;color:#6f6a86;font-size:12.5px;margin-top:44px;line-hei
   <header>
     <div class="eyebrow">Fait entre potes</div>
     <h1>Le Labo à Tests</h1>
-    <p class="lead">Huit tests débiles et étonnamment précis. Ton main LoL, ton jeu idéal, ton perso de South Park, ton poney, ton superpouvoir… et deux ou trois vérités que tu préférerais ne pas savoir.</p>
-    <div class="stats"><span class="stat"><b>8</b> tests</span><span class="stat"><b>208</b> questions</span><span class="stat"><b>173</b> champions</span><span class="stat"><b>672</b> jeux</span><span class="stat"><b>61</b> pouvoirs</span></div>
+    <p class="lead">Huit tests débiles et étonnamment précis, plus un jeu pour deviner les champions LoL. Ton main LoL, ton jeu idéal, ton perso de South Park, ton poney, ton superpouvoir… et deux ou trois vérités que tu préférerais ne pas savoir.</p>
+    <div class="stats"><span class="stat"><b>8</b> tests</span><span class="stat"><b>1</b> jeu</span><span class="stat"><b>208</b> questions</span><span class="stat"><b>173</b> champions</span><span class="stat"><b>672</b> jeux</span><span class="stat"><b>61</b> pouvoirs</span></div>
     <button class="rand" id="rand">Un test au hasard</button>
   </header>
 
@@ -90,6 +99,12 @@ footer{text-align:center;color:#6f6a86;font-size:12.5px;margin-top:44px;line-hei
       <div class="body"><div class="tags"><span class="tag">Gaming</span><span class="tag">Solo</span></div>
         <h2>Quel est ton main LoL ?</h2><p>Le champion fait pour toi parmi les 173 de League of Legends. Même si tu n'as jamais joué.</p>
         <div class="foot"><span>17 questions</span><span class="go">Jouer →</span></div></div>
+    </a>
+    <a class="card" href="devine-le-champ/" style="--c:#36e2c0">
+      <div class="art a-dle"><div class="dle"><img src="main-lol/icons/Garen.png" alt=""><i class="r"></i><i class="o"></i><i class="g"></i><i class="up"></i><b>?</b><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></div><span class="t2">Devine le Champ</span></div>
+      <div class="body"><div class="tags"><span class="tag">Gaming</span><span class="tag hot">Jeu</span></div>
+        <h2>Devine le Champ</h2><p>Un champion LoL tiré au hasard à chaque partie. Trouve-le avec les indices, sa compétence, un bout de splash ou sa légende.</p>
+        <div class="foot"><span>4 modes · parties illimitées</span><span class="go">Jouer →</span></div></div>
     </a>
     <a class="card" href="jeu-ideal/" style="--c:#3ddc84">
       <div class="art a-jeu"><span class="ins">INSERT COIN</span><div class="logo">Ton jeu<br><span>idéal</span></div></div>
@@ -148,12 +163,12 @@ footer{text-align:center;color:#6f6a86;font-size:12.5px;margin-top:44px;line-hei
   </main>
 
   <footer>Tous ces tests sont faits pour rigoler : aucune valeur scientifique ni médicale.<br>
-  Le test LoL n'est pas approuvé par Riot Games. League of Legends et ses champions sont des marques de Riot Games, Inc.<br>
+  Le test LoL et Devine le Champ ne sont pas approuvés par Riot Games. League of Legends et ses champions sont des marques de Riot Games, Inc.<br>
   Le test South Park est un fan-test non officiel : la série et ses personnages appartiennent à Comedy Central et Paramount, les illustrations sont des créations originales.<br>
   Le test My Little Pony est un fan-test non officiel : la série et ses personnages appartiennent à Hasbro, les illustrations sont des créations originales.</footer>
 </div>
 <script>
-const tests=["main-lol/","jeu-ideal/","pouvoir/","16debilites/","kiffeur/","personnalite/","south-park/","my-little-pony/"];
+const tests=["main-lol/","devine-le-champ/","jeu-ideal/","pouvoir/","16debilites/","kiffeur/","personnalite/","south-park/","my-little-pony/"];
 document.getElementById("rand").onclick=()=>{ location.href=tests[Math.floor(Math.random()*tests.length)]; };
 </script>
 </body>
